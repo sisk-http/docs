@@ -25,9 +25,42 @@ For every action received by the server, a delegate of type [RouteAction](https:
 
 When a request is received by the HTTP server, Sisk searches for a route that satisfies the expression of the path received by the request. The expression is always tested between the route and the request path, without considering the query string.
 
-This test does not have priority and is exclusive to a single route. When no route is matched with that request, the [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) response is returned to the client. When the path pattern is matched, but the HTTP method is mismatched, the [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) response is sent back to the client.
+The first route whose path and method match the request handles it. When no route is matched with that request, the [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) response is returned to the client. When the path pattern is matched, but the HTTP method is mismatched, the [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) response is sent back to the client. The order in which routes are tested is described in [matching precedence](#matching-precedence).
 
-Sisk checks for the possibility of route collisions to avoid these problems. When defining routes, Sisk will look for possible routes that might collide with the route being defined. This test includes checking the path and the method that the route is set to accept.
+Sisk checks for the possibility of route collisions between static routes. When the server starts, Sisk will look for static routes whose path patterns and methods overlap, and throws an exception if any is found.
+
+### Matching precedence
+
+Every route is either **static** or **dynamic**, as indicated by [Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md):
+
+- **Static routes** strictly follow their path pattern, such as `/users/<id>`. Routes created with `Map*` methods, `Route` instances and route attributes are static.
+- **Dynamic routes** interpret their path in their own way and may match paths that cannot be described by a path pattern. [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md), [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) (used by [file servers](https://docs.sisk-framework.org/docs/features/file-server.md)) and [custom matching routes](#custom-route-matching) are dynamic.
+
+When the server starts, the router reorders its routes once so that every static route is tested before every dynamic route. Within each group, routes keep their registration order. This means that a static route always takes precedence over a dynamic route, regardless of the order in which they were defined:
+
+```cs
+// dynamic: serves any GET path from the "wwwroot" directory
+mainRouter.MapFileSystem("/", "wwwroot");
+
+// static: handles GET /api/status, even though it was defined after the file server
+mainRouter.MapGet("/api/status", request => new HttpResponse("ok"));
+```
+
+In the example above, the file server acts as a fallback for any GET request that is not handled by a static route.
+
+The two groups also differ in how they are validated and transformed:
+
+| | Static routes | Dynamic routes |
+|---|---|---|
+| Matching order | First, in registration order | After all static routes, in registration order |
+| Route collision check | Yes | No |
+| [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md) is applied | Yes | No |
+
+> [!WARNING]
+> Dynamic routes are not checked for collisions, since Sisk cannot know which paths they match. When two dynamic routes can match the same request, the one defined first wins. For example, a file server mapped to `/` defined before a file server mapped to `/static` makes the second one unreachable.
+
+> [!IMPORTANT]
+> In versions before 1.7, routes were tested only in their registration order, and regex routes could take precedence over static routes defined after them. If your application relies on a regex route handling a path that is also matched by a static route, move that logic into the static route or narrow the static path pattern.
 
 ### Creating routes using path patterns
 
@@ -147,14 +180,7 @@ The above instruction will search for all types which implements `ApiController`
 
 ## Regex routes
 
-Instead of using the default HTTP path matching methods, you can mark a route to be interpreted with Regex.
-
-```cs
-Route indexRoute = new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", IndexPage);
-mainRouter.Map(indexRoute);
-```
-
-Or with [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) class:
+Instead of using the default HTTP path matching methods, you can define a route which path is interpreted as a regular expression with the [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) class. Regex routes are [dynamic routes](#matching-precedence).
 
 ```cs
 mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
@@ -176,6 +202,75 @@ public class MyController
     }
 }
 ```
+
+> [!NOTE]
+> The regular expression is not anchored automatically: a pattern such as `/uploads` also matches `/files/uploads/a`. Use `^` and `$` to match the whole path.
+
+## Prefix routes
+
+A [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) matches its path and every path nested under it, comparing whole path segments. It is the route used by [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md). Prefix routes are [dynamic routes](#matching-precedence).
+
+```cs
+// matches /docs, /docs/ and /docs/any/nested/path, but not /docsfoo
+mainRouter.Map(new PrefixRoute(RouteMethod.Get, "/docs", null, request =>
+{
+    return new HttpResponse($"Requested {request.Path}");
+}, null));
+```
+
+## Custom route matching
+
+You can create your own matching rules by inheriting [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) and overriding [Route.Match](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Match.md). The method receives the request path and the router that is matching the route, and returns a [RouteMatch](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.md) with the result and, optionally, the captured route parameters.
+
+The router validates the HTTP method only after `Match` succeeds, so `Match` should only test the path. This keeps the [405 Method Not Allowed](#method-not-allowed-405-callback-handler) and `OPTIONS` responses working for custom routes.
+
+```cs {title="Routing/ExtensionRoute.cs"}
+// matches any path ending with the given file extension, such as /reports/2024.csv
+public sealed class ExtensionRoute : Route
+{
+    public ExtensionRoute(string extension, RouteAction action)
+        : base(RouteMethod.Get, extension, action)
+    {
+    }
+
+    // this route does not follow a path pattern
+    public override bool IsStatic => false;
+
+    // the path is not a path pattern, so it cannot be redirected to its trailing-slash form
+    public override bool AllowRewrites => false;
+
+    public override RouteMatch Match(string requestPath, Router router)
+    {
+        StringComparison comparison = router.MatchRoutesIgnoreCase
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!requestPath.EndsWith(Path, comparison))
+            return RouteMatch.NotMatched;
+
+        var parameters = new NameValueCollection
+        {
+            ["file"] = requestPath[..^Path.Length]
+        };
+        return new RouteMatch(true, parameters);
+    }
+}
+```
+
+```cs
+mainRouter.Map(new ExtensionRoute(".csv", request =>
+{
+    string file = request.RouteParameters["file"].GetString();
+    return new HttpResponse($"Exporting {file} as CSV");
+}));
+```
+
+When overriding `Match`, keep in mind:
+
+- Override [Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) to return `false` whenever the route does not strictly follow a path pattern. Otherwise, the router treats its `Path` as a path pattern when checking collisions and applying [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md), which can produce false collisions or invalid paths.
+- Override [Route.AllowRewrites](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AllowRewrites.md) to return `false` when the route path cannot be redirected to its trailing-slash form by [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md).
+- `Match` is called for every request that reaches the route, possibly from multiple threads at once. Avoid allocations when the route does not match and keep any cached state thread-safe. Return [RouteMatch.NotMatched](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.NotMatched.md) for unsuccessful matches.
+- Respect [Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) through the `router` parameter.
 
 ## Prefixing routes
 
@@ -289,7 +384,7 @@ By default, the interpretation of routes with requests are case-sensitive. To ma
 mainRouter.MatchRoutesIgnoreCase = true;
 ```
 
-This will also enable the option `RegexOptions.IgnoreCase` for routes where it's regex-matching.
+This will also enable the option `RegexOptions.IgnoreCase` for regex routes and case-insensitive comparison for prefix routes.
 
 ## Not Found (404) callback handler
 
