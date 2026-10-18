@@ -8,9 +8,16 @@ aliases:
 The `Sisk.Documenting` extension allows you to generate API documentation for your Sisk application automatically. It leverages your code structure and attributes to create a comprehensive documentation site, supporting export to Open API (Swagger) format.
 
 > [!WARNING]
-> This package is currently under development and is not yet published. Its behavior and API may be subject to change in future updates.
+> This package is published as a prerelease (1.7.0-rc3). Its behavior and API may be subject to change in future updates.
 
-Since this package is not yet available on NuGet, you must incorporate the source code directly into your project or reference it as a project dependency. You can access the source code [here](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
+Install the [Sisk.Documenting](https://www.nuget.org/packages/Sisk.Documenting/) package from NuGet. To serve the documentation as an HTML page, also install [Sisk.Documenting.Html](https://www.nuget.org/packages/Sisk.Documenting.Html/):
+
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+The source code is available [here](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
 
 To use `Sisk.Documenting`, you need to register it in your application builder and decorate your route handlers with documentation attributes.
 
@@ -91,6 +98,22 @@ Defines a generic parameter for the endpoint, often used for form fields or body
 *   **TypeName** (string, required in constructor): The data type of the parameter (e.g., "string", "int").
 *   **Description** (string): A description of the parameter.
 *   **IsRequired** (bool): Indicates if the parameter is mandatory.
+
+### `ApiParameterExample`
+
+Adds an example value for a documented parameter in a particular situation. The attribute can be applied multiple times to the same method.
+
+*   **ParameterName** (string, required in constructor): The name of the parameter to which the example applies.
+*   **Title** (string, required in constructor): A title that identifies the situation illustrated by the example.
+*   **Description** (string): When or why the example applies.
+*   **Example** (string): The example value.
+*   **ExampleLanguage** (string): The language used to format the example value, if applicable.
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
@@ -244,6 +267,17 @@ new OpenApiExporter()
     },
     TermsOfService = "https://example.com/terms"
 }
+```
+
+### LlmsApiExporter
+
+The `LlmsApiExporter` generates a plain text document in the [llms.txt](https://llmstxt.org/) style, intended to be read by language models. You can set the `Hostname` used in the examples, and a `HeaderText` and a `FooterText` that are written at the beginning and at the end of the document:
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
 ```
 
 ### Creating a Custom Exporter

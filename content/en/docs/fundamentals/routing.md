@@ -30,7 +30,7 @@ When a request is received by the HTTP server, Sisk searches for a route that sa
 
 The first route whose path and method match the request handles it. When no route is matched with that request, the [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) response is returned to the client. When the path pattern is matched, but the HTTP method is mismatched, the [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) response is sent back to the client. The order in which routes are tested is described in [matching precedence](#matching-precedence).
 
-Sisk checks for the possibility of route collisions between static routes. When the server starts, Sisk will look for static routes whose path patterns and methods overlap, and throws an exception if any is found.
+Sisk checks for the possibility of route collisions between static routes. When the server starts, Sisk will look for static routes whose path patterns and methods overlap, and throws an exception if any is found. In the same check, Sisk throws an `ArgumentException` if two or more routes share the same [Route.Name](/api/Sisk.Core.Routing.Route.Name). Both checks are controlled by [Router.CheckForRouteCollisions](/api/Sisk.Core.Routing.Router.CheckForRouteCollisions), which is enabled by default.
 
 ### Matching precedence
 
@@ -209,6 +209,19 @@ public class MyController
 > [!NOTE]
 > The regular expression is not anchored automatically: a pattern such as `/uploads` also matches `/files/uploads/a`. Use `^` and `$` to match the whole path.
 
+> [!IMPORTANT]
+> Since Sisk 1.7, the `Route.UseRegex` property can no longer be set. It is obsolete and only reports whether the route is a [RegexRoute](/api/Sisk.Core.Routing.RegexRoute). The `UseRegex` property of route attributes, such as `[Route(RouteMethod.Get, "...", UseRegex = true)]`, and the `[RegexRoute]` attribute keep working.
+
+To migrate code that created regex routes with `Route.UseRegex`, replace the route with a `RegexRoute`:
+
+```cs
+// before 1.7
+mainRouter.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+// 1.7 and later
+mainRouter.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+```
+
 ## Prefix routes
 
 A [PrefixRoute](/api/Sisk.Core.Routing.PrefixRoute) matches its path and every path nested under it, comparing whole path segments. It is the route used by [Router.MapFileSystem](/api/Sisk.Core.Routing.Router.MapFileSystem). Prefix routes are [dynamic routes](#matching-precedence).
@@ -369,6 +382,33 @@ You can define a route to be matched only by its path and skip the HTTP method. 
 // will match / on any HTTP method
 mainRouter.MapAny("/", callbackFunction);
 ```
+
+[RouteMethod.Any](/api/Sisk.Core.Routing.RouteMethod) includes `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `QUERY`, `HEAD` and `OPTIONS`.
+
+## QUERY method routes
+
+Sisk supports the HTTP `QUERY` method, a safe and idempotent method that carries the query in the request body. Use [Router.MapQuery](/api/Sisk.Core.Routing.Router.MapQuery), [Route.Query](/api/Sisk.Core.Routing.Route.Query), [RouteMethod.Query](/api/Sisk.Core.Routing.RouteMethod) or the [RouteQuery](/api/Sisk.Core.Routing.RouteQueryAttribute) attribute to define these routes:
+
+```cs
+mainRouter.MapQuery("/search", request =>
+{
+    string filter = request.Body;
+    return new HttpResponse($"Searching for {filter}");
+});
+```
+
+```cs {title="Controller/SearchController.cs"}
+public class SearchController
+{
+    [RouteQuery("/products")]
+    static HttpResponse SearchProducts(HttpRequest request)
+    {
+        return new HttpResponse($"Searching for {request.Body}");
+    }
+}
+```
+
+The `Accept-Query` header, which advertises the media types accepted in `QUERY` requests, is available through [HttpHeaderCollection.AcceptQuery](/api/Sisk.Core.Entity.HttpHeaderCollection.AcceptQuery) and [HttpKnownHeaderNames.AcceptQuery](/api/Sisk.Core.Http.HttpKnownHeaderNames.AcceptQuery).
 
 ## Any path routes
 

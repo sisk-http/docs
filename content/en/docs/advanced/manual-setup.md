@@ -94,7 +94,7 @@ Common server configuration options:
 | [ConvertIAsyncEnumerableIntoEnumerable](/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable) | `true` | Value handlers should receive async enumerables as blocking enumerable values. | Disable when you implement your own async-stream handling. |
 | [KeepAlive](/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive) | `true` | Connections should remain reusable after responses. | Disable for clients or intermediaries that do not handle persistent connections well. |
 | [ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash) | `false` | GET routes should redirect to a trailing-slash URL. | Applies only to non-regex routes. |
-| [MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) | `0` | Request bodies need a size limit. | `0` means unlimited until framework or memory limits are reached. |
+| [MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) | `100 MB` | Request bodies or WebSocket messages need a different size limit. | The default was `0` (unlimited) before Sisk 1.7. Set it to `0` to remove the limit. |
 | [EnableAutomaticResponseCompression](/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression) | `false` | Responses should be compressed automatically when the client supports it. | Existing `CompressedContent` responses are not compressed again. |
 
 Next, we can create our HTTP server:

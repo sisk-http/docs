@@ -29,6 +29,8 @@ When a request matches the route prefix, the `HttpFileServerHandler` will look f
 
 `HttpFileServer.CreateServingRoute` is still available when you need to create a `Route` object explicitly, but `MapFileSystem` is the most direct option for application code.
 
+Both methods create a [PrefixRoute](/api/Sisk.Core.Routing.PrefixRoute) (a regex route before Sisk 1.7), which is a [dynamic route](/docs/fundamentals/routing#matching-precedence). Static routes are always tested before it, so a file server mapped to `/` works as a fallback for the paths that your other routes do not handle. File server routes are not affected by [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash).
+
 ## HttpFileServerHandler
 
 For more control over how files are served, you can instantiate and configure `HttpFileServerHandler` manually.

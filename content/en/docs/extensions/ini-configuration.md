@@ -124,7 +124,7 @@ string[]? colors = doc.GetSection("some section")?.GetMany("color");
 | ---------------- | --------------------- | ----------- |
 | `Server.Listen` | Yes | The server listening addresses/ports. |
 | `Server.Encoding` | No | The server default encoding. |
-| `Server.MaximumContentLength` | No | The server max content-length size in bytes. |
+| `Server.MaximumContentLength` | No | The server max content-length size in bytes. When omitted, the server default is kept (100 MB since Sisk 1.7). Use `0` for no limit. |
 | `Server.IncludeRequestIdHeader` | No | Specifies if the HTTP server should send the X-Request-Id header. |
 | `Server.ThrowExceptions` | No |  Specifies if unhandled exceptions should be thrown.  |
 | `Server.AccessLogsStream` | No |  Specifies the access log output stream. |

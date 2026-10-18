@@ -79,6 +79,8 @@ You may notice that the [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entit
 - The **AllowOrigin** property is static: only the origin you specify will be sent for all responses.
 - The **AllowOrigins** property is dynamic: the server checks if the request's origin is contained in this list. If it is found, it is sent for the response of that origin.
 
+When the allowed origin depends on the request, that is, when you use **AllowOrigins** or the [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin) value described below, Sisk also sends the `Vary: Origin` header so that caches do not reuse a response for a different origin.
+
 ### Wildcards and automatic headers
 
 Alternatively, you can use a wildcard (`*`) in the response's origin to specify that any origin is allowed to access the resource. However, this value is not allowed for requests that have credentials (authorization headers) and this operation [will result in an error](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials).
@@ -166,7 +168,13 @@ public class WidgetController : Controller {
 
 A preflight request is an [OPTIONS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/OPTIONS) method request that the client sends before the actual request.
 
-The Sisk server will always respond to the request with a `200 OK` and the applicable CORS headers, and then the client can proceed with the actual request. This condition is only not applied when a route exists for the request with the [RouteMethod](/api/Sisk.Core.Routing.RouteMethod) explicitly configured for `Options`.
+When a request with the `OPTIONS` method matches the path of a route, but no route is explicitly configured for `OPTIONS`, the Sisk server responds with a `200 OK` and the applicable CORS headers, and then the client can proceed with the actual request.
+
+- If a route is explicitly mapped with [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod), for example with `MapOptions`, that route handles the request instead of the automatic response.
+- If the route that matches the path has `UseCors = false`, the automatic response is still sent, but without CORS headers.
+
+> [!NOTE]
+> Before Sisk 1.7, the automatic preflight response always carried the CORS headers, even for routes with `UseCors = false`.
 
 ## Disabling CORS Globally
 

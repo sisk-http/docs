@@ -76,7 +76,7 @@ You can format your log file by the format described by the table:
 | %ts    | Seconds (formatted as two digits)                                               | 45                                    |
 | %tm    | Milliseconds (formatted as three digits)                                        | 123                                   |
 | %tz    | Time zone offset (total hours in UTC)                                         | +03:00                               |
-| %ri    | Client's remote IP address                                                       | 192.168.1.100                        |
+| %ri    | Client's remote IP address, as resolved at the start of the request             | 192.168.1.100                        |
 | %rm    | HTTP method (uppercase)                                                          | GET                                   |
 | %rs    | URI scheme (http/https)                                                          | https                                |
 | %ra    | URI authority (domain)                                                           | example.com                          |
@@ -94,8 +94,21 @@ You can format your log file by the format described by the table:
 | %ls    | Execution status                                                                | Executed                |
 | %{header-name}    | Represents the `header-name` header of the request.                                                                | `Mozilla/5.0 (platform; rv:gecko [...]`                |
 | %{:header-name}    | Represents the `header-name` header of the response. | `application/json` |
+| %{$key}    | Represents the value stored under `key` in [HttpContext.RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag), converted with `ToString()`. Empty when the key is not set. | `42` |
 
 You can also use `HttpServerConfiguration.DefaultAccessLogFormat` to use the default access log format.
+
+The `%{$key}` term lets request handlers and routes add their own values to the access log:
+
+```cs
+config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %rm %rz [%sc] user=%{$UserId}";
+
+router.MapGet("/profile", request =>
+{
+    request.Bag["UserId"] = "42";
+    return new HttpResponse("ok");
+});
+```
 
 ## Rotating logs
 
@@ -135,6 +148,26 @@ Your application can have zero or multiple LogStreams, there is no limit on how 
 LogStream appMessages = new LogStream("messages.log");
 appMessages.WriteLine("Application started at {0}", DateTime.Now);
 ```
+
+## Writing files safely
+
+For files that are not log streams, such as reports or state dumps, [LogStream](/api/Sisk.Core.Http.LogStream) provides static helpers that create the missing parent directory, serialize concurrent writes to the same file within the process and return `false` instead of throwing when the operation fails:
+
+- [LogStream.SafeWriteToFile](/api/Sisk.Core.Http.LogStream.SafeWriteToFile) and [LogStream.SafeWriteToFileAsync](/api/Sisk.Core.Http.LogStream.SafeWriteToFileAsync) replace the file contents.
+- [LogStream.SafeAppendToFile](/api/Sisk.Core.Http.LogStream.SafeAppendToFile) and [LogStream.SafeAppendToFileAsync](/api/Sisk.Core.Http.LogStream.SafeAppendToFileAsync) append to the file.
+
+Each method accepts a string or an array of lines and has overloads that receive an `Encoding`.
+
+```cs
+bool written = await LogStream.SafeAppendToFileAsync("logs/audit.log", $"{DateTime.Now:s} user signed in\n");
+
+if (!written)
+{
+    Console.WriteLine("Could not write the audit entry.");
+}
+```
+
+The lock is per process: writes from other processes to the same file are not coordinated. If you only need to make sure a directory exists, use [PathHelper.EnsureDirectoryExistance](/api/Sisk.Core.Helpers.PathHelper.EnsureDirectoryExistance) or [PathHelper.EnsureFileDirectoryExistance](/api/Sisk.Core.Helpers.PathHelper.EnsureFileDirectoryExistance), which return `true` when the directory already existed and `false` when it was created.
 
 ## Extending LogStream
 

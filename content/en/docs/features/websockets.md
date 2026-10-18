@@ -13,6 +13,8 @@ This feature works fine in most browsers, but in Sisk it is still experimental. 
 
 WebSocket messages are received in order, queued until processed by `ReceiveMessageAsync`. This method returns no message when the timeout is reached, when the operation is canceled, or when the client is disconnected.
 
+The maximum size of a received message is [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength), which defaults to 100 MB since Sisk 1.7. When a client sends a larger message, the connection is closed with the `MessageTooBig` status and `ReceiveMessageAsync` returns no message.
+
 Only one read and write operation can occur simultaneously, therefore, while you are waiting for a message with `ReceiveMessageAsync`, it is not possible to write to the connected client.
 
 ```cs

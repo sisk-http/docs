@@ -1,10 +1,13 @@
 ---
-title: "Basic Auth"
-linkTitle: "Basic auth"
-weight: 40
+title: "Basic Auth (discontinued)"
+linkTitle: "Basic auth (discontinued)"
+weight: 90
 aliases:
   - "/docs/extensions/basic-auth.html"
 ---
+
+> [!CAUTION]
+> **Discontinued, do not use.** The Sisk.BasicAuth package is no longer maintained and is deprecated on NuGet, with no replacement package. Its `BasicAuthenticateRequestHandler` does not decode the Base64 credentials sent by standard HTTP clients, so authenticated requests are rejected. Implement Basic authentication with your own [request handler](/docs/fundamentals/request-handlers) that reads [HttpHeaderCollection.Authorization](/api/Sisk.Core.Entity.HttpHeaderCollection.Authorization) instead. This page is kept for historical reference only.
 
 The Basic Auth package adds a request handler capable of handling basic authentication scheme in your Sisk application with very little configuration and effort.
 Basic HTTP authentication is a minimal input form of authenticating requests by an user id and password, where the session is controlled exclusively
