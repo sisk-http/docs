@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointHeader.D
 Gets or sets the description of the header.
 
 ```csharp
-public string? Description { get; }
+public string? Description { get; set; }
 ```
 
 ### Property Value

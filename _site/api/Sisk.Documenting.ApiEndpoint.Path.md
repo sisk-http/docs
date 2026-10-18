@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Path.ht
 Gets the path of the API endpoint.
 
 ```csharp
-public string Path { get; }
+public string Path { get; set; }
 ```
 
 ### Property Value

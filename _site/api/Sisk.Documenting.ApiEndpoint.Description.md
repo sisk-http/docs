@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Descrip
 Gets the description of the API endpoint.
 
 ```csharp
-public string? Description { get; }
+public string? Description { get; set; }
 ```
 
 ### Property Value

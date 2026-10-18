@@ -6,7 +6,7 @@ Cadente is an experimental managed HTTP/1.1 listener implementation for Sisk. It
 
 ## Overview
 
-By default, Sisk uses `HttpListener` (from `System.Net`) as its underlying HTTP server engine. While `HttpListener` is stable and performant on Windows (where it uses the kernel-mode HTTP.sys driver), its implementation on Linux and macOS is managed and historically has had limitations, such as lack of native SSL support (requiring a reverse proxy like Nginx or Sisk.SslProxy) and varying performance characteristics.
+By default, Sisk uses `HttpListener` (from `System.Net`) as its underlying HTTP server engine. While `HttpListener` is stable and performant on Windows (where it uses the kernel-mode HTTP.sys driver), its implementation on Linux and macOS is managed and historically has had limitations, such as lack of native SSL support (requiring a reverse proxy like Nginx) and varying performance characteristics.
 
 Cadente aims to solve these issues by providing a fully managed HTTP/1.1 server written in C#. Its key goals are:
 
@@ -25,8 +25,10 @@ Cadente aims to solve these issues by providing a fully managed HTTP/1.1 server 
 Cadente is available as a separate package. To use it with Sisk, you need the `Sisk.Cadente.CoreEngine` package.
 
 ```bash
-dotnet add package Sisk.Cadente.CoreEngine --prerelease
+dotnet add package Sisk.Cadente.CoreEngine
 ```
+
+`Sisk.Cadente` and `Sisk.Cadente.CoreEngine` target .NET 9 and .NET 10. They cannot be used in projects that target .NET 8, even though `Sisk.HttpServer` supports it.
 
 ## Using with Sisk
 
@@ -45,6 +47,8 @@ using var host = HttpServer.CreateBuilder()
 
 await host.StartAsync();
 ```
+
+When a listening host is configured with SSL, [HttpServer.ListeningPrefixes](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.ListeningPrefixes.md) reports its addresses with the `https` scheme. If a client sends plain HTTP to a port configured with SSL, Cadente answers with a `301 Moved Permanently` redirect to the `https` address of the same host and path.
 
 ### Advanced Configuration
 
@@ -79,8 +83,31 @@ class MyHostHandler : HttpHostHandler
     public override async Task OnContextCreatedAsync(HttpHost host, HttpHostContext context)
     {
         context.Response.StatusCode = 200;
-        using var writer = new StreamWriter(context.Response.GetResponseStream());
+
+        using var stream = await context.Response.GetResponseStreamAsync(chunked: true);
+        using var writer = new StreamWriter(stream);
         await writer.WriteLineAsync("Hello, world!");
     }
 }
 ```
+
+When the response body is small and already in memory, `WriteInlineContent` and `WriteInlineContentAsync` write the headers and the body in a single operation. The response must have a `Content-Length` header:
+
+```csharp
+byte[] body = "Hello, world!"u8.ToArray();
+
+context.Response.StatusCode = 200;
+context.Response.Headers.Set(new HttpHeader("Content-Length", body.Length.ToString()));
+await context.Response.WriteInlineContentAsync(body);
+```
+
+## Request validation
+
+Cadente validates the request framing before it reaches the handler. Since version 1.7, it:
+
+- supports pipelined requests on keep-alive connections;
+- rejects request methods that are not valid HTTP tokens and request targets that contain bytes outside the visible ASCII range (`%x21-7E`);
+- rejects requests whose `Transfer-Encoding` is anything other than a single `chunked` value, and requests with conflicting `Content-Length` headers;
+- answers `431 Request Header Fields Too Large` and closes the connection when the request line and headers exceed 8 KB.
+
+Invalid requests are answered with an error and the connection is closed, without calling the handler.

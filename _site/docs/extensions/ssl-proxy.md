@@ -1,9 +1,9 @@
-# SSL Proxy
+# SSL Proxy (discontinued)
 
 Source: https://docs.sisk-framework.org/docs/extensions/ssl-proxy.html
 
-> [!WARNING]
-> This feature is experimental and should not be used in production. Please refer to [this document](https://docs.sisk-framework.org/docs/deploying.md#proxying-your-application) if you want to make Sisk work with SSL.
+> [!CAUTION]
+> **Discontinued, do not use.** The Sisk.SslProxy package is no longer maintained and is deprecated on NuGet, with no replacement package. It no longer compiles against the current Cadente API. To serve HTTPS, use the native SSL support of the [Cadente engine](https://docs.sisk-framework.org/docs/cadente.md) or one of the options in [Working with SSL](https://docs.sisk-framework.org/docs/ssl.md). This page is kept for historical reference only.
 
 The Sisk SSL Proxy is a module that provides an HTTPS connection for a [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) in Sisk and routes HTTPS messages to an insecure HTTP context. The module was built to provide SSL connection for a service that uses [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) to run, which does not support SSL.
 

@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Name.ht
 Gets the name of the API endpoint.
 
 ```csharp
-public string Name { get; }
+public string Name { get; set; }
 ```
 
 ### Property Value

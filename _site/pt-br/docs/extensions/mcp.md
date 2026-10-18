@@ -2,13 +2,11 @@
 
 Source: https://docs.sisk-framework.org/pt-br/docs/extensions/mcp.html
 
-É possível criar aplicações que fornecem contexto a modelos de agente usando grandes modelos de linguagem (LLMs) com o pacote [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/):
+É possível criar aplicações que fornecem contexto a modelos de agente usando grandes modelos de linguagem (LLMs) com o pacote [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) :
 
-```bash
-dotnet add package Sisk.ModelContextProtocol
-```
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-Este pacote expõe classes e métodos úteis para construir servidores MCP que operam sobre [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http). A implementação atual oferece ferramentas na versão de protocolo `2025-06-18`.
+Este pacote expõe classes e métodos úteis para construir servidores MCP que operam sobre [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), suportando mensagens de solicitação/resposta única. Desde a versão 1.7.0-rc1, ele suporta solicitações sem estado da versão de protocolo `2026-07-28` e mantém o fluxo de inicialização legado para clientes que utilizam as versões `2025-11-25`, `2025-06-18` e `2025-03-26`. Ele suporta ferramentas e habilidades.
 
 > [!NOTE]
 >
@@ -46,7 +44,7 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-Se sua aplicação fornecer apenas um provedor MCP, você pode usar o singleton do builder:
+Se sua aplicação fornecer apenas um provedor MCP, você pode usar o singleton do construtor:
 
 ```csharp
 static void Main(string[] args)
@@ -91,7 +89,7 @@ static void Main(string[] args)
 }
 ```
 
-O endpoint deve aceitar requisições `GET` e `POST`, portanto `MapAny` é o mapeamento de rota mais simples. `HandleMcpRequestAsync` devolve um [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md), e sua rota deve retorná‑lo. Se precisar de múltiplos provedores em um único app, ignore o singleton e chame [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md) diretamente em cada rota:
+O endpoint deve aceitar tanto solicitações `GET` quanto `POST`, portanto `MapAny` é o mapeamento de rota mais simples. `HandleMcpRequestAsync` devolve um [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md), e sua rota deve retorná‑lo. Se precisar de múltiplos provedores em um único app, ignore o singleton e chame [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md) diretamente de cada rota:
 
 ```csharp
 var mathProvider = new McpProvider("math-server", "Mathematics server", new Version(1, 0));
@@ -104,7 +102,7 @@ router.MapAny("/mcp/math", async request =>
 
 ## Criando Schemas JSON para Funções
 
-A biblioteca [Sisk.ModelContextProtocol] usa um fork do [LightJson](https://github.com/CypherPotato/LightJson) para manipulação de JSON e schemas JSON. Esta implementação fornece um construtor fluente de Schemas JSON para diversos objetos:
+A biblioteca [Sisk.ModelContextProtocol] usa um fork do [LightJson](https://github.com/CypherPotato/LightJson) para manipulação de JSON e schemas JSON. Esta implementação fornece um construtor fluente de Schema JSON para vários objetos:
 
 - JsonSchema.CreateObjectSchema
 - JsonSchema.CreateArraySchema
@@ -150,7 +148,7 @@ Produz o seguinte schema:
 
 ## Manipulando Chamadas de Função
 
-A função definida no parâmetro `executionHandler` de [McpTool](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.md) fornece um JsonObject contendo os argumentos da chamada, que podem ser lidos de forma fluente:
+A função definida no parâmetro `executionHandler` de [McpTool](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.md) fornece um JsonObject contendo os argumentos da chamada que podem ser lidos de forma fluente:
 
 ```csharp
 mcp.Tools.Add(new McpTool(
@@ -172,23 +170,23 @@ mcp.Tools.Add(new McpTool(
         requiredProperties: ["action_name"]),
     executionHandler: async (McpToolContext context) =>
     {
-        // ler o nome da ação. lançará exceção se for nulo ou não for uma string explícita
+        // lê o nome da ação. lançará exceção se for nulo ou não for uma string explícita
         string actionName = context.Arguments["action_name"].GetString();
         
         // action_data é definido como não obrigatório, portanto pode ser nulo aqui
         string? actionData = context.Arguments["action_data"].MaybeNull()?.GetString();
         
-        // Manipular a ação do navegador com base no actionName
+        // Handle the browser action based on the actionName
         return await Task.FromResult(
             McpToolResult.CreateText($"Performed browser action: {actionName}"));
     }));
 ```
 
-Os argumentos da ferramenta são validados contra o schema antes que seu manipulador seja executado. Se a validação falhar, o provedor devolve um resultado de erro ao cliente MCP e não invoca o manipulador da ferramenta.
+Os argumentos da ferramenta são validados contra o schema antes que seu manipulador seja executado. Se a validação falhar, o provedor retorna um resultado de erro ao cliente MCP e não invoca o manipulador da ferramenta.
 
 ## Resultados de Função
 
-O objeto [McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md) oferece três métodos para criar conteúdo para a resposta de uma ferramenta:
+O objeto [McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md) fornece três métodos para criar conteúdo para uma resposta de ferramenta:
 
 - [CreateAudio(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateAudio.md): cria uma resposta baseada em áudio para o cliente MCP.
 - [CreateImage(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateImage.md): cria uma resposta baseada em imagem para o cliente MCP.
@@ -201,23 +199,44 @@ mcp.Tools.Add(new McpTool(
     ...
     executionHandler: async (McpToolContext context) =>
     {
-        // simular trabalho real
+        // simulate real work
 
         byte[] browserScreenshot = await browser.ScreenshotAsync();
         
         return McpToolResult.Combine(
             McpToolResult.CreateText("Heres the screenshot of the browser:"),
             McpToolResult.CreateImage(browserScreenshot, "image/png")
-        );
+        )
     }));
 ```
 
-O provedor atualmente lida com inicialização, `tools/list`, `tools/call`, `ping` e `notifications/*`. Métodos JSON‑RPC não suportados retornam uma resposta de erro JSON‑RPC.
+O provedor atualmente lida com `server/discover`, os métodos legados `initialize` e `ping`, `tools/list`, `tools/call`, `skills/list`, `skills/get`, `resources/list`, `resources/read` e notificações. Métodos JSON‑RPC não suportados retornam uma resposta de erro JSON‑RPC.
 
-## Trabalho Contínuo
+## Publicando habilidades
 
-O Protocolo de Contexto de Modelo é um protocolo de comunicação para modelos de agente e aplicações que fornecem conteúdo a eles. É um protocolo novo, portanto é comum que sua especificação seja constantemente atualizada com descontinuações, novos recursos e mudanças incompatíveis.
+Um provedor MCP também pode publicar [Agent Skills](https://github.com/modelcontextprotocol/ext-skills) através da extensão `io.modelcontextprotocol/skills`. Adicione objetos [McpSkill](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpSkill.md) a [McpProvider.Skills](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.Skills.md) antes que o provedor comece a tratar solicitações:
 
-É crucial entender os problemas que o [Model Context Protocol](https://modelcontextprotocol.io/docs/pt-br/getting-started/intro) resolve antes de começar a construir aplicações de agente.
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
+
+`McpSkill` gera o arquivo `SKILL.md` a partir do frontmatter e do corpo Markdown. O último segmento de `path` deve ser igual ao campo `name` do frontmatter. Os arquivos de habilidade são copiados quando a habilidade é criada e nunca são lidos do disco pelo provedor. Clientes listam e leem habilidades com `skills/list`, `skills/get` e `resources/read`, usando a versão de protocolo `2026-07-28`. Consulte os [detalhes do pacote](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para limites e regras de validação.
+
+## Trabalho em Andamento
+
+O Model Context Protocol é um protocolo de comunicação para modelos de agente e aplicações que fornecem conteúdo a eles. É um protocolo novo, portanto é comum que sua especificação seja constantemente atualizada com descontinuações, novos recursos e mudanças incompatíveis.
+
+É crucial entender os problemas que o [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) resolve antes de começar a construir aplicações de agente.
 
 Também leia a especificação do pacote [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para compreender seu progresso, status e o que pode ser feito com ele.

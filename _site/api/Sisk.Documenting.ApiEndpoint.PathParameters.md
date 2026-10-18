@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.PathPar
 Gets the path parameters for the API endpoint.
 
 ```csharp
-public ApiEndpointPathParameter[] PathParameters { get; }
+public ApiEndpointPathParameter[] PathParameters { get; set; }
 ```
 
 ### Property Value

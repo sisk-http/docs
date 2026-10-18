@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Headers
 Gets the headers associated with the API endpoint.
 
 ```csharp
-public ApiEndpointHeader[] Headers { get; }
+public ApiEndpointHeader[] Headers { get; set; }
 ```
 
 ### Property Value

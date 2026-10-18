@@ -2,25 +2,25 @@
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/ini-configuration.html
 
-Sisk 有一种除了 JSON 之外的获取启动配置的方法。实际上，任何实现 [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) 的管道都可以与 [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md)一起使用，读取服务器配置从任何文件类型。
+Sisk 提供了一种获取除 JSON 之外的启动配置的方法。实际上，任何实现了 [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) 的管道都可以与 [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) 一起使用，从任意文件类型读取服务器配置。
 
-[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) 包提供了一个基于流的 INI 文件读取器，不会为常见的语法错误抛出异常，并且具有简单的配置语法。该包可以在 Sisk 框架之外使用，为需要高效 INI 文档读取器的项目提供灵活性。
+[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) 包提供了基于流的 INI 文件读取器，能够对常见语法错误不抛出异常，并且拥有简洁的配置语法。该包可在 Sisk 框架之外使用，为需要高效 INI 文档读取器的项目提供灵活性。
 
 ## 安装
 
-要安装包，可以从以下开始：
+要安装该包，可以使用以下命令：
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration
 ```
 
-您也可以安装核心包，它不包括 INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader)，也不包括 Sisk 依赖项，只包括 INI 序列化器：
+你也可以安装核心包，该包不包含 INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader)，也不依赖 Sisk，仅提供 INI 序列化器：
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration.Core
 ```
 
-使用主包，您可以在代码中使用它，如下面的示例所示：
+使用主包时，你可以在代码中按下面示例使用：
 
 ```cs
 class Program
@@ -54,7 +54,7 @@ class Program
 }
 ```
 
-上面的代码将在进程的当前目录（CurrentDirectory）中查找 app.ini 文件。INI 文件如下所示：
+上述代码会在进程的当前目录（CurrentDirectory）查找 app.ini 文件。INI 文件示例如下：
 
 ```ini
 [Server]
@@ -73,39 +73,40 @@ AllowOrigin = *
 Name = "Kanye West"
 ```
 
-## INI 风格和语法
+## INI 风格与语法
 
-当前实现风格：
+当前实现的风格：
 
-- 属性和节名称是 **大小写不敏感** 的。
-- 属性名称和值是 **修剪** 的，除非值被引号括起来。
-- 值可以用单引号或双引号括起来。引号内可以有换行符。
-- 支持使用 `#` 和 `;` 的注释。**尾部注释也是允许的**。
-- 属性可以有多个值。
+- 属性和节名称 **不区分大小写**。
+- 属性名和属性值会 **去除首尾空白**，除非值被引号包裹。
+- 值可以使用单引号或双引号括起来。引号内部可以包含换行。
+- 支持使用 `#` 和 `;` 进行注释。同时，**允许行尾注释**。
+- 属性可以拥有多个值。
 
-详细来说，Sisk 中使用的 INI 解析器的“风格”文档 [可在此文档中找到](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md)。
+详细说明 Sisk 使用的 INI 解析器 “风格” 文档请参见[此文档](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md)。
 
-使用以下 INI 代码作为示例：
+以下 ini 代码示例：
 
 ```ini
 One = 1
-Value = 这是一个值
-Another value = "这个值
-    有一个换行符"
-; 下面的代码有一些颜色
+Value = this is an value
+Another value = "this value
+    has an line break on it"
+
+; 以下代码包含一些颜色
 [some section]
 Color = Red
 Color = Blue
 Color = Yellow ; 不要使用黄色
 ```
 
-解析它：
+使用以下方式解析：
 
 ```csharp
-// 从字符串解析 INI 文本
+// 从字符串解析 ini 文本
 IniDocument doc = IniDocument.FromString(iniText);
 
-// 获取一个值
+// 获取单个值
 string? one = doc.Global.GetOne("one");
 string? anotherValue = doc.Global.GetOne("another value");
 
@@ -115,19 +116,19 @@ string[]? colors = doc.GetSection("some section")?.GetMany("color");
 
 ## 配置参数
 
-| 节和名称 | 允许多个值 | 描述 |
+| 节和名称 | 是否允许多个值 | 描述 |
 | ---------------- | --------------------- | ----------- |
 | `Server.Listen` | Yes | 服务器监听地址/端口。 |
 | `Server.Encoding` | No | 服务器默认编码。 |
-| `Server.MaximumContentLength` | No | 服务器最大内容长度（以字节为单位）。 |
-| `Server.IncludeRequestIdHeader` | No | 指定 HTTP 服务器是否应发送 X-Request-Id 标头。 |
+| `Server.MaximumContentLength` | No | 服务器最大 content-length 大小（字节）。如果省略，则保持服务器默认值（自 Sisk 1.7 起为 100 MB）。使用 `0` 表示无限制。 |
+| `Server.IncludeRequestIdHeader` | No | 指定 HTTP 服务器是否应发送 X-Request-Id 头。 |
 | `Server.ThrowExceptions` | No | 指定是否应抛出未处理的异常。 |
 | `Server.AccessLogsStream` | No | 指定访问日志输出流。 |
 | `Server.ErrorsLogsStream` | No | 指定错误日志输出流。 |
-| `Cors.AllowMethods` | No | 指定 CORS Allow-Methods 标头值。 |
-| `Cors.AllowHeaders` | No | 指定 CORS Allow-Headers 标头值。 |
-| `Cors.AllowOrigins` | No | 指定多个 Allow-Origin 标头，逗号分隔。 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) 有更多信息。 |
-| `Cors.AllowOrigin` | No | 指定一个 Allow-Origin 标头。 |
-| `Cors.ExposeHeaders` | No | 指定 CORS Expose-Headers 标头值。 |
-| `Cors.AllowCredentials` | No | 指定 CORS Allow-Credentials 标头值。 |
-| `Cors.MaxAge` | No | 指定 CORS Max-Age 标头值。
+| `Cors.AllowMethods` | No | 指定 CORS Allow-Methods 头的值。 |
+| `Cors.AllowHeaders` | No | 指定 CORS Allow-Headers 头的值。 |
+| `Cors.AllowOrigins` | No | 指定多个 Allow-Origin 头，使用逗号分隔。更多信息请参见 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md)。 |
+| `Cors.AllowOrigin` | No | 指定单个 Allow-Origin 头。 |
+| `Cors.ExposeHeaders` | No | 指定 CORS Expose-Headers 头的值。 |
+| `Cors.AllowCredentials` | No | 指定 CORS Allow-Credentials 头的值。 |
+| `Cors.MaxAge` | No | 指定 CORS Max-Age 头的值。 |

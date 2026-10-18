@@ -1,10 +1,10 @@
-# File Server
+# ファイルサーバー
 
 Source: https://docs.sisk-framework.org/ja/docs/features/file-server.html
 
-Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの配信、ディレクトリ一覧表示、ファイル変換のツールが含まれます。この機能により、ローカルディレクトリからファイルを配信でき、レンジリクエスト（音声/動画ストリーミング）やカスタムファイル処理をサポートします。
+Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの配信、ディレクトリ一覧、ファイル変換のためのツールが含まれています。この機能により、ローカルディレクトリからファイルを配信でき、Range リクエスト（音声/動画ストリーミング）やカスタムファイル処理もサポートします。
 
-## 静的ファイルの配信
+## Serving static files
 
 静的ファイルを配信する最も簡単な方法は [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md) です。このメソッドは URL プレフィックスをディスク上のディレクトリにマッピングします。
 
@@ -12,18 +12,20 @@ Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの
 using Sisk.Core.Http;
 using Sisk.Core.Http.FileSystem;
 
-// サーバーのルートを現在のディレクトリにマップ
+// サーバーのルートを現在のディレクトリにマッピングします
 mainRouter.MapFileSystem("/", Directory.GetCurrentDirectory());
 
-// /assets を "public/assets" フォルダーにマップ
+// /assets を "public/assets" フォルダーにマッピングします
 mainRouter.MapFileSystem(
     "/assets",
     Path.Combine(Directory.GetCurrentDirectory(), "public", "assets"));
 ```
 
-リクエストがルートプレフィックスにマッチすると、`HttpFileServerHandler` は指定されたディレクトリ内のファイルを探します。見つかればそのファイルを配信し、見つからなければ 404 応答（アクセスが拒否された場合は 403）を返します。
+リクエストがルートプレフィックスに一致すると、`HttpFileServerHandler` は指定されたディレクトリ内のファイルを探します。見つかればそのファイルを配信し、見つからなければ 404 応答（アクセスが拒否された場合は 403）を返します。
 
 `HttpFileServer.CreateServingRoute` は `Route` オブジェクトを明示的に作成したいときにまだ利用可能ですが、`MapFileSystem` がアプリケーションコードにとって最も直接的なオプションです。
+
+両方のメソッドは [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)（Sisk 1.7 以前は正規表現ルート）を作成し、これは [dynamic route](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#matching-precedence) です。静的ルートは常にそれより先にテストされるため、`/` にマッピングされたファイルサーバーは他のルートが処理しないパスのフォールバックとして機能します。ファイルサーバールートは [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) の影響を受けません。
 
 ## HttpFileServerHandler
 
@@ -32,45 +34,45 @@ mainRouter.MapFileSystem(
 ```cs
 var fileHandler = new HttpFileServerHandler("/var/www/html");
 
-// ディレクトリ一覧表示を有効化（デフォルトは無効）
+// ディレクトリ一覧を有効にします（デフォルトでは無効）
 fileHandler.AllowDirectoryListing = true;
 
-// カスタムルートプレフィックスを設定（リクエストパスからこの部分が除去されます）
+// カスタムルートプレフィックスを設定します（リクエストパスからこの部分が除去されます）
 fileHandler.RoutePrefix = "/public";
 
-// /public 配下にハンドラを登録
+// /public 以下にハンドラを登録します
 mainRouter.MapFileSystem("/public", fileHandler);
 ```
 
-### 設定
+### Configuration
 
-| Property | Description |
+| プロパティ | 説明 |
 |---|---|
-| `RootDirectoryPath` | ファイルを配信するルートディレクトリへの絶対パスまたは相対パス。 |
+| `RootDirectoryPath` | ファイルが提供されるルートディレクトリへの絶対パスまたは相対パス。 |
 | `RoutePrefix` | ファイル解決時にリクエストパスから除去されるルートプレフィックス。デフォルトは `/`。 |
-| `AllowDirectoryListing` | `true` に設定すると、ディレクトリが要求されインデックスファイルが見つからない場合にディレクトリ一覧を表示します。デフォルトは `false`。 |
-| `FileConverters` | 配信前にファイルを変換するために使用される `HttpFileServerFileConverter` のリスト。 |
+| `AllowDirectoryListing` | `true` に設定すると、ディレクトリが要求され、インデックスファイルが見つからない場合にディレクトリ一覧を有効にします。デフォルトは `false`。 |
+| `FileConverters` | 提供前にファイルを変換するために使用される `HttpFileServerFileConverter` のリスト。 |
 
-## ディレクトリ一覧表示
+## Directory Listing
 
 `AllowDirectoryListing` が有効で、ユーザーがディレクトリパスを要求した場合、Sisk はそのディレクトリの内容を一覧表示する HTML ページを生成します。
 
 ディレクトリ一覧には以下が含まれます：
-- 親ディレクトリへのナビゲーション（`..`）。
+- 親ディレクトリへのナビゲーション (`..`)。
 - サブディレクトリの一覧。
-- ファイルの一覧（サイズと最終更新日付き）。
+- サイズと最終更新日を含むファイルの一覧。
 
-## ファイルコンバータ
+## File Converters
 
-ファイルコンバータを使用すると、特定のファイルタイプをインターセプトして別の方法で処理できます。たとえば、画像をトランスコードしたり、ファイルをオンザフライで圧縮したり、部分コンテンツ（Range リクエスト）で配信したりできます。
+ファイルコンバータを使用すると、特定のファイルタイプをインターセプトして別の方法で処理できます。たとえば、画像をトランスコードしたり、ファイルをオンザフライで圧縮したり、部分コンテンツ（Range リクエスト）でファイルを配信したりできます。
 
 Sisk にはメディアストリーミング用の組み込みコンバータが 2 つ含まれています：
-- `HttpFileAudioConverter`: `.mp3`, `.ogg`, `.wav`, `.flac`, `.ogv` を処理。
-- `HttpFileVideoConverter`: `.webm`, `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.wmv`, `.mov`, `.mp4` を処理。
+- `HttpFileAudioConverter`: `.mp3`, `.ogg`, `.wav`, `.flac`, `.ogv` を処理します。
+- `HttpFileVideoConverter`: `.webm`, `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.wmv`, `.mov`, `.mp4` を処理します。
 
-これらのコンバータは **HTTP Range Requests** をサポートし、クライアントが音声・動画ファイルをシークできるようにします。
+これらのコンバータは **HTTP Range Requests** をサポートし、クライアントが音声や動画ファイルをシークできるようにします。
 
-### カスタムコンバータの作成
+### Creating a custom converter
 
 カスタムファイルコンバータを作成するには、`HttpFileServerFileConverter` を継承し、`CanConvert` と `Convert` を実装します。
 
@@ -82,7 +84,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 {
     public override bool CanConvert(FileInfo file)
     {
-        // .txt ファイルのみに適用
+        // .txt ファイルにのみ適用
         return file.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -90,7 +92,7 @@ public class MyTextConverter : HttpFileServerFileConverter
     {
         string content = File.ReadAllText(file.FullName);
         
-        // すべてのテキストを大文字に変換
+        // すべてのテキストコンテンツを大文字に変換
         return new HttpResponse(200)
         {
             Content = new StringContent(content.ToUpper())
@@ -99,7 +101,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 }
 ```
 
-次にハンドラに追加します：
+次に、ハンドラに追加します：
 
 ```cs
 var handler = new HttpFileServerHandler("./files");

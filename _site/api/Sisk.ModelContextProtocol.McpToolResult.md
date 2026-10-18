@@ -36,6 +36,7 @@ public sealed class McpToolResult
 | Name | Description |
 | --- | --- |
 | [Result](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.Result.md#Sisk_ModelContextProtocol_McpToolResult_Result) | Gets the JSON representation of the tool result. |
+| [StructuredContent](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.StructuredContent.md#Sisk_ModelContextProtocol_McpToolResult_StructuredContent) | Gets or sets the structured content produced by the tool. |
 
 ## Methods
 

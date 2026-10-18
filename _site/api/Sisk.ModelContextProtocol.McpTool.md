@@ -35,8 +35,11 @@ public sealed class McpTool
 
 | Name | Description |
 | --- | --- |
+| [Annotations](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Annotations.md#Sisk_ModelContextProtocol_McpTool_Annotations) | Gets or sets optional hints describing the behavior of this tool. |
 | [Description](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Description.md#Sisk_ModelContextProtocol_McpTool_Description) | Gets a description of what the tool does. |
 | [ExecuteAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.ExecuteAsync.md#Sisk_ModelContextProtocol_McpTool_ExecuteAsync) | Gets or sets the handler function that will be executed when the tool is invoked. |
+| [Icons](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Icons.md#Sisk_ModelContextProtocol_McpTool_Icons) | Gets or sets the icons that clients can display for this tool. |
 | [Name](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Name.md#Sisk_ModelContextProtocol_McpTool_Name) | Gets the unique name of the tool. |
+| [OutputSchema](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.OutputSchema.md#Sisk_ModelContextProtocol_McpTool_OutputSchema) | Gets or sets the JSON schema that defines the structured output of this tool. |
 | [Schema](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Schema.md#Sisk_ModelContextProtocol_McpTool_Schema) | Gets the JSON schema that defines the expected input arguments for the tool. |
 | [Title](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Title.md#Sisk_ModelContextProtocol_McpTool_Title) | Gets the display title of the tool. If null, the [Name](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.Name.md) will be used. |

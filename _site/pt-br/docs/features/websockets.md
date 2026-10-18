@@ -2,15 +2,17 @@
 
 Source: https://docs.sisk-framework.org/pt-br/docs/features/websockets.html
 
-Sisk também oferece suporte a web sockets, permitindo receber e enviar mensagens ao cliente.
+O Sisk também oferece suporte a web sockets, permitindo receber e enviar mensagens ao cliente.
 
-Esse recurso funciona bem na maioria dos navegadores, mas no Sisk ainda está experimental. Por favor, se encontrar algum bug, reporte no GitHub.
+Esse recurso funciona bem na maioria dos navegadores, mas no Sisk ainda é experimental. Por favor, se encontrar algum bug, reporte‑o no GitHub.
 
 ## Aceitando mensagens
 
 As mensagens WebSocket são recebidas em ordem, enfileiradas até serem processadas por `ReceiveMessageAsync`. Esse método não retorna mensagem quando o tempo limite é atingido, quando a operação é cancelada ou quando o cliente está desconectado.
 
-Só pode haver uma operação de leitura e escrita simultaneamente; portanto, enquanto você aguarda uma mensagem com `ReceiveMessageAsync`, não é possível escrever para o cliente conectado.
+O tamanho máximo de uma mensagem recebida é [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md), que tem o padrão de 100 MB desde o Sisk 1.7. Quando um cliente envia uma mensagem maior, a conexão é fechada com o status `MessageTooBig` e `ReceiveMessageAsync` não retorna mensagem.
+
+Só pode ocorrer uma operação de leitura ou escrita simultaneamente; portanto, enquanto você aguarda uma mensagem com `ReceiveMessageAsync`, não é possível escrever para o cliente conectado.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -20,9 +22,9 @@ router.MapGet("/connect", async (HttpRequest req) =>
     while (await ws.ReceiveMessageAsync(timeout: TimeSpan.FromSeconds(30)) is { } receivedMessage)
     {
         string msgText = receivedMessage.GetString();
-        Console.WriteLine("Mensagem recebida: " + msgText);
+        Console.WriteLine("Received message: " + msgText);
 
-        await ws.SendAsync("Olá!");
+        await ws.SendAsync("Hello!");
     }
 
     return await ws.CloseAsync();
@@ -31,7 +33,7 @@ router.MapGet("/connect", async (HttpRequest req) =>
 
 ## Conexão persistente
 
-O exemplo abaixo mostra como usar uma conexão websocket persistente, onde você recebe as mensagens, as trata e finaliza o uso do socket.
+O exemplo abaixo mostra como usar uma conexão websocket persistente, onde você recebe as mensagens, as processa e finaliza o uso do socket.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -40,7 +42,7 @@ router.MapGet("/connect", async (HttpRequest req) =>
     WebSocketMessage? msg;
 
 askName:
-    await ws.SendAsync("Qual é o seu nome?");
+    await ws.SendAsync("What is your name?");
     msg = await ws.ReceiveMessageAsync();
 
     if (msg is null)
@@ -50,12 +52,12 @@ askName:
 
     if (string.IsNullOrEmpty(name))
     {
-        await ws.SendAsync("Por favor, insira seu nome!");
+        await ws.SendAsync("Please, insert your name!");
         goto askName;
     }
 
 askAge:
-    await ws.SendAsync("E sua idade?");
+    await ws.SendAsync("And your age?");
     msg = await ws.ReceiveMessageAsync();
 
     if (msg is null)
@@ -63,23 +65,23 @@ askAge:
 
     if (!Int32.TryParse(msg?.GetString(), out int age))
     {
-        await ws.SendAsync("Por favor, insira um número válido");
+        await ws.SendAsync("Please, insert an valid number");
         goto askAge;
     }
 
-    await ws.SendAsync($"Você é {name}, e tem {age} anos.");
+    await ws.SendAsync($"You're {name}, and you are {age} old.");
 
     return await ws.CloseAsync();
 });
 ```
 
-## Ping Policy
+## Política de Ping
 
-Semelhante à política de ping em Server Side Events, você também pode configurar uma política de ping para manter a conexão TCP aberta caso haja inatividade.
+Semelhante à política de ping em Server‑Side Events, você também pode configurar uma política de ping para manter a conexão TCP aberta caso haja inatividade.
 
 ```cs
 ws.PingPolicy.Start(
-    dataMessage: "ping-mensagem",
+    dataMessage: "ping-message",
     interval: TimeSpan.FromSeconds(10));
 ```
 
@@ -101,7 +103,7 @@ router.MapGet("/connect/<userId>", async (HttpRequest req) =>
 
     while (await ws.ReceiveMessageAsync(TimeSpan.FromMinutes(5)) is { } message)
     {
-        await ws.SendAsync("Recebido: " + message.GetString());
+        await ws.SendAsync("Received: " + message.GetString());
     }
 
     return await ws.CloseAsync();
@@ -114,12 +116,12 @@ De outra parte da aplicação, consulte a coleção por identificador ou predica
 HttpWebSocket? socket = server.WebSockets.GetByIdentifier("user:42");
 if (socket is { IsClosed: false })
 {
-    await socket.SendAsync("Seu relatório está pronto.");
+    await socket.SendAsync("Your report is ready.");
 }
 
 foreach (HttpWebSocket activeSocket in server.WebSockets.Find(id => id.StartsWith("user:")))
 {
-    await activeSocket.SendAsync("Mensagem de broadcast");
+    await activeSocket.SendAsync("Broadcast message");
 }
 ```
 

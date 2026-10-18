@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.Ap
 Gets or sets the version of the API.
 
 ```csharp
-public string? ApiVersion { get; }
+public string? ApiVersion { get; set; }
 ```
 
 ### Property Value

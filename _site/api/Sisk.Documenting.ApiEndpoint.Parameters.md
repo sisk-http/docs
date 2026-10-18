@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Paramet
 Gets the parameters accepted by the API endpoint.
 
 ```csharp
-public ApiEndpointParameter[] Parameters { get; }
+public ApiEndpointParameter[] Parameters { get; set; }
 ```
 
 ### Property Value

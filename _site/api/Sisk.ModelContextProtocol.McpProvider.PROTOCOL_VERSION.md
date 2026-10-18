@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvide
 Represents the current supported version of the Model Context Protocol.
 
 ```csharp
-public const string PROTOCOL_VERSION = "2025-06-18"
+public const string PROTOCOL_VERSION = "2026-07-28"
 ```
 
 ### Field Value

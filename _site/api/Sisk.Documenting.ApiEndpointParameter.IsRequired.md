@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointParamete
 Gets a value indicating whether the parameter is required.
 
 ```csharp
-public bool IsRequired { get; }
+public bool IsRequired { get; set; }
 ```
 
 ### Property Value

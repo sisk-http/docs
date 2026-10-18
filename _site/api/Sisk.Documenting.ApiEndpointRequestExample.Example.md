@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestE
 Gets the actual example request content.
 
 ```csharp
-public string? Example { get; }
+public string? Example { get; set; }
 ```
 
 ### Property Value

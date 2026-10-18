@@ -29,3 +29,8 @@ The router which is matching this route.
 [RouteMatch](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.md)
 
 A [RouteMatch](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.md) with the match result and the captured route parameters.
+
+### Remarks
+
+When overriding this method with a semantic other than route templates, also override
+[IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) to return [`false`](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool).

@@ -68,6 +68,7 @@ public sealed class ApiEndpointAttribute : Attribute
 
 | Name | Description |
 | --- | --- |
+| [ApiEndpointAttribute\(\)](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.-ctor.md#Sisk_Documenting_Annotations_ApiEndpointAttribute__ctor) | Initializes a new instance of the [ApiEndpointAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.md) class. |
 | [ApiEndpointAttribute\(string\)](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.-ctor.md#Sisk_Documenting_Annotations_ApiEndpointAttribute__ctor_System_String_) | Initializes a new instance of the [ApiEndpointAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.md) class with the specified endpoint name. |
 
 ## Properties
@@ -76,4 +77,6 @@ public sealed class ApiEndpointAttribute : Attribute
 | --- | --- |
 | [Description](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.Description.md#Sisk_Documenting_Annotations_ApiEndpointAttribute_Description) | Gets or sets the description of the API endpoint. |
 | [Group](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.Group.md#Sisk_Documenting_Annotations_ApiEndpointAttribute_Group) | Gets or sets the group to which the API endpoint belongs. |
+| [InheritDescriptionFromXmlDocumentation](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.InheritDescriptionFromXmlDocumentation.md#Sisk_Documenting_Annotations_ApiEndpointAttribute_InheritDescriptionFromXmlDocumentation) | Gets or sets whether the description should be inherited from XML documentation if the attribute description is not provided. |
 | [Name](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.Name.md#Sisk_Documenting_Annotations_ApiEndpointAttribute_Name) | Gets or sets the name of the API endpoint. |
+| [Order](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.Order.md#Sisk_Documenting_Annotations_ApiEndpointAttribute_Order) | Gets or sets the position of the item in an ordered sequence. |

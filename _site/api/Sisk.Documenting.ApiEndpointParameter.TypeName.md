@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointParamete
 Gets the type name of the parameter.
 
 ```csharp
-public string TypeName { get; }
+public string TypeName { get; set; }
 ```
 
 ### Property Value

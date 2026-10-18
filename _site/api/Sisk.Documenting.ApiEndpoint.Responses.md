@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Respons
 Gets the possible responses from the API endpoint.
 
 ```csharp
-public ApiEndpointResponse[] Responses { get; }
+public ApiEndpointResponse[] Responses { get; set; }
 ```
 
 ### Property Value

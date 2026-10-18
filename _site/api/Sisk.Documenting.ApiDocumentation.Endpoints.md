@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.En
 Gets or sets the array of API endpoints.
 
 ```csharp
-public ApiEndpoint[] Endpoints { get; }
+public ApiEndpoint[] Endpoints { get; set; }
 ```
 
 ### Property Value

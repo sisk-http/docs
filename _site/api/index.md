@@ -219,6 +219,7 @@ Source: https://docs.sisk-framework.org/api/index.html
 ### Classes
 
 - [AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md)
+- [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)
 - [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)
 - [RegexRouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRouteAttribute.md)
 - [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md)
@@ -263,17 +264,17 @@ Source: https://docs.sisk-framework.org/api/index.html
 ### Classes
 
 - [ApiDocumentation](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.md)
+- [ApiDocumentationBuilderExtensions](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentationBuilderExtensions.md)
+- [ApiDocumentationHandler](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentationHandler.md)
 - [ApiEndpoint](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.md)
 - [ApiEndpointHeader](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointHeader.md)
 - [ApiEndpointParameter](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointParameter.md)
+- [ApiEndpointParameterExample](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointParameterExample.md)
 - [ApiEndpointPathParameter](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointPathParameter.md)
+- [ApiEndpointQueryParameter](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointQueryParameter.md)
 - [ApiEndpointRequestExample](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestExample.md)
 - [ApiEndpointResponse](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.md)
-- [ApiIdentifier](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiIdentifier.md)
-
-### Interfaces
-
-- [IApiDocumentationExporter](https://docs.sisk-framework.org/api/Sisk.Documenting.IApiDocumentationExporter.md)
+- [ApiGenerationContext](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiGenerationContext.md)
 
 
 ## Sisk.Documenting.Annotations
@@ -283,9 +284,41 @@ Source: https://docs.sisk-framework.org/api/index.html
 - [ApiEndpointAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiEndpointAttribute.md)
 - [ApiHeaderAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiHeaderAttribute.md)
 - [ApiParameterAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiParameterAttribute.md)
+- [ApiParameterExampleAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiParameterExampleAttribute.md)
+- [ApiParametersFromAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiParametersFromAttribute.md)
 - [ApiPathParameterAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiPathParameterAttribute.md)
+- [ApiQueryParameterAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiQueryParameterAttribute.md)
 - [ApiRequestAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiRequestAttribute.md)
 - [ApiResponseAttribute](https://docs.sisk-framework.org/api/Sisk.Documenting.Annotations.ApiResponseAttribute.md)
+
+
+## Sisk.Documenting.Content
+
+### Classes
+
+- [BodyExampleResult](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.BodyExampleResult.md)
+- [JsonContentTypeHandler](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.JsonContentTypeHandler.md)
+- [ParameterExampleResult](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.ParameterExampleResult.md)
+
+### Interfaces
+
+- [IContentSchemaTypeHandler](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.IContentSchemaTypeHandler.md)
+- [IExampleBodyTypeHandler](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.IExampleBodyTypeHandler.md)
+- [IExampleParameterTypeHandler](https://docs.sisk-framework.org/api/Sisk.Documenting.Content.IExampleParameterTypeHandler.md)
+
+
+## Sisk.Documenting.Exporters
+
+### Classes
+
+- [LlmsApiExporter](https://docs.sisk-framework.org/api/Sisk.Documenting.Exporters.LlmsApiExporter.md)
+- [OpenApiContact](https://docs.sisk-framework.org/api/Sisk.Documenting.Exporters.OpenApiContact.md)
+- [OpenApiExporter](https://docs.sisk-framework.org/api/Sisk.Documenting.Exporters.OpenApiExporter.md)
+- [OpenApiLicense](https://docs.sisk-framework.org/api/Sisk.Documenting.Exporters.OpenApiLicense.md)
+
+### Interfaces
+
+- [IApiDocumentationExporter](https://docs.sisk-framework.org/api/Sisk.Documenting.Exporters.IApiDocumentationExporter.md)
 
 
 ## Sisk.Documenting.Html
@@ -381,9 +414,20 @@ Source: https://docs.sisk-framework.org/api/index.html
 
 - [McpProvider](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.md)
 - [McpProviderExtensions](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProviderExtensions.md)
+- [McpProviderIcon](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProviderIcon.md)
+- [McpSkill](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpSkill.md)
 - [McpTool](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.md)
+- [McpToolAnnotations](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolAnnotations.md)
 - [McpToolContext](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolContext.md)
 - [McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md)
+
+### Structs
+
+- [McpProviderIconSize](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProviderIconSize.md)
+
+### Enums
+
+- [McpProviderIconTheme](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProviderIconTheme.md)
 
 ### Delegates
 

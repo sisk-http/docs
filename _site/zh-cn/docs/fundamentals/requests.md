@@ -2,15 +2,15 @@
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/fundamentals/requests.html
 
-请求是表示 HTTP 请求消息的结构体。[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 对象包含了在整个应用程序中处理 HTTP 消息的实用函数。
+请求是表示 HTTP 请求消息的结构体。[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 对象包含在整个应用程序中处理 HTTP 消息的实用函数。
 
-一个 HTTP 请求由方法、路径、版本、头部和正文组成。
+HTTP 请求由方法、路径、版本、头部和正文组成。
 
 在本文档中，我们将教您如何获取这些元素。
 
 ## 获取请求方法
 
-要获取收到的请求的方法，可以使用 Method 属性：
+要获取收到的请求的方法，可以使用 `Method` 属性：
 
 ```cs
 static HttpResponse Index(HttpRequest request)
@@ -27,7 +27,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## 获取请求 URL 组件
 
-您可以通过请求的某些属性获取 URL 的各种组件。以下示例使用的 URL 为：
+您可以通过请求的某些属性从 URL 中获取各种组件。以下示例使用的 URL 为：
 
 ```
 http://localhost:5000/user/login?email=foo@bar.com
@@ -40,15 +40,15 @@ http://localhost:5000/user/login?email=foo@bar.com
 | [FullUrl](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullUrl.md) | 获取完整的 URL 请求字符串。 | `http://localhost:5000/user/login?email=foo@bar.com` |
 | [Host](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Host.md) | 获取请求主机。 | `localhost` |
 | [Authority](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Authority.md) | 获取请求主机和端口。 | `localhost:5000` |
-| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | 获取请求查询字符串。 | `?email=foo@bar.com` |
+| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | 获取请求查询。 | `?email=foo@bar.com` |
 | [Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) | 以命名值集合的形式获取请求查询。 | `{StringValueCollection object}` |
-| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | 判断请求是否使用 SSL（true）或未使用（false）。 | `false` |
+| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | 确定请求是否使用 SSL（true）或未使用（false）。 | `false` |
 
-您也可以使用 [HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) 属性，它将上述所有信息合并在一个对象中。
+您也可以使用 [HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) 属性，它将上述所有信息包含在一个对象中。
 
 ## 请求元数据和取消
 
-Sisk 还会为每个请求附加操作元数据。这些属性对日志、追踪、本地化、诊断以及长时间运行的操作非常有用：
+Sisk 还会为每个请求附加运行时元数据。这些属性对日志、追踪、本地化、诊断以及长时间运行的操作非常有用：
 
 | 属性或方法 | 用途 |
 | --- | --- |
@@ -56,42 +56,56 @@ Sisk 还会为每个请求附加操作元数据。这些属性对日志、追踪
 | [RequestedAt](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestedAt.md) | Sisk 创建请求对象的时间点。 |
 | [RemoteAddress](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RemoteAddress.md) | 从连接解析得到的客户端地址，或来自您的 [ForwardingResolver](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md)。 |
 | [Culture](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Culture.md) | 从 `Accept-Language` 解析得到的最佳语言区域，若未匹配则回退到当前语言区域。 |
-| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | 当客户端断开连接时（如果配置的 HTTP 引擎支持）发出的取消令牌。 |
-| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | 在请求处理程序和路由操作之间共享的键/值存储。 |
+| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | 当客户端断开连接时（若配置的 HTTP 引擎支持）发出信号的取消令牌。 |
+| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | 在请求处理程序和路由操作之间共享的类型化键/值存储。 |
 | [GetRawHttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRawHttpRequest.md) | 用于诊断的请求文本表示。 |
 
 ## 获取请求正文
 
-某些请求包含正文，例如表单、文件或 API 事务。您可以通过以下属性获取请求正文：
+某些请求包含正文，例如表单、文件或 API 事务。您可以通过以下属性获取请求的正文：
 
 ```cs
-// 将请求正文作为字符串获取，使用请求的编码作为解码器
+// 将请求正文获取为字符串，使用请求的编码作为解码器
 string body = request.Body;
 
-// 或者获取字节数组
+// 或以字节数组获取
 byte[] bodyBytes = request.RawBody;
 
-// 或者直接流式读取
+// 或者，你可以以流的方式获取。
 Stream requestStream = request.GetRequestStream();
 
-// 或者异步读取正文
+// 或异步读取正文
 Memory<byte> bodyMemory = await request.GetBodyContentsAsync();
 ```
 
-也可以通过属性 [HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md) 判断请求是否有正文，以及通过 [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md) 判断 HTTP 服务器是否已完整接收远端的内容。
+也可以使用属性 [HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md) 判断请求是否包含正文，以及使用 [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md) 判断 HTTP 服务器是否已完整接收来自远端的内容。
 
-`GetRequestStream` 只能读取一次。如果使用此方法读取，`RawBody` 和 `Body` 的值也将不可用。请求流在请求上下文结束时会自动释放，无需手动 `Dispose`。此外，您可以使用 [HttpRequest.RequestEncoding](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestEncoding.md) 属性获取用于手动解码请求的最佳编码。
+不能多次通过 `GetRequestStream` 读取请求内容。若使用此方法读取，`RawBody` 和 `Body` 的值也将不可用。无需在请求上下文中手动释放请求流，因为它会在创建它的 HTTP 会话结束时被释放。同时，你可以使用 [HttpRequest.RequestEncoding](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestEncoding.md) 属性获取最佳编码，以手动解码请求。
 
-服务器对读取请求内容有大小限制，这同样适用于 [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) 和 [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md)。这些属性会将整个输入流复制到本地缓冲区，大小等同于 [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md)。
+服务器对读取请求内容有大小限制，适用于 [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) 和 [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md)。这些属性会将整个输入流复制到与 [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md) 相同大小的本地缓冲区。
 
-如果发送的内容超过用户配置的 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md)，服务器会返回 413 Content Too Large 响应。若未配置限制或限制过大，当客户端发送的内容超过 [Int32.MaxValue](https://learn.microsoft.com/en-us/dotnet/api/system.int32.maxvalue)（约 2 GB）且尝试通过上述属性访问时，服务器会抛出 [OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception?view=net-8.0)。此时仍可通过流式方式处理内容。
+请求内容受 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) 限制，自 Sisk 1.7 起默认 100 MB（早期版本为 `0`，即无限制）。限制的适用方式如下：
+
+- 如果请求声明的 `Content-Length` 超过限制，服务器将在路由调用前返回 `413 Content Too Large` 响应。
+- 对于未声明长度的分块或流式正文，在读取时会进行检查。通过 [RawBody]、[Body] 或 [GetRequestStream] 返回的流读取超出限制时会抛出 [InsufficientMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.insufficientmemoryexception)，导致返回 `500 Internal Server Error`，除非你的代码或 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 处理该异常。
+- 同一限制也是接收的 [WebSocket](https://docs.sisk-framework.org/zh-cn/docs/features/websockets.md) 消息的最大大小。
+
+将属性设为 `0` 可移除限制：
+
+```cs
+using var app = HttpServer.CreateBuilder()
+    .UseConfiguration(config => config.MaximumContentLength = 0)
+    .Build();
+```
+
+即使未配置限制，`Body` 和 `RawBody` 也无法缓冲超过 [Array.MaxLength](https://learn.microsoft.com/en-us/dotnet/api/system.array.maxlength)（约 2 GB）的内容，访问时会抛出异常。仍可通过流式处理更大的内容。
 
 > [!NOTE]
-> 虽然 Sisk 允许这样做，但始终建议遵循 HTTP 语义，在不允许的请求方法中不要获取或提供内容。请阅读 [RFC 9110 “HTTP Semantics”](https://httpwg.org/spec/rfc9110.html)。
+> 虽然 Sisk 允许这样做，但始终建议遵循 HTTP 语义来构建应用程序，避免在不允许的请求方法中获取或提供内容。阅读 [RFC 9110 “HTTP Semantics”](https://httpwg.org/spec/rfc9110.html)。
 
 ## 读取 JSON 请求
 
-对于 JSON API，建议使用内置的 JSON 辅助方法，而不是手动读取 `Body` 并反序列化。它们使用 [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) 并默认使用 [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md)。
+对于 JSON API，建议使用内置的 JSON 辅助方法，而不是读取 `Body` 并手动反序列化。它们使用 [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) ，默认使用 [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md)。
 
 ```cs
 public record CreateUserRequest(string Name, string Email);
@@ -106,7 +120,7 @@ router.MapPost("/users", (HttpRequest request) =>
 });
 ```
 
-在已经是异步路由或希望在取消时停止反序列化的情况下，使用异步重载：
+在已经是异步路由或希望请求取消能够停止反序列化时，请使用异步重载：
 
 ```cs
 router.MapPost("/users", async (HttpRequest request) =>
@@ -121,7 +135,7 @@ router.MapPost("/users", async (HttpRequest request) =>
 });
 ```
 
-您可以为特定端点传入自定义的 [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions)：
+可以为特定端点传入自定义的 [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions)：
 
 ```cs
 var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -146,13 +160,13 @@ CreateUserRequest? body =
         request.DisconnectToken);
 ```
 
-JSON 辅助方法同样遵循“一次读取”规则：在 Sisk 通过 `GetJsonContent`、`GetJsonContentAsync`、`Body` 或 `RawBody` 读取请求流后，您不能再通过 `GetRequestStream()` 读取相同的正文。
+相同的“一次读取”规则适用于 JSON 辅助方法：在 Sisk 通过 `GetJsonContent`、`GetJsonContentAsync`、`Body` 或 `RawBody` 读取请求流后，之后不能再通过 `GetRequestStream()` 读取相同的正文。
 
 ## 获取请求上下文
 
-HTTP Context 是 Sisk 专有的对象，用于存储 HTTP 服务器、路由、路由器和请求处理程序的信息。它可以帮助您在对象难以组织的环境中保持清晰。
+HTTP Context 是 Sisk 专有的对象，用于存储 HTTP 服务器、路由、路由器和请求处理程序的信息。你可以使用它在这些对象难以组织的环境中进行管理。
 
-您可以使用静态方法 `HttpContext.GetCurrentContext()` 获取当前正在执行的 [HttpContext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.md)。该方法返回当前线程正在处理的请求的上下文。
+可以使用静态方法 `HttpContext.GetCurrentContext()` 获取当前正在执行的 [HttpContext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.md)。该方法返回当前线程中正在处理的请求的上下文。
 
 ```cs
 HttpContext context = HttpContext.GetCurrentContext();
@@ -160,19 +174,19 @@ HttpContext context = HttpContext.GetCurrentContext();
 
 ### 日志模式
 
-[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) 属性允许您控制当前请求的日志行为。您可以为特定请求启用或禁用日志，覆盖默认的服务器配置。
+[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) 属性允许你控制当前请求的日志行为。可以为特定请求启用或禁用日志，覆盖默认的服务器配置。
 
 ```cs
-// 为此请求禁用日志
+// Disable logging for this request
 context.LogMode = LogOutputMode.None;
 ```
 
 ### 请求包
 
-[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 对象保存了从一个请求处理程序传递到另一个点的信息，并可在最终目的地消费。该对象也可被在路由回调之后运行的请求处理程序使用。
+[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 对象包含在请求处理程序之间传递的存储信息，可在最终目标处使用。该对象也可被路由回调之后运行的请求处理程序使用。
 
 > [!TIP]
-> 此属性也可以通过 [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) 访问。
+> 此属性也可以通过 [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) 属性访问。
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -213,9 +227,9 @@ public class MyController
 }
 ```
 
-您也可以使用 `Bag.Set()` 与 `Bag.Get()` 辅助方法按类型单例获取或设置对象。
+你也可以使用 `Bag.Set()` 和 `Bag.Get()` 辅助方法按类型单例获取或设置对象。
 
-`TypedValueDictionary` 类同样提供 `GetValue` 与 `SetValue` 方法以获得更细粒度的控制。
+`TypedValueDictionary` 类还提供 `GetValue` 和 `SetValue` 方法，以获得更细粒度的控制。
 
 ```cs {title="Middleware/Authenticate.cs"}
 public class Authenticate : RequestHandler
@@ -237,9 +251,41 @@ public static HttpResponse GetUser(HttpRequest request)
 }
 ```
 
+### 原子上下文值
+
+请求包不是线程安全的。当包中的数值可能在同一请求的并发代码（例如路由启动的并行任务）中被修改时，请使用 [HttpContext.Interlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Interlocked.md)。它返回一个 [HttpContextInterlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.HttpContextInterlocked.md) 对象，可对请求包中命名值进行原子操作：
+
+| 方法 | 描述 |
+| --- | --- |
+| `Add(name, value)` | 将 `value` 加到已存储的值上；如果 `name` 未设置，则存储 `value`。 |
+| `Exchange(name, value)` | 替换已存储的值并返回之前的值；如果 `name` 未设置，则返回 `value`。 |
+| `CompareExchange(name, value, comparand, notFound = -1)` | 仅当已存储的值等于 `comparand` 时才用 `value` 替换，并返回原始值；如果 `name` 未设置，则返回 `notFound`。 |
+| `Inspect(name)` | 返回已存储的值；如果 `name` 未设置，则返回 `null`。 |
+
+值在请求包中以 `double` 存储。接受 `int` 或 `long` 参数的重载会将其转换为 `double`。
+
+```cs
+router.MapPost("/import", async (HttpRequest request) =>
+{
+    string[] lines = request.Body.Split('\n');
+
+    await Parallel.ForEachAsync(lines, async (line, cancellation) =>
+    {
+        if (await TryImportAsync(line, cancellation))
+            request.Context.Interlocked.Add("imported", 1);
+    });
+
+    double imported = request.Context.Interlocked.Inspect("imported") ?? 0;
+    return new HttpResponse($"{imported} line(s) imported");
+});
+```
+
+> [!NOTE]
+> 这些操作仅在相互之间的 `Interlocked` 调用中保持原子性。直接通过 `RequestBag` 读取或写入同一键并未与它们同步。
+
 ## 获取表单数据
 
-您可以使用下面的示例将表单数据获取为 [StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md)：
+您可以使用下面的示例在 [StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md) 中获取表单数据值：
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/auth")]
@@ -257,7 +303,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-当请求正文可能较大或需要取消支持时，使用异步版本：
+当请求正文可能较大或需要取消支持时，异步版本非常有用：
 
 ```cs
 var form = await request.GetFormContentAsync(request.DisconnectToken);
@@ -265,20 +311,20 @@ var form = await request.GetFormContentAsync(request.DisconnectToken);
 
 ## 获取 multipart 表单数据
 
-Sisk 的 HTTP 请求允许您获取上传的 multipart 内容，例如文件、表单字段或任何二进制内容。
+Sisk 的 HTTP 请求允许获取上传的 multipart 内容，例如文件、表单字段或任何二进制内容。
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/upload-contents")]
 public HttpResponse Index(HttpRequest request)
 {
-    // 以下方法将整个请求输入读取为
+    // 以下方法将整个请求输入读取为一个
     // MultipartObject 数组
     var multipartFormDataObjects = request.GetMultipartFormContent();
     
     foreach (MultipartObject uploadedObject in multipartFormDataObjects)
     {
         // Multipart 表单数据提供的文件名。
-        // 若对象不是文件则返回 null。
+        // 如果对象不是文件，则返回 null。
         Console.WriteLine("File name       : " + uploadedObject.Filename);
 
         // multipart 表单数据对象的字段名。
@@ -287,31 +333,31 @@ public HttpResponse Index(HttpRequest request)
         // multipart 表单数据的内容长度。
         Console.WriteLine("Content length  : " + uploadedObject.ContentLength);
 
-        // 根据文件头部判断图像格式（针对已知的内容类型）。
-        // 若内容不是已识别的常见文件格式，则此方法返回
-        // MultipartObjectCommonFormat.Unknown
+        // 根据文件头确定每个已知内容类型的图像格式
+        // 如果内容不是已识别的常见文件
+        // 格式，此方法将返回 MultipartObjectCommonFormat.Unknown
         Console.WriteLine("Common format   : " + uploadedObject.GetCommonFileFormat());
     }
 }
 ```
 
-在异步路由中使用 [GetMultipartFormContentAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync.md)：
+在路由为异步时使用 [GetMultipartFormContentAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync.md)：
 
 ```cs
 var multipartFormDataObjects =
     await request.GetMultipartFormContentAsync(request.DisconnectToken);
 ```
 
-您可以进一步阅读 Sisk 的 [Multipart form objects](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) 以及其方法、属性和功能。
+您可以进一步了解 Sisk 的 [Multipart 表单对象](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) 及其方法、属性和功能。
 
-## 检测客户端断开
+## 检测客户端断开连接
 
-自 Sisk v1.15 起，框架通过 [HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) 提供取消令牌。当配置的 HTTP 引擎支持断开检测时，若客户端在响应完成前关闭连接，该令牌会被取消。这对于在客户端不再等待结果时停止长时间运行的操作非常有用。
+自 Sisk v1.15 起，框架通过 [HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) 提供取消令牌。当配置的 HTTP 引擎支持断开检测时，如果客户端在响应完成前关闭连接，该令牌会被取消。这对于在客户端不再等待结果时停止长时间运行的操作非常有用。
 
 ```csharp
 router.MapGet("/connect", async (HttpRequest req) =>
 {
-    // 从请求获取断开令牌
+    // 从请求获取断开连接令牌
     var dc = req.DisconnectToken;
 
     await LongOperationAsync(dc);
@@ -320,27 +366,27 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-该令牌并非所有 HTTP 引擎都兼容，每个引擎都需要相应实现。
+此令牌并非所有 HTTP 引擎都兼容，每个引擎都需要相应实现。
 
-默认的基于 `System.Net.HttpListener` 的 Sisk 引擎不支持客户端断开检测。使用默认引擎时，`DisconnectToken` 为 `CancellationToken.None`；实际上它是一个不可取消的令牌，应视为不可用。
+默认的 Sisk 引擎基于 `System.Net.HttpListener`，不支持客户端断开检测。当使用默认引擎时，`DisconnectToken` 为 `CancellationToken.None`；实际上它是一个不产生取消的令牌，应视为不可用。
 
-[Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 支持 `DisconnectToken`。如果您的路由依赖断开感知的取消，请使用 Cadente 或其他明确实现此行为的引擎。即使使用支持的引擎，取消也是协作式的：将令牌传递给异步 API 并在自己的长时间运行工作中检查它。
+[Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 支持 `DisconnectToken`。如果您的路由依赖于断开感知的取消，请使用 Cadente 或其他明确实现此行为的引擎。即使使用了支持的引擎，取消也是协作式的：将令牌传递给异步 API 并在自己的长时间工作中检查它。
 
-## Server‑sent events 支持
+## Server-sent events 支持
 
-Sisk 支持 [Server‑sent events](https://developer.mozilla.org/en-US/docs/cn/Web/API/Server-sent_events)，允许以流的方式发送块并保持服务器与客户端之间的连接。
+Sisk 支持 [Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)，它允许以流的方式发送块并保持服务器与客户端之间的连接存活。
 
-调用 [HttpRequest.GetEventSource](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetEventSource.md) 方法会将 HttpRequest 置于监听状态。此时该 HTTP 请求的上下文不再期待 HttpResponse，因为它会与服务器端事件发送的包交叉。
+调用 [HttpRequest.GetEventSource](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetEventSource.md) 方法会将 HttpRequest 置于监听状态。此时，该 HTTP 请求的上下文不再期待 HttpResponse，因为它会与服务器端事件发送的包重叠。
 
-发送完所有包后，回调必须返回 [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) 方法，以向服务器发送最终响应并指示流已结束。
+在发送完所有包后，回调必须返回 [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) 方法，它会向服务器发送最终响应并指示流已结束。
 
-无法预知所有将要发送的包的总长度，因此无法使用 `Content‑Length` 头部来确定连接结束。
+无法预测将要发送的所有包的总长度，因此无法使用 `Content-Length` 头部来确定连接的结束。
 
-大多数浏览器默认情况下，服务器端事件不支持发送除 GET 方法之外的 HTTP 头或方法。因此，在使用需要特定请求头的 event‑source 请求时需格外小心，因为它们可能不会携带这些头。
+大多数浏览器默认情况下，服务器端事件不支持发送除 GET 方法之外的 HTTP 头或方法。因此，在使用需要特定请求头的 event-source 请求处理程序时需谨慎，因为它们可能不会包含这些头。
 
-此外，大多数浏览器在客户端未调用 [EventSource.close](https://developer.mozilla.org/en-US/docs/cn/Web/API/EventSource/close) 方法时会重新启动流，这会导致服务器端产生无限的额外处理。为避免此类问题，通常会发送一个最终包，指示事件源已完成所有包的发送。
+此外，大多数浏览器在客户端收到所有包后若未调用 [EventSource.close](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/close) 方法会重新启动流，导致服务器端无限额外处理。为避免此类问题，通常会发送一个最终包，指示事件源已完成所有包的发送。
 
-下面的示例展示了浏览器如何与支持 Server‑side events 的服务器通信。
+下面的示例展示了浏览器如何与支持服务器端事件的服务器通信。
 
 ```html {title="sse-example.html"}
 <html>
@@ -366,7 +412,7 @@ Sisk 支持 [Server‑sent events](https://developer.mozilla.org/en-US/docs/cn/W
 </html>
 ```
 
-随后逐步向客户端发送消息：
+并逐步向客户端发送消息：
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -389,18 +435,18 @@ public class MyController
 }
 ```
 
-运行此代码时，预期得到类似下图的结果：
+运行此代码时，我们期望得到类似以下的结果：
 
 <img src="/assets/img/server side events demo.gif" />
 
-## 解析代理的 IP 与主机
+## 解析代理的 IP 和主机
 
-Sisk 可与代理一起使用，因此在客户端到代理的事务中，IP 地址可能会被代理端点替换。
+Sisk 可以与代理一起使用，因此在客户端到代理的事务中，IP 地址可能会被代理端点替代。
 
-您可以在 Sisk 中使用 [forwarding resolvers](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 定义自己的解析器。
+您可以使用 [forwarding resolvers](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 在 Sisk 中定义自己的解析器。
 
 ## 头部编码
 
-某些实现的头部编码可能会出现问题。在 Windows 上不支持 UTF‑8 头部，因而使用 ASCII。Sisk 内置了编码转换器，可用于解码错误编码的头部。
+头部编码在某些实现中可能会出现问题。在 Windows 上不支持 UTF-8 头部，因此使用 ASCII。Sisk 内置了编码转换器，可用于解码错误编码的头部。
 
-此操作成本较高，默认情况下已禁用，可通过 [HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) 启用。
+此操作成本较高，默认已禁用，但可以通过 [HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) 启用。

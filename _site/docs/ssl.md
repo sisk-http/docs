@@ -49,25 +49,8 @@ And you're ready to go! You can already access your application through `https:/
 
 Alternatively, you can add a reference to the [mitmproxy helper](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Helpers.mitmproxy) in your project. This still requires that mitmproxy is installed on your computer.
 
-## Through Sisk.SslProxy package
+## Sisk.SslProxy package (discontinued)
 
-- Available on: Linux, macOS, Windows
-- Effort: easy
-
-> [!IMPORTANT]
+> [!CAUTION]
 >
-> The Sisk.SslProxy package is deprecated in favor of the `Sisk.Cadente.CoreEngine` package and will no longer be maintained.
-
-The Sisk.SslProxy package is a simple way to enable SSL on your Sisk application. However, it is an **extremely experimental** package. It may be unstable to work with this package, but you can be part of the small percentage of people who will contribute to making this package viable and stable. To get started, you can install the Sisk.SslProxy package with:
-
-```sh
-dotnet add package Sisk.SslProxy
-```
-
-> [!NOTE]
->
-> You must enable "Include prerelease" in the Visual Studio Package Manager to install Sisk.SslProxy.
-
-Again, it is an experimental project, so don't even think about putting it into production.
-
-At the moment, Sisk.SslProxy can handle most HTTP/1.1 features, including HTTP Continue, Chunked-Encoding, WebSockets, and SSE. Read more about SslProxy [here](https://docs.sisk-framework.org/docs/extensions/ssl-proxy.md).
+> The Sisk.SslProxy package is discontinued and deprecated on NuGet. It no longer compiles against the current Cadente API. Do not use it: use the native SSL support of the [Cadente engine](#through-the-siskcadentecoreengine) instead.

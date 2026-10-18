@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse
 Gets the HTTP status code for the response.
 
 ```csharp
-public HttpStatusCode StatusCode { get; }
+public HttpStatusCode StatusCode { get; set; }
 ```
 
 ### Property Value

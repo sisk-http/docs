@@ -38,4 +38,4 @@ public sealed class ApiDocumentation
 
 | Name | Description |
 | --- | --- |
-| [Generate\(Router, ApiIdentifier\)](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.Generate.md#Sisk_Documenting_ApiDocumentation_Generate_Sisk_Core_Routing_Router_Sisk_Documenting_ApiIdentifier_) | Generates an instance of [ApiDocumentation](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.md) by reading documentation from the specified router and identifier. |
+| [Generate\(Router, ApiGenerationContext\)](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.Generate.md#Sisk_Documenting_ApiDocumentation_Generate_Sisk_Core_Routing_Router_Sisk_Documenting_ApiGenerationContext_) | Generates an [ApiDocumentation](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.md) instance based on the provided [Router](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.md) and [ApiGenerationContext](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiGenerationContext.md). |

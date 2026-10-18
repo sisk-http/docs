@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointHeader.I
 Gets or sets a value indicating whether the header is required.
 
 ```csharp
-public bool IsRequired { get; }
+public bool IsRequired { get; set; }
 ```
 
 ### Property Value

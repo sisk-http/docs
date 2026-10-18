@@ -7,8 +7,8 @@ Source: https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.AllowRe
 
 ## AllowRewrites {#Sisk_Core_Routing_RegexRoute_AllowRewrites}
 
-Gets whether the router can rewrite this route path, such as prepending the router prefix or
-redirecting requests to the trailing-slash path.
+Gets whether the router can redirect requests to this route into their trailing-slash path when
+[ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) is enabled.
 
 ```csharp
 public override bool AllowRewrites { get; }

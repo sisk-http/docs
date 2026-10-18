@@ -96,13 +96,15 @@ Sisk の重要なコンポーネントを理解することが重要です。こ
 
 Source: https://docs.sisk-framework.org/ja/docs/installing.html
 
-Sisk を Nuget、dotnet cli、または [他のオプション](https://www.nuget.org/packages/Sisk.HttpServer/) を介してインストールできます。開発者コンソールで次のコマンドを実行することで、Sisk 環境を簡単に設定できます：
+Sisk は NuGet、dotnet CLI、または[他のオプション](https://www.nuget.org/packages/Sisk.HttpServer/)でインストールできます。開発者コンソールで次のコマンドを実行するだけで、Sisk 環境を簡単にセットアップできます。
 
 ```sh
 dotnet add package Sisk.HttpServer
 ```
 
 このコマンドは、プロジェクトに Sisk の最新バージョンをインストールします。
+
+Sisk 1.7 は .NET 8、.NET 9、.NET 10 を対象としています。[Cadente エンジン](https://docs.sisk-framework.org/ja/docs/cadente.md) パッケージは .NET 9 と .NET 10 のみを対象とします。
 
 ---
 
@@ -128,34 +130,35 @@ Siskの他のすべての機能はAOTと互換性があります。AOT警告を�
 
 ---
 
-# アプリケーションのデプロイ
+# Sisk アプリケーションのデプロイ
 
 Source: https://docs.sisk-framework.org/ja/docs/deploying.html
 
-Sisk アプリケーションのデプロイ プロセスは、プロジェクトを本番環境に公開することです。プロセスは比較的簡単ですが、セキュリティと安定性のために重要な詳細があります。
+Sisk アプリケーションのデプロイプロセスは、プロジェクトを本番環境に公開することから成ります。プロセス自体は比較的シンプルですが、デプロイ先インフラのセキュリティや安定性に致命的な影響を与える可能性のある詳細に注意する必要があります。
 
-理想的には、アプリケーションをテストして準備し、クラウドにデプロイする準備ができているはずです。
+理想的には、すべてのテストを実施し、アプリケーションを本番環境にデプロイできる状態にしたうえで、クラウドへデプロイする準備が整っているべきです。
 
-## アプリの公開
+## Publishing your app
 
-Sisk アプリケーションまたはサービスを公開するには、生成されたバイナリを本番環境で実行できるようにします。この例では、.NET Runtime がインストールされたマシンで実行するために、バイナリを本番環境用にコンパイルします。
+Sisk アプリケーションまたはサービスの公開とは、本番環境向けに最適化されたバイナリを生成することです。この例では、.NET Runtime がインストールされたマシン上で実行できるように、本番用バイナリをコンパイルします。
 
-アプリをビルドするには、.NET SDK がインストールされている必要があります。また、ターゲット サーバーに .NET Runtime がインストールされている必要があります。Linux、Windows、Mac OS の .NET Runtime のインストール方法については、[ここ](https://learn.microsoft.com/en-us/dotnet/core/install/linux) 、[ここ](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70) 、[ここ](https://learn.microsoft.com/en-us/dotnet/core/install/macos) を参照してください。
+アプリをビルドするにはマシンに .NET SDK がインストールされている必要があり、アプリを実行するターゲットサーバーには .NET Runtime がインストールされている必要があります。.NET Runtime のインストール方法は、Linux サーバーの場合は[こちら](https://learn.microsoft.com/en-us/dotnet/core/install/linux)、Windows の場合は[こちら](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70)、Mac OS の場合は[こちら](https://learn.microsoft.com/en-us/dotnet/core/install/macos)をご参照ください。
 
-プロジェクトが配置されているフォルダーで、ターミナルを開き、.NET 公開コマンドを使用します。
+プロジェクトがあるフォルダーでターミナルを開き、.NET の publish コマンドを実行します:
 
 ```shell
 $ dotnet publish -r linux-x64 -c Release
 ```
 
-これにより、`bin/Release/publish/linux-x64` 内にバイナリが生成されます。
+これにより `bin/Release/publish/linux-x64` にバイナリが生成されます。
 
 > [!NOTE]
-> Sisk.ServiceProvider パッケージを使用している場合は、`service-config.json` ファイルをホスト サーバーにコピーする必要があります。環境変数、リスニング ポート、ホスト、および追加のサーバー構成を含むファイルを事前に構成しておくことができます。
+> アプリが [ポータブル構成ファイル](https://docs.sisk-framework.org/ja/docs/extensions/service-providers.md) を使用している場合は、`dotnet publish` によって生成されたすべてのバイナリと一緒に `service-config.json` をホストサーバーにコピーしてください。  
+> 環境変数やリッスンポート、ホスト、追加のサーバー構成が事前に設定されたままのファイルを残しておくことができます。
 
-次のステップは、これらのファイルをアプリケーションをホストするサーバーに転送することです。
+次のステップは、これらのファイルをアプリケーションをホストするサーバーへ転送することです。
 
-その後、バイナリ ファイルに実行権限を付与します。この場合、プロジェクト名は "my-app" です。
+その後、バイナリファイルに実行権限を付与します。この例ではプロジェクト名を「my-app」とします:
 
 ```shell
 $ cd /home/htdocs
@@ -163,26 +166,26 @@ $ chmod +x my-app
 $ ./my-app
 ```
 
-アプリケーションを実行すると、エラー メッセージが表示されない場合は、アプリケーションが実行中であることを確認できます。
+アプリケーションを実行したら、エラーメッセージが出力されていないか確認してください。エラーが出なければ、アプリケーションは正常に動作しています。
 
-この時点では、ファイアウォールなどのアクセス ルールが構成されていないため、アプリケーションに外部ネットワークからアクセスすることはできないでしょう。次のステップでこれを考慮します。
+この時点では、ファイアウォールなどのアクセスルールが設定されていないため、外部ネットワークからアプリケーションにアクセスできない可能性が高いです。次のステップでこれを扱います。
 
-アプリケーションがリスニングしている仮想ホストのアドレスを持っている必要があります。これは、アプリケーションで Sisk サービスをインスタンス化する方法によって異なります。
+アプリケーションがリッスンしている仮想ホストのアドレスを把握しておく必要があります。これはアプリケーション内で手動で設定され、Sisk サービスのインスタンス化方法に依存します。
 
-Sisk.ServiceProvider パッケージを使用していない場合は、HttpServer インスタンスを定義した場所でこれを見つけることができます。
+**ポータブル構成ファイルを使用していない**場合は、`HttpServer` インスタンスを定義した箇所で確認できます:
 
 ```cs
 HttpServer server = HttpServer.Emit(5000, out HttpServerConfiguration config, out var host, out var router);
-// sisk は http://localhost:5000/ でリスニングする必要があります
+// sisk は http://localhost:5000/ でリッスンすべきです
 ```
 
-リスニング ホストを手動で関連付ける:
+手動で `ListeningHost` を関連付ける例:
 
 ```cs
 config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 ```
 
-または、Sisk.ServiceProvider パッケージを使用している場合は、`service-config.json` 内で:
+ポータブル構成ファイルを使用している場合は、`service-config.json` に次のように記述します:
 
 ```json
 {
@@ -195,55 +198,55 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 }
 ```
 
-これから、サービスをリスニングし、トラフィックをオープン ネットワークで利用できるようにするために、リバース プロキシを作成できます。
+これに基づき、リバースプロキシを作成してサービスをリッスンさせ、オープンネットワーク上でトラフィックを利用できるようにします。
 
-## アプリケーションのプロキシ
+## Proxying your application
 
-サービスをプロキシすることは、Sisk サービスを直接外部ネットワークに公開しないことを意味します。この方法は、サーバーのデプロイでは非常に一般的です。
+サービスのプロキシ設定とは、Sisk サービスを外部ネットワークに直接公開しないことを意味します。この手法はサーバーデプロイで非常に一般的です。その理由は次のとおりです:
 
-- アプリケーションに SSL 証明書を関連付けることができます。
-- サービスにアクセスする前にアクセス ルールを作成し、過負荷を回避できます。
-- バンド幅とリクエストの制限を制御できます。
-- アプリケーションの負荷分散装置を分離できます。
-- インフラストラクチャのセキュリティを損なうことを防ぐことができます。
+- アプリケーションに SSL 証明書を関連付けられるようになる  
+- サービスへのアクセス前にアクセスルールを作成し、過負荷を防止できる  
+- 帯域幅やリクエスト数の制限を管理できる  
+- アプリケーション用にロードバランサーを分離できる  
+- インフラ障害時のセキュリティリスクを低減できる  
 
-アプリケーションをリバース プロキシを使用して提供できます。たとえば、[Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) または [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) を使用できます。または、[Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/) などの HTTP-over-DNS トンネルを使用することもできます。
+[Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) や [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) といったリバースプロキシを介してアプリケーションを提供するか、[Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/) のような http-over-dns トンネルを利用できます。
 
-また、プロキシの転送ヘッダーを正しく解決して、クライアントの情報 (IP アドレスやホストなど) を取得するために、[転送解決器](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) を使用することを忘れないでください。
+また、プロキシの転送ヘッダーを正しく解決し、クライアントの IP アドレスやホスト情報を取得できるようにすることを忘れないでください。詳細は [転送リゾルバ](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) を参照してください。
 
-トンネルを作成し、ファイアウォールを構成し、アプリケーションを実行した後、サービスを作成する必要があります。
+トンネル作成、ファイアウォール設定、アプリケーションの実行が完了したら、次はアプリケーション用のサービスを作成します。
 
 > [!NOTE]
-> 非 Windows システムでは、Sisk サービスで直接 SSL 証明書を使用することはできません。これは、Sisk で HTTP キュー管理を行う中央モジュールである HttpListener の実装によるものであり、オペレーティング システムによって異なります。IIS で仮想ホストに証明書を関連付けることで、Sisk サービスで SSL を使用できます。詳細については、[ここ](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) を参照してください。その他のシステムでは、リバース プロキシを使用することを強くお勧めします。
+> 非 Windows 系統で Sisk サービスに直接 SSL 証明書を使用することはできません。これは HttpListener の実装に起因し、OS ごとに実装が異なるためです。IIS で仮想ホストに証明書を関連付ける場合は [こちら](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) を参照してください。その他のシステムでは、リバースプロキシを使用することが強く推奨されます。
 
-## サービスの作成
+## Creating an service
 
-サービスを作成すると、アプリケーションはサーバー インスタンスの再起動やクラッシュ後も常に利用可能になります。
+サービスを作成すると、サーバーインスタンスの再起動や回復不能なクラッシュが発生した後でも、アプリケーションを常に利用可能な状態に保てます。
 
-この簡単なチュートリアルでは、前のチュートリアルからのコンテンツを使用して、サービスを常にアクティブに保つ方法を示します。
+このシンプルなチュートリアルでは、前述のチュートリアルの内容を活用し、サービスを常に稼働させる方法を示します。
 
-1. サービス構成ファイルが配置されているフォルダーにアクセスします。
+1. サービス設定ファイルが置かれているフォルダーにアクセスします:
 
     ```sh
     cd /etc/systemd/system
     ```
 
-2. `my-app.service` ファイルを作成し、次の内容を含めます。
+2. `my-app.service` ファイルを作成し、以下の内容を記述します:
     
     ```ini {title="my-app.service"}
     [Unit]
-    Description=<アプリケーションについての説明>
+    Description=<description about your app>
 
     [Service]
-    # サービスを起動するユーザーを設定します。
-    User=<サービスを起動するユーザー>
+    # サービスを起動するユーザーを設定
+    User=<user which will launch the service>
 
-    # ExecStart パスは、WorkingDirectory に相対ではありません。
-    # 実行可能ファイルへの完全パスを設定します。
+    # ExecStart のパスは WorkingDirectory に対して相対ではありません
+    # 実行可能ファイルへのフルパスを設定
     WorkingDirectory=/home/htdocs
     ExecStart=/home/htdocs/my-app
 
-    # サービスを常に再起動するように設定します。
+    # クラッシュ時に常にサービスを再起動するように設定
     Restart=always
     RestartSec=3
 
@@ -251,43 +254,43 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
     WantedBy=multi-user.target
     ```
 
-3. サービス マネージャー モジュールを再起動します。
+3. サービスマネージャーモジュールを再起動します:
 
     ```sh
     $ sudo systemctl daemon-reload
     ```
 
-4. 作成したサービスを名前で起動し、実行中であることを確認します。
+4. 作成したサービスを名前で起動し、実行状態を確認します:
 
     ```sh
     $ sudo systemctl start my-app
     $ sudo systemctl status my-app
     ```
 
-5. アプリケーションが実行中 ("Active: active") であることを確認したら、サービスをシステムの再起動後に実行するように有効にします。
+5. アプリが「Active: active」と表示されていることを確認したら、システム再起動後も自動的に実行されるようサービスを有効化します:
     
     ```sh
     $ sudo systemctl enable my-app
     ```
 
-これで、Sisk アプリケーションを公開する準備ができました。
+これで準備完了です。Sisk アプリケーションを皆に公開できます。
 
 ---
 
-# SSL の利用
+# SSL の使用
 
 Source: https://docs.sisk-framework.org/ja/docs/ssl.html
 
-開発時に SSL を利用する必要がある場合があります。これは、ほとんどの Web 開発シナリオのようにセキュリティが求められるコンテキストで作業する場合です。Sisk は HttpListener の上に構築されており、ネイティブの HTTPS はサポートせず HTTP のみを扱います。ただし、Sisk で SSL を利用できる回避策がいくつかあります。以下をご覧ください。
+開発時に SSL を使用する必要がある場合があります。これは、ほとんどのウェブ開発シナリオのようにセキュリティが求められる環境で作業する場合です。Sisk は HttpListener の上に構築されていますが、HttpListener はネイティブの HTTPS をサポートせず、HTTP のみです。ただし、Sisk で SSL を利用できる回避策がいくつかあります。以下をご覧ください：
 
-## Sisk.Cadente.CoreEngine を介して
+## Sisk.Cadente.CoreEngine を使用する場合
 
 - 利用可能なプラットフォーム: Linux, macOS, Windows
-- 作業量: 簡単
+- 作業負荷: 簡単
 
-追加のコンピュータ設定やプロジェクト設定を行うことなく、Sisk プロジェクトで実験的な **Cadente** エンジンを使用できます。Cadente サーバーを Sisk サーバーで利用できるようにするには、プロジェクトに `Sisk.Cadente.CoreEngine` パッケージをインストールする必要があります。
+実験的な [**Cadente**](https://docs.sisk-framework.org/ja/docs/cadente.md) エンジンを Sisk プロジェクトで使用することが可能です。コンピュータやプロジェクトに追加の設定は不要です。Sisk サーバーで Cadente サーバーを利用するには、プロジェクトに `Sisk.Cadente.CoreEngine` パッケージをインストールする必要があります。
 
-SSL を構成するには、ビルダーの `UseSsl` と `UseEngine` メソッドを使用します。
+SSL を構成するには、ビルダーの `UseSsl` と `UseEngine` メソッドを使用します：
 
 ```csharp
 using var http = HttpServer.CreateBuilder()
@@ -295,58 +298,41 @@ using var http = HttpServer.CreateBuilder()
     .UseSsl(CertificateHelper.CreateTrustedDevelopmentCertificate("localhost"))
 ```
 
-> 注: このパッケージはまだ実験段階です。
+> Note: このパッケージはまだ実験段階です。
 
-## Windows の IIS を介して
+## Windows の IIS を使用する場合
 
 - 利用可能なプラットフォーム: Windows
-- 作業量: 中程度
+- 作業負荷: 中程度
 
-Windows を使用している場合、IIS を利用して HTTP サーバーに SSL を有効にできます。これを行うには、事前に [このチュートリアル](https://docs.sisk-framework.org/ja/docs/registering-namespace.md) に従い、アプリケーションが「localhost」以外のホストでリッスンするように設定しておくことが推奨されます。
+Windows を使用している場合、IIS を利用して HTTP サーバーで SSL を有効にできます。この機能を利用するには、アプリケーションを「localhost」以外のホストでリッスンさせたい場合、事前に [このチュートリアル](https://docs.sisk-framework.org/ja/docs/registering-namespace.md) を確認しておくことをお勧めします。
 
-この機能を利用するには、Windows の機能から IIS をインストールする必要があります。IIS は Windows および Windows Server ユーザーに無料で提供されています。アプリケーションで SSL を構成するには、自己署名であっても SSL 証明書を用意してください。その後、[IIS 7 以降での SSL 設定方法](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) を参照してください。
+この機能を利用するには、Windows の機能から IIS をインストールする必要があります。IIS は Windows および Windows Server のユーザーに無料で提供されています。アプリケーションで SSL を構成するには、自己署名であっても SSL 証明書を用意してください。その後、[IIS 7 以降での SSL 設定方法](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) を参照できます。
 
-## mitmproxy を介して
+## mitmproxy を使用する場合
 
 - 利用可能なプラットフォーム: Linux, macOS, Windows
-- 作業量: 簡単
+- 作業負荷: 簡単
 
-**mitmproxy** は、クライアント（例: Web ブラウザ）とサーバー間の HTTP および HTTPS トラフィックを検査、変更、記録できるインターセプトプロキシツールです。**mitmdump** ユーティリティを使用して、クライアントと Sisk アプリケーション間にリバース SSL プロキシを開始できます。
+**mitmproxy** は、開発者やセキュリティテスターがクライアント（例: Web ブラウザー）とサーバー間の HTTP および HTTPS トラフィックを検査、変更、記録できるインターセプトプロキシツールです。**mitmdump** ユーティリティを使用して、クライアントと Sisk アプリケーション間にリバース SSL プロキシを開始できます。
 
-1. まず、マシンに [mitmproxy](https://mitmproxy.org/) をインストールします。  
-2. Sisk アプリケーションを起動します。この例では、非安全な HTTP ポートとして 8000 を使用します。  
-3. 安全なポート 8001 でリッスンするように mitmproxy サーバーを起動します。
+1. まず、マシンに [mitmproxy](https://mitmproxy.org/) をインストールします。
+2. Sisk アプリケーションを起動します。この例では、非暗号化 HTTP ポートとして 8000 を使用します。
+3. mitmproxy サーバーを起動し、セキュアポート 8001 でリッスンさせます：
 
 ```sh
 mitmdump --mode reverse:http://localhost:8000/ -p 8001
 ```
 
-これで準備完了です！`https://localhost:8001/` からアプリケーションにアクセスできます。`mitmdump` を開始するためにアプリケーションが実行中である必要はありません。
+これで準備完了です！`https://localhost:8001/` からアプリケーションにアクセスできます。`mitmdump` を開始するために、アプリケーションが実行中である必要はありません。
 
-あるいは、プロジェクトに [mitmproxy ヘルパー](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Helpers.mitmproxy) への参照を追加することもできます。この場合でも、コンピュータに mitmproxy がインストールされている必要があります。
+あるいは、プロジェクトに [mitmproxy helper](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Helpers.mitmproxy) への参照を追加することもできます。この場合でも、コンピュータに mitmproxy がインストールされている必要があります。
 
-## Sisk.SslProxy パッケージを介して
+## Sisk.SslProxy パッケージ（廃止）
 
-- 利用可能なプラットフォーム: Linux, macOS, Windows
-- 作業量: 簡単
-
-> [!IMPORTANT]
-> 
-> Sisk.SslProxy パッケージは `Sisk.Cadente.CoreEngine` パッケージに置き換えられ、以後メンテナンスされません。
-
-Sisk.SslProxy パッケージは、Sisk アプリケーションで SSL を有効にするシンプルな方法です。ただし、**極めて実験的** なパッケージであり、安定性に欠ける可能性があります。このパッケージを実用的かつ安定したものにするために貢献したい方は、ぜひ少数派の一員となってください。開始するには、次のコマンドで Sisk.SslProxy パッケージをインストールします。
-
-```sh
-dotnet add package Sisk.SslProxy
-```
-
-> [!NOTE]
-> 
-> Sisk.SslProxy をインストールするには、Visual Studio のパッケージ マネージャーで「Prerelease を含める」を有効にする必要があります。
-
-再度強調しますが、これは実験的なプロジェクトであり、本番環境での使用は考えないでください。
-
-現在、Sisk.SslProxy は HTTP/1.1 の多くの機能（HTTP Continue、Chunked-Encoding、WebSockets、SSE など）に対応しています。SslProxy の詳細は [こちら](https://docs.sisk-framework.org/ja/docs/extensions/ssl-proxy.md) をご覧ください。
+> [!CAUTION]
+>
+> Sisk.SslProxy パッケージは廃止され、NuGet でも非推奨となっています。現在の Cadente API に対してはコンパイルできません。使用しないでください。代わりに [Cadente エンジン](#through-the-siskcadentecoreengine) のネイティブ SSL サポートを使用してください。
 
 ---
 
@@ -354,37 +340,39 @@ dotnet add package Sisk.SslProxy
 
 Source: https://docs.sisk-framework.org/ja/docs/cadente.html
 
-Cadenteは、Sisk用の実験的なマネージドHTTP/1.1リスナー実装です。デフォルトの`System.Net.HttpListener`の代替として機能し、特に非Windowsプラットフォームでより大きな制御と柔軟性を提供します。
+Cadente は Sisk 用の実験的なマネージド HTTP/1.1 リスナー実装です。デフォルトの `System.Net.HttpListener` の代替として機能し、特に非 Windows プラットフォームで、より高い制御性と柔軟性を提供します。
 
 ## 概要
 
-デフォルトでは、Siskは`HttpListener`（`System.Net`から）をその基礎となるHTTPサーバーエンジンとして使用します。`HttpListener`はWindows（ där でカーネルモードのHTTP.sysドライバーを使用する）では安定してパフォーマンスが高いですが、LinuxおよびmacOSでの実装はマネージドであり、歴史的に制限があります。たとえば、ネイティブのSSLサポートが不足している（NginxやSisk.SslProxyなどのリバースプロキシが必要）ことや、パフォーマンス特性が異なることなどです。
+デフォルトでは、Sisk は基盤となる HTTP サーバーエンジンとして `HttpListener`（`System.Net` から）を使用します。`HttpListener` は Windows 上ではカーネルモードの HTTP.sys ドライバーを利用し、安定かつ高性能ですが、Linux や macOS での実装はマネージドであり、歴史的にネイティブ SSL サポートがない（Nginx などのリバースプロキシが必要）や、パフォーマンス特性が一定でないといった制限がありました。
 
-Cadenteは、これらの問題を解決するために、C#で書かれた完全にマネージドなHTTP/1.1サーバーを提供します。主な目標は次のとおりです。
+Cadente はこれらの問題を解決するために、C# で書かれた完全マネージドの HTTP/1.1 サーバーを提供します。その主な目標は次のとおりです：
 
-- **ネイティブSSLサポート:** 外部プロキシや複雑な設定を必要とせずにすべてのプラットフォームで動作します。
-- **クロスプラットフォームの整合性:** Windows、Linux、macOSで同じ動作を提供します。
-- **パフォーマンス:** マネージド`HttpListener`の高パフォーマンスな代替として設計されています。
-- **独立性:** `System.Net.HttpListener`から切り離されており、.NETでのそのコンポーネントの将来の廃止またはメンテナンス不足からSiskを保護します。
+- **ネイティブ SSL サポート:** 外部プロキシや複雑な設定を必要とせず、すべてのプラットフォームで動作します。
+- **クロスプラットフォームの一貫性:** Windows、Linux、macOS で同一の動作を保証します。
+- **パフォーマンス:** マネージド `HttpListener` の高性能な代替として設計されています。
+- **独立性:** `System.Net.HttpListener` から分離され、.NET における将来的な非推奨化やメンテナンス停止の影響から Sisk を保護します。
 
 > [!WARNING]
-> **実験的なステータス**
+> **実験的ステータス**
 > 
-> Cadenteは現在、実験的な段階（ベータ）にあります。重要なプロダクション環境ではまだ推奨されていません。APIと動作は変更される可能性があります。
+> Cadente は現在実験段階（ベータ）にあります。重要な本番環境での使用はまだ推奨されません。API や動作は変更される可能性があります。
 
 ## インストール
 
-Cadenteは、別個のパッケージとして利用可能です。Siskで使用するには、`Sisk.Cadente.CoreEngine`パッケージが必要です。
+Cadente は別パッケージとして提供されています。Sisk で使用するには `Sisk.Cadente.CoreEngine` パッケージが必要です。
 
 ```bash
-dotnet add package Sisk.Cadente.CoreEngine --prerelease
+dotnet add package Sisk.Cadente.CoreEngine
 ```
 
-## Siskでの使用
+`Sisk.Cadente` と `Sisk.Cadente.CoreEngine` は .NET 9 および .NET 10 を対象としています。`Sisk.HttpServer` が .NET 8 をサポートしているにもかかわらず、.NET 8 を対象としたプロジェクトでは使用できません。
 
-CadenteをSiskアプリケーションのHTTPエンジンとして使用するには、`HttpServer`を`CadenteHttpServerEngine`を使用するように構成する必要があります。
+## Sisk での使用
 
-`CadenteHttpServerEngine`は、Cadenteの`HttpHost`をSiskが要求する`HttpServerEngine`抽象化に適応させます。
+Cadente を Sisk アプリケーションの HTTP エンジンとして使用するには、デフォルトエンジンの代わりに `CadenteHttpServerEngine` を使用するように `HttpServer` を構成する必要があります。
+
+`CadenteHttpServerEngine` は Cadente の `HttpHost` を Sisk が必要とする `HttpServerEngine` 抽象に適合させます。
 
 ```csharp
 using Sisk.Core.Http;
@@ -398,22 +386,24 @@ using var host = HttpServer.CreateBuilder()
 await host.StartAsync();
 ```
 
-### 詳細な構成
+リスニングホストが SSL で構成されている場合、[HttpServer.ListeningPrefixes](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.ListeningPrefixes.md) は `https` スキームのアドレスを報告します。クライアントが SSL 構成されたポートにプレーン HTTP を送信した場合、Cadente は同じホストとパスの `https` アドレスへ `301 Moved Permanently` リダイレクトで応答します。
 
-`CadenteHttpServerEngine`コンストラクターにセットアップアクションを渡すことで、基礎となる`HttpHost`インスタンスをカスタマイズできます。これは、タイムアウトやその他の低レベルの設定を構成するのに役立ちます。
+### 高度な構成
+
+`CadenteHttpServerEngine` コンストラクタにセットアップアクションを渡すことで、基盤となる `HttpHost` インスタンスをカスタマイズできます。タイムアウトやその他の低レベル設定を構成する際に便利です。
 
 ```csharp
 using var engine = new CadenteHttpServerEngine(host =>
 {
-    // クライアントの読み取り/書き込みタイムアウトを構成
+    // クライアントの読み取り/書き込みタイムアウトを設定
     host.TimeoutManager.ClientReadTimeout = TimeSpan.FromSeconds(30);
     host.TimeoutManager.ClientWriteTimeout = TimeSpan.FromSeconds(30);
 });
 ```
 
-## 独立した使用
+## スタンドアロン使用
 
-主にSiskのために設計されていますが、Cadenteは独立したHTTPサーバー（`HttpListener`と同様）として使用できます。
+主に Sisk 用に設計されていますが、Cadente はスタンドアロンの HTTP サーバーとしても使用できます（`HttpListener` に似ています）。
 
 ```csharp
 using Sisk.Cadente;
@@ -431,11 +421,34 @@ class MyHostHandler : HttpHostHandler
     public override async Task OnContextCreatedAsync(HttpHost host, HttpHostContext context)
     {
         context.Response.StatusCode = 200;
-        using var writer = new StreamWriter(context.Response.GetResponseStream());
+
+        using var stream = await context.Response.GetResponseStreamAsync(chunked: true);
+        using var writer = new StreamWriter(stream);
         await writer.WriteLineAsync("Hello, world!");
     }
 }
 ```
+
+レスポンスボディが小さくメモリ上にある場合、`WriteInlineContent` と `WriteInlineContentAsync` はヘッダーとボディを一度の操作で書き込みます。レスポンスには `Content-Length` ヘッダーが必要です：
+
+```csharp
+byte[] body = "Hello, world!"u8.ToArray();
+
+context.Response.StatusCode = 200;
+context.Response.Headers.Set(new HttpHeader("Content-Length", body.Length.ToString()));
+await context.Response.WriteInlineContentAsync(body);
+```
+
+## リクエストの検証
+
+Cadente はハンドラに到達する前にリクエストのフレーミングを検証します。バージョン 1.7 以降、以下を行います：
+
+- キープアライブ接続上でパイプライン化されたリクエストをサポートします；
+- 有効な HTTP トークンでないリクエストメソッドや、表示可能な ASCII 範囲（`%x21-7E`）外のバイトを含むリクエストターゲットを拒否します；
+- `Transfer-Encoding` が単一の `chunked` 以外の場合や、矛盾する `Content-Length` ヘッダーがあるリクエストを拒否します；
+- リクエストラインとヘッダーが 8 KB を超えると `431 Request Header Fields Too Large` で応答し、接続を閉じます。
+
+無効なリクエストにはエラーで応答し、ハンドラは呼び出されずに接続が閉じられます。
 
 ---
 
@@ -499,7 +512,68 @@ class Program
 
 Source: https://docs.sisk-framework.org/ja/docs/changelogs.html
 
-Sisk に行われたすべての変更は、変更履歴を通じて記録されます。すべての Sisk バージョンの変更履歴を [こちら](https://github.com/sisk-http/archive/tree/master/changelogs) で確認できます。
+Sisk に加えられたすべての変更は変更履歴に記録されています。すべての Sisk バージョンの変更履歴は[こちら](https://github.com/sisk-http/archive/tree/master/changelogs)で確認できます。
+
+## 1.6 から 1.7 への移行
+
+Sisk 1.7.0 では `Sisk.HttpServer`、`Sisk.Cadente`、`Sisk.Cadente.CoreEngine`、`Sisk.IniConfiguration` が 1.7.0 として提供されます。`Sisk.Documenting`、`Sisk.Documenting.Html`、`Sisk.Monitoring` は 1.7.0-rc3、`Sisk.ModelContextProtocol` は 1.7.0-rc1 として提供されます。すべての変更については [完全な 1.7.0 変更履歴](https://github.com/sisk-http/archive/blob/master/changelogs/core/v1.7/v1.7.0.md) を参照してください。
+
+### 破壊的変更
+
+- **`Route.UseRegex` は設定できなくなりました。** このプロパティは廃止予定で、ルートが `RegexRoute` かどうかを示すだけです。代わりに [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) を作成してください。`UseRegex = true` のルート属性や `[RegexRoute]` 属性は引き続き機能します。[regex routes](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#regex-routes) を参照してください。
+
+    ```cs
+    // 前
+    router.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+    // 後
+    router.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+    ```
+
+- **リクエストボディのデフォルト上限が 100 MB に変更されました。** [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) のデフォルト値は `0`（無制限）から 100 MB に変更されました。この上限はリクエストストリームや WebSocket メッセージにも適用されます。以前の動作に戻すには `0` を設定してください。[getting the request body](https://docs.sisk-framework.org/ja/docs/fundamentals/requests.md#getting-the-request-body) を参照してください。
+
+    ```cs
+    using var app = HttpServer.CreateBuilder()
+        .UseConfiguration(config => config.MaximumContentLength = 0)
+        .Build();
+    ```
+
+- **静的ルートが動的ルートより先に評価されます。** 正規表現ルート、プレフィックスルート（ファイルサーバーを含む）およびカスタムマッチングルートは、登録順に関係なく、すべての静的ルートの後に評価されます。[matching precedence](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#matching-precedence) を参照してください。
+
+- **重複したルート名は起動時に例外をスローします。** 同じ `Name` を持つルートが 2 つ以上あると、サーバー起動時に `ArgumentException` が発生します（デフォルトで有効な [Router.CheckForRouteCollisions](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CheckForRouteCollisions.md) が有効な場合）。
+
+- **ファイルサーバールートはプレフィックスルートです。** `Router.MapFileSystem` と `HttpFileServer.CreateServingRoute` は正規表現ルートではなく [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) を作成し、`ForceTrailingSlash` の影響を受けなくなります。
+
+- **`RouteMethod.Any` に `QUERY` が含まれます。** `MapAny` でマッピングされたルートは `QUERY` リクエストにも応答します。`RouteMethod.Any` の数値が変更されたため、これを保存または比較しているコードは再コンパイルしてください。
+
+- **CORS プリフライトが `UseCors` を尊重します。** `UseCors = false` のルートに対して自動的に生成される `OPTIONS` 応答は CORS ヘッダーを送信しなくなり、`OPTIONS` 用に明示的にマッピングされたルートがリクエストを処理します。[preflight requests](https://docs.sisk-framework.org/ja/docs/features/cors.md#preflight-requests) を参照してください。
+
+- **Cadente が不正なリクエストを拒否します。** 無効なリクエストメソッドやターゲット、サポートされていない `Transfer-Encoding` の値、矛盾する `Content-Length` ヘッダーは拒否され、8 KB を超えるヘッダーブロックには `431 Request Header Fields Too Large` が返されます。[Cadente request validation](https://docs.sisk-framework.org/ja/docs/cadente.md#request-validation) を参照してください。
+
+### 廃止されたパッケージ
+
+`Sisk.BasicAuth`、`Sisk.SslProxy`、`Sisk.ServiceProvider` はもはやメンテナンスされず、NuGet でも非推奨となっており、代替パッケージはありません。プロジェクトから削除してください。
+
+- `Sisk.BasicAuth` を、`Authorization` ヘッダーを検証する独自の [request handler](https://docs.sisk-framework.org/ja/docs/fundamentals/request-handlers.md) に置き換えてください。
+- `Sisk.SslProxy` を、[Cadente engine](https://docs.sisk-framework.org/ja/docs/cadente.md) のネイティブ SSL サポートに置き換えてください。
+- `Sisk.ServiceProvider` を、`UsePortableConfiguration` を介して `Sisk.HttpServer` に組み込まれている [portable configuration](https://docs.sisk-framework.org/ja/docs/extensions/service-providers.md) に置き換えてください。
+
+### 新機能
+
+- `Route.Match`、`RouteMatch`、`Route.IsStatic`、`Route.AllowRewrites` を使用した [Custom route matching](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#custom-route-matching) と新しい [prefix routes](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#prefix-routes)。
+- `MapQuery`、`Route.Query`、`[RouteQuery]`、`Accept-Query` ヘッダーを使用した HTTP の [QUERY method](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#query-method-routes) のサポート。
+- `HttpContext.Interlocked` を介した [Atomic context values](https://docs.sisk-framework.org/ja/docs/fundamentals/requests.md#atomic-context-values)。
+- リクエストバッグの値を出力する `%{$key}` [access log term](https://docs.sisk-framework.org/ja/docs/features/logging.md#access-log-formatting) と、[safe file writing helpers](https://docs.sisk-framework.org/ja/docs/features/logging.md#writing-files-safely) の `LogStream.SafeWriteToFile` と `LogStream.SafeAppendToFile`。
+- Cadente において: パイプライン化されたキープアライブリクエスト、`WriteInlineContent` と `WriteInlineContentAsync`、および SSL ポートで受信したプレーン HTTP リクエストを HTTPS にリダイレクトする機能。
+- 拡張機能において: [Sisk.Documenting](https://docs.sisk-framework.org/ja/docs/extensions/api-documentation.md) のパラメータ例と `LlmsApiExporter.FooterText`、[Sisk.ModelContextProtocol](https://docs.sisk-framework.org/ja/docs/extensions/mcp.md) のスキルと `2026-07-28` プロトコルリビジョン、そして Sisk.Monitoring ダッシュボードの HTTP トラフィック、レイテンシ、ルート、例外テレメトリ。
+
+### その他の動作変更
+
+- `HttpListener` エンジンは各リクエストをスレッドプールにディスパッチするため、遅いリクエストが次の受け入れ接続を遅延させなくなりました。その `ContextAbortedToken` は例外をスローする代わりに `CancellationToken.None` を返します。
+- リクエストの終了時やログ書き込み中にサーバーハンドラからスローされた例外は、HTTP エンジンにエスケープするのではなくエラーログに記録されます。[exceptions thrown by handlers](https://docs.sisk-framework.org/ja/docs/advanced/http-server-handlers.md#exceptions-thrown-by-handlers) を参照してください。
+- 許可されたオリジンがリクエストに依存する場合、CORS 応答は `Vary: Origin` を送信します。
+- `%ri` アクセスログ項目は、リクエスト開始時に解決されたクライアントアドレスを使用します。
+- `Sisk.HttpServer` は .NET 8、.NET 9、.NET 10 を対象とします。`Sisk.Cadente` と `Sisk.Cadente.CoreEngine` は .NET 9 と .NET 10 を対象とし、デバッグシンボルを `.snupkg` パッケージとして公開します。
 
 ---
 
@@ -564,39 +638,72 @@ Sisk は MIT ライセンスの下で作成されており、Sisk を商用プ�
 
 Source: https://docs.sisk-framework.org/ja/docs/fundamentals/routing.html
 
-The [Router](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.md) はサーバー構築の最初のステップです。これは [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) オブジェクトを保持する役割を担い、URL とそのメソッドをサーバーが実行するアクションにマッピングするエンドポイントです。各アクションはリクエストを受け取り、クライアントへレスポンスを返すことを担当します。
+[Router](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.md) はサーバー構築の最初のステップです。URL とそのメソッドをサーバーが実行するアクションにマッピングするエンドポイントである [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) オブジェクトを保持する役割を担います。各アクションはリクエストを受け取り、クライアントへレスポンスを返すことを担当します。
 
-ルートはパス式（「パスパターン」）とリッスンできる HTTP メソッドの組み合わせです。サーバーにリクエストが送られると、受信したリクエストにマッチするルートを探し、そのルートのアクションを呼び出して結果のレスポンスをクライアントに届けます。
+ルートはパス式（「パスパターン」）とリッスンできる HTTP メソッドの組み合わせです。サーバーにリクエストが送られると、受信したリクエストにマッチするルートを探し、そのルートのアクションを呼び出して結果のレスポンスをクライアントに返します。
 
-Sisk ではルートを定義する方法が複数あります。静的、動的、または自動スキャンされたもの、属性で定義されたもの、あるいは Router オブジェクトに直接定義されたものがあります。
+Sisk ではルートの定義方法が複数あります。静的、動的、または自動スキャン、属性による定義、あるいは Router オブジェクトに直接定義できます。
 
 ```cs
 Router mainRouter = new Router();
 
-// GET / ルートを以下のアクションにマッピングします
+// GET / を以下のアクションにマッピング
 mainRouter.MapGet("/", request => {
     return new HttpResponse("Hello, world!");
 });
 ```
 
-ルートが何をできるかを理解するには、リクエストが何をできるかを理解する必要があります。 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) には必要な情報がすべて含まれます。Sisk には開発全体を高速化する追加機能も含まれています。
+ルートが何ができるかを理解するには、リクエストが何ができるかを理解する必要があります。[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) には必要な情報がすべて含まれています。Sisk には開発を高速化する追加機能も用意されています。
 
-サーバーが受け取る各アクションについて、[RouteAction](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAction.md) 型のデリゲートが呼び出されます。このデリゲートは、サーバーが受け取ったリクエストに関するすべての必要情報を保持した [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) をパラメータとして受け取ります。このデリゲートから返されるオブジェクトは [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) であるか、[暗黙的レスポンスタイプ](https://docs.sisk-framework.org/ja/docs/fundamentals/responses.md#implicit-response-types) を通じてそれにマップされるオブジェクトでなければなりません。
+サーバーが受け取った各アクションについて、[RouteAction](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAction.md) 型のデリゲートが呼び出されます。このデリゲートは、サーバーが受け取ったリクエストに関する情報をすべて保持した [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) を引数に持ちます。このデリゲートの戻り値は [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) か、[暗黙的レスポンスタイプ](https://docs.sisk-framework.org/ja/docs/fundamentals/responses.md#implicit-response-types) を通じてマッピングできるオブジェクトでなければなりません。
 
 ## ルートのマッチング
 
-HTTP サーバーがリクエストを受信すると、Sisk はリクエストのパス式に合致するルートを検索します。式は常にルートとリクエストパスの間でテストされ、クエリ文字列は考慮されません。
+HTTP サーバーがリクエストを受け取ると、Sisk はリクエストのパス式に合致するルートを検索します。式は常にルート側とリクエスト側のパスだけでテストされ、クエリ文字列は考慮されません。
 
-このテストは優先順位を持たず、単一のルートに対して排他的に行われます。リクエストにマッチするルートがない場合、[Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) のレスポンスがクライアントに返されます。パスパターンはマッチしたが HTTP メソッドが不一致の場合は、[Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) のレスポンスがクライアントに送られます。
+パスとメソッドがリクエストと一致した最初のルートが処理を担当します。マッチするルートがない場合は [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) のレスポンスがクライアントに返されます。パスは一致したが HTTP メソッドが不一致の場合は [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) のレスポンスが返されます。ルートのテスト順序は [マッチングの優先順位](#matching-precedence) に記載されています。
 
-Sisk はルート衝突の可能性をチェックしてこれらの問題を回避します。ルートを定義する際、Sisk は定義しようとしているルートと衝突する可能性のあるルートを探します。このテストにはパスと受け入れるように設定されたメソッドのチェックが含まれます。
+Sisk は静的ルート間の衝突可能性をチェックします。サーバー起動時に、パスパターンとメソッドが重複する静的ルートがないか検査し、見つかった場合は例外をスローします。同時に、2 つ以上のルートが同じ [Route.Name](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Name.md) を共有している場合も `ArgumentException` がスローされます。これらのチェックはデフォルトで有効な [Router.CheckForRouteCollisions](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CheckForRouteCollisions.md) によって制御されます。
 
-### パスパターンを使用したルートの作成
+### マッチングの優先順位
 
-新しいアプリケーションでは `Map*` メソッドを優先してください。これらは呼び出し側で HTTP メソッドが可視化され、現在の `Router` API に一致します。古い `SetRoute` メソッドは互換性ラッパーとして残っていますが、新しい例では `Map`, `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, `MapAny`, `MapOptions`, または `MapHead` を使用してください。
+各ルートは **静的** か **動的** のいずれかで、[Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) によって示されます。
+
+- **静的ルート** はパスパターンを厳密に遵守します（例: `/users/<id>`）。`Map*` メソッド、`Route` インスタンス、ルート属性で作成されたルートはすべて静的です。
+- **動的ルート** は独自の方法でパスを解釈し、パスパターンで表現できないパスにもマッチします。[RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)、[PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)（[ファイルサーバー](https://docs.sisk-framework.org/ja/docs/features/file-server.md) が使用）および [カスタムマッチングルート](#custom-route-matching) は動的です。
+
+サーバー起動時に、ルーターはルートを一度だけ再配置し、すべての静的ルートがすべての動的ルートより先にテストされるようにします。各グループ内では登録順が保持されます。つまり、静的ルートは動的ルートより常に優先され、定義順に関係なく次のように動作します。
 
 ```cs
-// Map* メソッドは、メソッド固有のルートを定義する一般的な方法です。
+// 動的: "wwwroot" ディレクトリから任意の GET パスを提供
+mainRouter.MapFileSystem("/", "wwwroot");
+
+// 静的: ファイルサーバーの後に定義されても GET /api/status を処理
+mainRouter.MapGet("/api/status", request => new HttpResponse("ok"));
+```
+
+上記の例では、ファイルサーバーは静的ルートで処理されないすべての GET リクエストのフォールバックとして機能します。
+
+2 つのグループは検証と変換の方法でも異なります。
+
+| | 静的ルート | 動的ルート |
+|---|---|---|
+| マッチング順序 | 最初に、登録順 | すべての静的ルートの後、登録順 |
+| ルート衝突チェック | あり | なし |
+| [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md) が適用される | あり | なし |
+
+> [!WARNING]
+> 動的ルートは衝突チェックの対象になりません。Sisk はどのパスにマッチするかを把握できないためです。2 つの動的ルートが同じリクエストにマッチした場合、先に定義された方が勝ちます。例として、`/` にマッピングされたファイルサーバーが `/static` にマッピングされたファイルサーバーより先に定義されていると、2 番目は到達不能になります。
+
+> [!IMPORTANT]
+> 1.7 以前のバージョンでは、ルートは登録順のみでテストされ、正規表現ルートが後に定義された静的ルートよりも優先されることがありました。正規表現ルートが静的ルートと同じパスにマッチするようなロジックに依存している場合は、静的ルートに移すか、静的パスパターンを絞り込んでください。
+
+### パスパターンでルートを作成する
+
+新規アプリケーションでは `Map*` 系メソッドの使用を推奨します。呼び出し側で HTTP メソッドが明示でき、現在の `Router` API にマッチします。古い `SetRoute` 系メソッドは互換性ラッパーとして残っていますが、例示は `Map`、`MapGet`、`MapPost`、`MapPut`、`MapDelete`、`MapPatch`、`MapAny`、`MapOptions`、`MapHead` を使用してください。
+
+```cs
+// Map* 系メソッドはメソッド固有のルートを定義する標準的な方法です。
 mainRouter.MapGet("/hey/<name>", (request) =>
 {
     string name = request.RouteParameters["name"].GetString();
@@ -609,7 +716,7 @@ mainRouter.MapPost("/form", (request) =>
     return new HttpResponse(); // 空の 200 OK
 });
 
-// ルートオプションが必要な場合、Map は Route インスタンスも受け取れます。
+// Route インスタンスが必要なときは Map で受け取れます。
 mainRouter.Map(Route.Get("/image.png", (request) =>
 {
     var imageStream = File.OpenRead("image.png");
@@ -618,12 +725,11 @@ mainRouter.Map(Route.Get("/image.png", (request) =>
     {
         // StreamContent の内部
         // 送信後にストリームが破棄されます
-        // レスポンスです。
         Content = new StreamContent(imageStream)
     };
 }));
 
-// 複数のパラメータ
+// 複数パラメータ
 mainRouter.MapGet("/hey/<name>/surname/<surname>", (request) =>
 {
     string name = request.RouteParameters["name"].GetString();
@@ -633,16 +739,16 @@ mainRouter.MapGet("/hey/<name>/surname/<surname>", (request) =>
 });
 ```
 
-HttpRequest の [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) プロパティには、受信したリクエストのパス変数に関するすべての情報が含まれます。
+[RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) プロパティは、受信したリクエストのパス変数に関するすべての情報を保持します。
 
-サーバーが受け取るすべてのパスは、パスパターンテストが実行される前に次の規則に従って正規化されます。
+サーバーが受け取るすべてのパスは、パスパターンテストが実行される前に正規化されます。正規化ルールは次の通りです。
 
-- 空のセグメントはすべてパスから削除されます。例: `////foo//bar` は `/foo/bar` になります。
-- パスマッチングは **大文字小文字を区別** します。ただし、[Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) が `true` に設定されている場合は除きます。
+- 空のセグメントはすべて除去されます。例: `////foo//bar` → `/foo/bar`。
+- パスのマッチングは **大文字小文字を区別** しますが、[Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) が `true` に設定されている場合は例外です。
 
-[Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) と [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) プロパティは [StringValueCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValueCollection.md) オブジェクトを返し、各インデックス付きプロパティは非 null の [StringValue](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValue.md) を返します。これらは生の値を管理対象オブジェクトに変換するオプション/モナドとして使用できます。
+[Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) と [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) は、各インデックスプロパティが非 null の [StringValue](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValue.md) を返す [StringValueCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValueCollection.md) オブジェクトを返します。これにより、生の値を管理オブジェクトへ変換するオプション/モナドとして利用できます。
 
-以下の例はルートパラメータ「id」を読み取り、`Guid` に変換します。パラメータが有効な Guid でない場合は例外がスローされ、サーバーが [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) を処理していない場合は 500 エラーがクライアントに返されます。
+以下の例はルートパラメータ `"id"` を読み取り、`Guid` に変換します。パラメータが有効な Guid でない場合は例外がスローされ、サーバーが [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) を処理していなければ 500 エラーがクライアントに返されます。
 
 ```cs
 mainRouter.MapGet("/user/<id>", (request) =>
@@ -653,20 +759,20 @@ mainRouter.MapGet("/user/<id>", (request) =>
 ```
 
 > [!NOTE]
-> パスの末尾の `/` はリクエスト側もルート側も無視されます。つまり、`/index/page` と定義されたルートは `/index/page/` でもアクセス可能です。
+> パスの末尾の `/` はリクエスト側・ルート側ともに無視されます。つまり、`/index/page` と定義されていても、`/index/page/` でもアクセス可能です。
 >
-> また、[HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) を有効にすることで、URL が必ず `/` で終わるように強制できます。
+> `[HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md)` を有効にすれば、URL が必ず `/` で終わるよう強制できます。
 
-### クラスインスタンスを使用したルートの作成
+### クラスインスタンスでルートを作成する
 
-属性 [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md) を使ってリフレクションで動的にルートを定義することもできます。この方法では、属性を実装したクラスのインスタンスが対象ルーターにルートを定義します。
+属性 `[RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md)` を使ってリフレクションで動的にルートを定義できます。この方法では、属性が付与されたクラスのメソッドが対象ルーターに自動的にマッピングされます。
 
-メソッドをルートとして定義するには、[RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md)（または [RouteGetAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteGetAttribute.md) など）でマークする必要があります。メソッドは static、インスタンス、public、private のいずれでも構いません。オブジェクトからインスタンスメソッドと static メソッドの両方をマッピングしたい場合は `MapInstance` を使用し、型から static メソッドのみをマッピングしたい場合は `MapType` を使用します。
+メソッドをルートとして定義するには、`[RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md)`（または `[RouteGetAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteGetAttribute.md)` など）でマークする必要があります。メソッドは static、インスタンス、public、private いずれでも構いません。インスタンスメソッドと static メソッドの両方をマッピングしたい場合は `MapInstance` を、型から static メソッドだけをマッピングしたい場合は `MapType` を使用します。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
 {
-    // GET / にマッチします
+    // GET / にマッチ
     [RouteGet]
     HttpResponse Index(HttpRequest request)
     {
@@ -675,7 +781,7 @@ public class MyController
         return res;
     }
     
-    // 静的メソッドも機能します
+    // static メソッドも対応
     [RouteGet("/hello")]
     static HttpResponse Hello(HttpRequest request)
     {
@@ -686,37 +792,30 @@ public class MyController
 }
 ```
 
-以下の行は `MyController` の `Index` と `Hello` の両メソッドをルートとして定義します。どちらもルートとしてマークされ、クラスのインスタンスが提供されたためです。インスタンスではなく型が提供された場合は static メソッドのみが定義されます。
+以下のコードは `MyController` のインスタンスを渡すことで、`Index` と `Hello` の両方をルートとして登録します。型だけを渡した場合は static メソッドのみが対象になります。
 
 ```cs
 var myController = new MyController();
 mainRouter.MapInstance(myController);
 ```
 
-型から static ルートメソッドだけをマッピングしたい場合は次を使用します。
+static メソッドだけを型からマッピングしたい場合は次のようにします。
 
 ```cs
 mainRouter.MapType<MyController>();
 ```
 
-Sisk バージョン 0.16 以降、AutoScan を有効にすると `RouterModule` を実装したユーザー定義クラスを検索し、ルーターに自動的に関連付けます。AOT コンパイルではサポートされていません。
+Sisk 0.16 以降では AutoScan を有効にでき、`RouterModule` を実装したユーザー定義クラスを自動的に検索してルーターに関連付けます。AOT コンパイルではサポートされません。
 
 ```cs
 mainRouter.AutoScanModules<ApiController>();
 ```
 
-上記の指示は `ApiController` を実装するすべての型を検索しますが、**型自体は除きます**。2 つのオプションパラメータは、これらの型を検索する方法を示します。最初の引数は型が検索されるアセンブリを示し、2 番目は型がどのように定義されるかを示します。
+上記の指示は `ApiController` を実装するすべての型を検索しますが、**型自体は対象外**です。2 つのオプション引数は検索対象のアセンブリと検索方法を指定します。
 
 ## 正規表現ルート
 
-デフォルトの HTTP パスマッチングメソッドを使用せず、正規表現で解釈するルートをマークできます。
-
-```cs
-Route indexRoute = new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", IndexPage);
-mainRouter.Map(indexRoute);
-```
-
-または [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) クラスを使用して:
+デフォルトの HTTP パスマッチング方式ではなく、パスを正規表現として解釈するルートを定義できます。正規表現ルートは [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) クラスで実装され、[動的ルート](#matching-precedence) に分類されます。
 
 ```cs
 mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
@@ -725,7 +824,7 @@ mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
 }));
 ```
 
-正規表現パターンからキャプチャグループを取得し、[HttpRequest.RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) に格納することもできます。
+正規表現パターンからキャプチャグループを取得し、[HttpRequest.RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) に格納することも可能です。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -739,11 +838,93 @@ public class MyController
 }
 ```
 
-## ルートのプレフィックス設定
+> [!NOTE]
+> 正規表現は自動的にアンカーされません。`/uploads` のようなパターンは `/files/uploads/a` にもマッチします。全体パスにマッチさせるには `^` と `$` を使用してください。
 
-クラスまたはモジュール内のすべてのルートに対して [RoutePrefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RoutePrefixAttribute.md) 属性でプレフィックスを設定し、文字列として指定できます。
+> [!IMPORTANT]
+> Sisk 1.7 以降、`Route.UseRegex` プロパティは設定できなくなりました。廃止予定であり、ルートが [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) かどうかを示すだけです。`[Route(RouteMethod.Get, "...", UseRegex = true)]` や `[RegexRoute]` 属性は引き続き機能します。
 
-以下は BREAD アーキテクチャ（Browse, Read, Edit, Add, Delete）を使用した例です。
+`Route.UseRegex` を使って正規表現ルートを作成しているコードは、`RegexRoute` に置き換えてください。
+
+```cs
+// 1.7 以前
+mainRouter.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+// 1.7 以降
+mainRouter.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+```
+
+## プレフィックスルート
+
+[PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) は自身のパスとその下位のすべてのパスにマッチし、セグメント単位で比較します。これは [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md) が使用するルートです。プレフィックスルートは [動的ルート](#matching-precedence) に分類されます。
+
+```cs
+// /docs、/docs/、/docs/any/nested/path にマッチし、/docsfoo にはマッチしません
+mainRouter.Map(new PrefixRoute(RouteMethod.Get, "/docs", null, request =>
+{
+    return new HttpResponse($"Requested {request.Path}");
+}, null));
+```
+
+## カスタムルートマッチング
+
+[Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) を継承し、[Route.Match](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Match.md) をオーバーライドすることで独自のマッチングルールを作成できます。メソッドはリクエストパスとマッチング中のルーターを受け取り、結果とオプションで取得したルートパラメータを含む [RouteMatch](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.md) を返します。
+
+ルーターは `Match` が成功した後に HTTP メソッドを検証するため、`Match` はパスだけをテストすべきです。これによりカスタムルートでも 405 Method Not Allowed と `OPTIONS` のレスポンスが正しく機能します。
+
+```cs {title="Routing/ExtensionRoute.cs"}
+// 任意の拡張子で終わるパスにマッチ（例: /reports/2024.csv）
+public sealed class ExtensionRoute : Route
+{
+    public ExtensionRoute(string extension, RouteAction action)
+        : base(RouteMethod.Get, extension, action)
+    {
+    }
+
+    // このルートはパスパターンに従いません
+    public override bool IsStatic => false;
+
+    // パスはパターンではないため、末尾スラッシュ形へのリダイレクトは行えません
+    public override bool AllowRewrites => false;
+
+    public override RouteMatch Match(string requestPath, Router router)
+    {
+        StringComparison comparison = router.MatchRoutesIgnoreCase
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!requestPath.EndsWith(Path, comparison))
+            return RouteMatch.NotMatched;
+
+        var parameters = new NameValueCollection
+        {
+            ["file"] = requestPath[..^Path.Length]
+        };
+        return new RouteMatch(true, parameters);
+    }
+}
+```
+
+```cs
+mainRouter.Map(new ExtensionRoute(".csv", request =>
+{
+    string file = request.RouteParameters["file"].GetString();
+    return new HttpResponse($"Exporting {file} as CSV");
+}));
+```
+
+`Match` をオーバーライドする際の留意点:
+
+- ルートがパスパターンに厳密に従わない場合は `false` を返すよう [Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) をオーバーライドしてください。そうしないと、ルーターは衝突チェックや [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md) の適用時に `Path` をパスパターンとして扱い、誤検知や無効なパスが生じます。
+- 末尾スラッシュ形へのリダイレクトが不可能な場合は `false` を返すよう [Route.AllowRewrites](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AllowRewrites.md) をオーバーライドしてください。
+- `Match` はルートに到達したすべてのリクエストで呼び出され、複数スレッドから同時に実行される可能性があります。マッチしない場合はできるだけ割り当てを避け、キャッシュ状態はスレッドセーフに保ちましょう。失敗時は [RouteMatch.NotMatched](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.NotMatched.md) を返してください。
+- `router` パラメータを通じて [Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) を尊重してください。
+
+## ルートのプレフィックス付与
+
+クラスやモジュール全体にプレフィックスを付与したい場合は、[RoutePrefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RoutePrefixAttribute.md) 属性を使用し、文字列としてプレフィックスを設定します。
+
+以下は BREAD アーキテクチャ（Browse, Read, Edit, Add, Delete）を用いた例です。
 
 ```cs {title="Controller/Api/UsersController.cs"}
 [RoutePrefix("/api/users")]
@@ -786,24 +967,24 @@ public class UsersController
 }
 ```
 
-上記の例では、HttpResponse パラメータは省略され、グローバルコンテキスト [HttpContext.Current](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Current.md) を通じて使用されます。続くセクションで詳しく説明します。
+上記例では、`HttpResponse` パラメータは省略され、グローバルコンテキスト `[HttpContext.Current](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Current.md)` を通じて使用されます。続くセクションで詳しく説明します。
 
 ## リクエストパラメータなしのルート
 
-ルートは [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) パラメータなしで定義でき、リクエストコンテキストからリクエストやそのコンポーネントを取得することが可能です。ここでは、すべての API コントローラの基盤となる抽象クラス `ControllerBase` を例に取り、現在の [HttpRequest] を取得する `Request` プロパティを提供します。
+`[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md)` パラメータなしでルートを定義できますが、リクエストコンテキストからリクエストやそのコンポーネントを取得可能です。以下はすべてのコントローラの基底クラスとして機能する `ControllerBase` の例で、`Request` プロパティで現在の `[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md)` を取得できます。
 
 ```cs {title="Controller/ControllerBase.cs"}
 public abstract class ControllerBase
 {
-    // 現在のスレッドからリクエストを取得します
+    // 現在のスレッドからリクエストを取得
     public HttpRequest Request { get => HttpContext.Current.Request; }
     
-    // 以下の行は、呼び出されたときに現在の HTTP セッションからデータベースを取得し、存在しない場合は新規作成します
+    // 以下の行は、現在の HTTP セッションからデータベースを取得し、存在しなければ新規作成します
     public DbContext Database { get => HttpContext.Current.RequestBag.GetOrAdd<DbContext>(); }
 }
 ```
 
-そして、すべての派生クラスがリクエストパラメータなしでルート構文を使用できるようにします。
+そして、すべての派生クラスでリクエストパラメータなしのルート構文を利用できます。
 
 ```cs {title="Controller/UsersController.cs"}
 [RoutePrefix("/api/users")]
@@ -812,7 +993,7 @@ public class UsersController : ControllerBase
     [RoutePost]
     public async Task<HttpResponse> Create()
     {
-        // 現在のリクエストから JSON データを読み取ります
+        // 現在のリクエストから JSON データを取得
         UserCreationDto? user = await Request.GetJsonContentAsync<UserCreationDto>();
         ...
         Database.Users.Add(user);
@@ -822,39 +1003,66 @@ public class UsersController : ControllerBase
 }
 ```
 
-現在のコンテキストと依存性注入の詳細は、[dependency injection](https://docs.sisk-framework.org/ja/docs/features/instancing.md) チュートリアルをご覧ください。
+現在のコンテキストと依存性注入の詳細は、[依存性注入](https://docs.sisk-framework.org/ja/docs/features/instancing.md) チュートリアルをご参照ください。
 
-## 任意のメソッドルート
+## 任意メソッドルート
 
-パスだけでマッチさせ、HTTP メソッドをスキップするルートを定義できます。これにより、ルートコールバック内でメソッドのバリデーションを行うことが可能です。
+パスだけでマッチさせ、HTTP メソッドは無視するルートを定義できます。これにより、ルートコールバック内でメソッド検証を行うことが可能です。
 
 ```cs
-// 任意の HTTP メソッドで / にマッチします
+// 任意の HTTP メソッドで / にマッチ
 mainRouter.MapAny("/", callbackFunction);
 ```
 
-## 任意のパスルート
+[RouteMethod.Any](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) には `GET`、`POST`、`PUT`、`PATCH`、`DELETE`、`QUERY`、`HEAD`、`OPTIONS` が含まれます。
 
-任意のパスルートは、テスト対象のルートメソッドに従って HTTP サーバーが受け取る任意のパスに対してテストを行います。ルートメソッドが `RouteMethod.Any` で、パス式に [Route.AnyPath](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AnyPath.md) が使用されている場合、このルートは HTTP サーバーからのすべてのリクエストを受け付け、他のルートは定義できません。
+## QUERY メソッドルート
+
+Sisk はリクエストボディにクエリを載せる安全かつ冪等な HTTP `QUERY` メソッドをサポートします。これらのルートは [Router.MapQuery](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapQuery.md)、[Route.Query](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Query.md)、[RouteMethod.Query](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) または [RouteQuery](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteQueryAttribute.md) 属性で定義します。
 
 ```cs
-// 以下のルートはすべての POST リクエストにマッチします
+mainRouter.MapQuery("/search", request =>
+{
+    string filter = request.Body;
+    return new HttpResponse($"Searching for {filter}");
+});
+```
+
+```cs {title="Controller/SearchController.cs"}
+public class SearchController
+{
+    [RouteQuery("/products")]
+    static HttpResponse SearchProducts(HttpRequest request)
+    {
+        return new HttpResponse($"Searching for {request.Body}");
+    }
+}
+```
+
+`QUERY` リクエストで受け入れ可能なメディアタイプを示す `Accept-Query` ヘッダーは、[HttpHeaderCollection.AcceptQuery](https://docs.sisk-framework.org/api/Sisk.Core.Entity.HttpHeaderCollection.AcceptQuery.md) および [HttpKnownHeaderNames.AcceptQuery](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpKnownHeaderNames.AcceptQuery.md) から取得できます。
+
+## 任意パスルート
+
+任意パスルートは、HTTP サーバーが受け取った任意のパスに対してテストを行い、ルートメソッドが評価対象となります。`RouteMethod.Any` が指定され、かつパス式に [Route.AnyPath](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AnyPath.md) が使用されている場合、このルートはサーバーへのすべてのリクエストをリッスンし、他のルートは定義できません。
+
+```cs
+// 以下のルートはすべての POST リクエストにマッチ
 mainRouter.Map(RouteMethod.Post, Route.AnyPath, callbackFunction);
 ```
 
-## 大文字小文字を無視したルートマッチング
+## 大文字小文字無視のルートマッチング
 
-デフォルトでは、ルートとリクエストの解釈は大文字小文字を区別します。ケースを無視したい場合は、次のオプションを有効にしてください。
+既定ではルートとリクエストの解釈は大文字小文字を区別します。無視させたい場合は次のオプションを有効にしてください。
 
 ```cs
 mainRouter.MatchRoutesIgnoreCase = true;
 ```
 
-これにより、正規表現マッチングを行うルートに対しても `RegexOptions.IgnoreCase` が有効になります。
+これにより正規表現ルートでは `RegexOptions.IgnoreCase` が有効になり、プレフィックスルートでも大文字小文字を区別しない比較が行われます。
 
 ## Not Found (404) コールバックハンドラ
 
-リクエストが既知のルートにマッチしない場合にカスタムコールバックを作成できます。
+リクエストが既知のルートにマッチしなかったときのカスタムコールバックを作成できます。
 
 ```cs
 mainRouter.NotFoundErrorHandler = () =>
@@ -863,7 +1071,7 @@ mainRouter.NotFoundErrorHandler = () =>
     {
         // v0.14 以降
         Content = new HtmlContent("<h1>Not found</h1>")
-        // 旧バージョン
+        // それ以前のバージョン
         Content = new StringContent("<h1>Not found</h1>", Encoding.UTF8, "text/html")
     };
 };
@@ -871,7 +1079,7 @@ mainRouter.NotFoundErrorHandler = () =>
 
 ## Method not allowed (405) コールバックハンドラ
 
-リクエストがパスにはマッチするがメソッドが一致しない場合のカスタムコールバックも作成できます。
+リクエストがパスにはマッチしたがメソッドが一致しなかったときのカスタムコールバックも作成できます。
 
 ```cs
 mainRouter.MethodNotAllowedErrorHandler = (context) =>
@@ -885,25 +1093,25 @@ mainRouter.MethodNotAllowedErrorHandler = (context) =>
 
 ## エラーハンドリング
 
-リクエストライフサイクル内（事前実行リクエストハンドラ、ルーターアクション、事後実行リクエストハンドラおよびバリューハンドラ）で例外がスローされることがあります。これらの例外は以下の仕組みで管理されます。
+リクエストライフサイクル（事前実行ハンドラ、ルーターアクション、事後実行ハンドラ、バリューハンドラ）内で例外がスローされることがあります。これらの例外は次の仕組みで管理されます。
 
-- [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が `true` の場合、例外は通常通りスローされ、Sisk によって捕捉されません。例外が捕捉されないと HTTP サーバーが中断する可能性があります。
-- [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が `false` の場合、例外は Sisk によって捕捉・処理されます。その後、`Router.CallbackErrorHandler` が定義されていれば捕捉した例外とリクエストコンテキストで呼び出され、**標準エラー出力には転送されません**。`Router.CallbackErrorHandler` が未定義の場合、例外は標準エラー出力に転送され、クライアントは HTTP 500 エラー応答を受け取ります。標準エラー出力が未定義の場合、エラーは黙って無視されます。
+- `[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md)` が `true` の場合、例外は通常通りスローされ、Sisk では捕捉されません。例外が捕捉されないと HTTP サーバーが中断する可能性があります。
+- `[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md)` が `false` の場合、例外は捕捉され Sisk が処理します。その後、`Router.CallbackErrorHandler` が定義されていれば捕捉した例外とリクエストコンテキストで呼び出され、標準エラー出力へは転送されません。未定義の場合は標準エラー出力へ転送され、クライアントは HTTP 500 エラーを受け取ります。標準エラー出力が未定義の場合はエラーは黙って無視されます。
 
-**注意:** `Router.CallbackErrorHandler` 内では、エラー用、アクセスログ用、両方、またはなしのログモードを設定でき、デフォルトのログ書き込み動作を変更できます。
+※ `Router.CallbackErrorHandler` 内では、エラーログ、アクセスログ、またはその両方、あるいは無効化を設定でき、デフォルトのログ書き込み動作を変更できます。
 
 ```csharp
 router.CallbackErrorHandler = (ex, ctx) =>
 {
-    ctx.LogMode = LogOutput.Both; // ログモードを上書きし、アクセスログとエラーログの両方にエラーを記録します
+    ctx.LogMode = LogOutput.Both; // エラーをアクセスログとエラーログの両方に記録
 }
 ```
 
 ## 内部エラーハンドラ
 
-ルートコールバックはサーバー実行中にエラーをスローすることがあります。正しく処理されないと、HTTP サーバー全体の機能が停止する可能性があります。ルーターには、ルートコールバックが失敗したときにサービス中断を防ぐコールバックがあります。
+ルートコールバックがサーバー実行中にエラーをスローすることがあります。適切に処理しないと HTTP サーバー全体が停止する恐れがあります。ルーターには、ルートコールバックが失敗した際にサービス中断を防ぐコールバックが用意されています。
 
-このメソッドは [ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が `false` に設定されている場合にのみ利用可能です。
+このメソッドは `[ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md)` が `false` に設定されている場合にのみ呼び出せます。
 
 ```cs
 mainRouter.CallbackErrorHandler = (ex, context) =>
@@ -921,26 +1129,26 @@ mainRouter.CallbackErrorHandler = (ex, context) =>
 
 Source: https://docs.sisk-framework.org/ja/docs/fundamentals/request-handlers.html
 
-リクエストハンドラは、"ミドルウェア" とも呼ばれ、ルーターでリクエストが実行される前後に実行される関数です。ルート単位またはルーター単位で定義できます。
+リクエストハンドラ（ミドルウェアとも呼ばれます）は、ルーター上でリクエストが実行される前後に実行される関数です。ルート単位またはルーター単位で定義できます。
 
-リクエストハンドラには2種類あります：
+リクエストハンドラには 2 種類あります。
 
 - **BeforeResponse**: ルーターアクションを呼び出す前にリクエストハンドラが実行されることを示します。
 - **AfterResponse**: ルーターアクションを呼び出した後にリクエストハンドラが実行されることを示します。このコンテキストで HTTP レスポンスを送信すると、ルーターのアクションレスポンスが上書きされます。
 
-両方のリクエストハンドラは、実際のルーターコールバック関数のレスポンスを上書きできます。なお、リクエストハンドラは、認証やコンテンツなどのリクエストの検証、情報の保存、ログ記録、またはレスポンスの前後に実行できるその他の処理に役立ちます。
+両方のリクエストハンドラは、実際のルーターコールバック関数のレスポンスを上書きできます。なお、リクエストハンドラは認証やコンテンツの検証、情報の保存、ログ記録、レスポンス前後に実行できるその他の処理など、リクエストの検証に便利です。
 
 ![](https://docs.sisk-framework.org/assets/img/requesthandlers1.png)
 
-このように、リクエストハンドラは実行のすべてを中断し、サイクルが完了する前にレスポンスを返すことで、途中の処理をすべて破棄できます。
+このように、リクエストハンドラは実行を途中で中断し、サイクルが完了する前にレスポンスを返すことで、以降の処理をすべて破棄できます。
 
-例: ユーザー認証リクエストハンドラが認証に失敗したとします。この場合、リクエストのライフサイクルは継続できず、処理が停止します。もしこのハンドラが2番目の位置にある場合、3番目以降は評価されません。
+例: ユーザー認証リクエストハンドラが認証に失敗したとします。この場合、リクエストライフサイクルは継続できず、処理が停止します。もしこのハンドラが 2 番目の位置にある場合、3 番目以降は評価されません。
 
 ![](https://docs.sisk-framework.org/assets/img/requesthandlers2.png)
 
 ## リクエストハンドラの作成
 
-リクエストハンドラを作成するには、[IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インターフェイスを継承したクラスを以下の形式で作成します：
+リクエストハンドラを作成するには、[IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インターフェイスを継承したクラスを次のように作ります。
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -963,11 +1171,23 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-上記の例では、リクエストに `Authorization` ヘッダーが存在する場合は処理を継続し、次のリクエストハンドラまたはルーターコールバックが呼び出されることを示しています。プロパティ [ExecutionMode](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode.md) によりレスポンス後に実行されるリクエストハンドラが非 null の値を返すと、ルーターのレスポンスを上書きします。
+上の例では、リクエストに `Authorization` ヘッダーが存在すれば処理を続行し、次のリクエストハンドラまたはルーターコールバックが呼び出されます。`ExecutionMode` プロパティで **AfterResponse** として実行され、かつ非 null の値を返す場合は、ルーターのレスポンスが上書きされます。
 
-リクエストハンドラが `null` を返す場合、リクエストは継続され、次のオブジェクトが呼び出されるか、ルーターのレスポンスでサイクルが終了することを示します。
+リクエストハンドラが `null` を返すと、リクエストは継続され、次のオブジェクトが呼び出されるか、ルーターのレスポンスでサイクルが終了します。
 
-組み込みの [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md) クラスを継承すると、`Next()` を返すことで意図を明示できます:
+> [!WARNING]
+> リクエストハンドラのインスタンスは一度作成され、処理するすべてのリクエスト（同時実行リクエストを含む）で共有されます。**リクエストハンドラのクラス自体に個別のリクエスト状態（現在のユーザー、解析済みトークン、タイマーなど）をフィールドやプロパティとして保持しないでください**。その値は他のリクエストに漏れます。代わりに `HttpContext` の [RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) にリクエスト単位の値を格納してください。
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // 誤り: this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
+
+組み込みの [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md) クラスを継承する場合は、`Next()` を返すことで意図を明示できます。
 
 ```cs
 public class AuthenticateUserRequestHandler : RequestHandler
@@ -982,7 +1202,7 @@ public class AuthenticateUserRequestHandler : RequestHandler
 }
 ```
 
-I/O が必要なハンドラは、[AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md) を継承します:
+I/O が必要なハンドラは、[AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md) を継承します。
 
 ```cs
 public class LoadUserRequestHandler : AsyncRequestHandler
@@ -999,7 +1219,7 @@ public class LoadUserRequestHandler : AsyncRequestHandler
 }
 ```
 
-小規模なインラインハンドラは `RequestHandler.Create` または `AsyncRequestHandler.Create` でも作成できます:
+小規模なインラインハンドラは `RequestHandler.Create` または `AsyncRequestHandler.Create` でも作成できます。
 
 ```cs
 var requireJson = RequestHandler.Create((request, context) =>
@@ -1025,7 +1245,7 @@ mainRouter.Map(RouteMethod.Get, "/", IndexPage, new IRequestHandler[]
 });
 ```
 
-または [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) オブジェクトを作成する場合：
+または [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) オブジェクトを作成して設定します。
 
 ```cs {title="Router.cs"}
 Route indexRoute = Route.Get("/", IndexPage);
@@ -1038,7 +1258,7 @@ mainRouter.Map(indexRoute);
 
 ## ルーターにリクエストハンドラを関連付ける
 
-ルーター上のすべてのルートで実行されるグローバルリクエストハンドラを定義できます。
+すべてのルートで実行されるグローバルリクエストハンドラを定義できます。
 
 ```cs {title="Router.cs"}
 mainRouter.GlobalRequestHandlers = new IRequestHandler[]
@@ -1049,7 +1269,7 @@ mainRouter.GlobalRequestHandlers = new IRequestHandler[]
 
 ## 属性にリクエストハンドラを関連付ける
 
-メソッド属性とルート属性と一緒に、リクエストハンドラを属性として定義できます。
+メソッド属性とルート属性に併せて、リクエストハンドラを属性として定義できます。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -1065,9 +1285,9 @@ public class MyController
 }
 ```
 
-注意点として、オブジェクトインスタンスではなく、目的のリクエストハンドラ型を渡す必要があります。これにより、ルーターパースャーがリクエストハンドラをインスタンス化します。クラスコンストラクタの引数は [ConstructorArguments](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments.md) プロパティで渡すことができます。
+ここではインスタンスではなくハンドラの型を指定する必要があります。これにより、ルーターのパーサーがハンドラをインスタンス化します。コンストラクタ引数は [ConstructorArguments](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments.md) プロパティで渡せます。
 
-例：
+例:
 
 ```cs {title="Controller/MyController.cs"}
 [RequestHandler<AuthenticateUserRequestHandler>("arg1", 123, ...)]
@@ -1079,7 +1299,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-RequestHandler を実装した独自の属性も作成できます：
+独自の属性を作成して RequestHandler を実装することも可能です。
 
 ```cs {title="Middleware/Attributes/AuthenticateAttribute.cs"}
 public class AuthenticateAttribute : RequestHandlerAttribute
@@ -1091,7 +1311,7 @@ public class AuthenticateAttribute : RequestHandlerAttribute
 }
 ```
 
-そして次のように使用します：
+使用例:
 
 ```cs {title="Controller/MyController.cs"}
 [Authenticate]
@@ -1105,7 +1325,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## グローバルリクエストハンドラをバイパスする
 
-ルートにグローバルリクエストハンドラを定義した後、特定のルートでそのハンドラを無視できます。
+ルートにグローバルリクエストハンドラを設定した後、特定のルートでそのハンドラを無視できます。
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -1126,7 +1346,7 @@ mainRouter.Map(publicRoute);
 ```
 
 > [!NOTE]
-> リクエストハンドラをバイパスする場合、以前にインスタンス化したものと同じ参照を使用しなければなりません。別のリクエストハンドラインスタンスを作成しても、参照が変わるためグローバルリクエストハンドラはバイパスされません。GlobalRequestHandlers と BypassGlobalRequestHandlers の両方で同じリクエストハンドラ参照を使用することを忘れないでください。
+> リクエストハンドラをバイパスする場合、スキップしたいハンドラの **同じインスタンス** を使用しなければなりません。別のインスタンスを作成すると参照が変わり、グローバルリクエストハンドラはスキップされません。`GlobalRequestHandlers` と `BypassGlobalRequestHandlers` の両方で同一のハンドラ参照を使用することを忘れないでください。
 
 ---
 
@@ -1134,7 +1354,7 @@ mainRouter.Map(publicRoute);
 
 Source: https://docs.sisk-framework.org/ja/docs/fundamentals/requests.html
 
-リクエストは HTTP リクエストメッセージを表す構造体です。 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) オブジェクトには、アプリケーション全体で HTTP メッセージを処理するための便利な機能が含まれています。
+Requests は HTTP リクエストメッセージを表す構造体です。 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) オブジェクトは、アプリケーション全体で HTTP メッセージを処理するための便利な機能を提供します。
 
 HTTP リクエストは、メソッド、パス、バージョン、ヘッダー、ボディで構成されます。
 
@@ -1142,7 +1362,7 @@ HTTP リクエストは、メソッド、パス、バージョン、ヘッダー
 
 ## リクエストメソッドの取得
 
-受信したリクエストのメソッドを取得するには、`Method` プロパティを使用します。
+受信したリクエストのメソッドを取得するには、Method プロパティを使用します:
 
 ```cs
 static HttpResponse Index(HttpRequest request)
@@ -1152,14 +1372,14 @@ static HttpResponse Index(HttpRequest request)
 }
 ```
 
-このプロパティは、[HttpMethod](https://learn.microsoft.com/pt-br/dotnet/api/system.net.http.httpmethod) オブジェクトで表されるリクエストのメソッドを返します。
+このプロパティは、リクエストのメソッドを表す [HttpMethod](https://learn.microsoft.com/pt-br/dotnet/api/system.net.http.httpmethod) オブジェクトを返します。
 
 > [!NOTE]
-> ルートメソッドとは異なり、このプロパティは [RouteMethod.Any](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) を返しません。代わりに実際のリクエストメソッドを返します。
+> ルートメソッドとは異なり、このプロパティは [RouteMethod.Any](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) アイテムを提供しません。その代わりに、実際のリクエストメソッドを返します。
 
-## リクエスト URL の各コンポーネント取得
+## リクエスト URL コンポーネントの取得
 
-リクエストの特定のプロパティを使用して、URL のさまざまなコンポーネントを取得できます。例として、次の URL を考えます。
+リクエストの特定のプロパティを使用して、URL からさまざまなコンポーネントを取得できます。例として、次の URL を考えてみましょう。
 
 ```
 http://localhost:5000/user/login?email=foo@bar.com
@@ -1167,63 +1387,77 @@ http://localhost:5000/user/login?email=foo@bar.com
 
 | コンポーネント名 | 説明 | コンポーネント値 |
 | --- | --- | --- |
-| [Path](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Path.md) | リクエストパスを取得します。 | `/user/login` |
-| [FullPath](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullPath.md) | パスとクエリ文字列を取得します。 | `/user/login?email=foo@bar.com` |
-| [FullUrl](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullUrl.md) | 完全な URL 文字列を取得します。 | `http://localhost:5000/user/login?email=foo@bar.com` |
+| [Path](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Path.md) | リクエストのパスを取得します。 | `/user/login` |
+| [FullPath](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullPath.md) | リクエストのパスとクエリ文字列を取得します。 | `/user/login?email=foo@bar.com` |
+| [FullUrl](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullUrl.md) | リクエスト全体の URL 文字列を取得します。 | `http://localhost:5000/user/login?email=foo@bar.com` |
 | [Host](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Host.md) | リクエストのホストを取得します。 | `localhost` |
-| [Authority](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Authority.md) | ホストとポートを取得します。 | `localhost:5000` |
-| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | クエリ文字列を取得します。 | `?email=foo@bar.com` |
-| [Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) | 名前付き値コレクションとしてクエリを取得します。 | `{StringValueCollection object}` |
-| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | SSL が使用されているか (true) どうか (false) を判定します。 | `false` |
+| [Authority](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Authority.md) | リクエストのホストとポートを取得します。 | `localhost:5000` |
+| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | リクエストのクエリ文字列を取得します。 | `?email=foo@bar.com` |
+| [Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) | 名前付き値コレクションとしてリクエストのクエリを取得します。 | `{StringValueCollection object}` |
+| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | リクエストが SSL を使用しているかどうかを判定します（true = 使用、false = 未使用）。 | `false` |
 
-また、上記すべてを 1 つのオブジェクトとして取得できる [HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) プロパティを使用することもできます。
+また、[HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) プロパティを使用すれば、上記すべてを 1 つのオブジェクトで取得できます。
 
 ## リクエストメタデータとキャンセル
 
-Sisk は各リクエストに運用メタデータを付与します。これらのプロパティは、ログ、トレース、ローカリゼーション、診断、長時間実行される操作に役立ちます。
+Sisk は各リクエストに運用メタデータも付与します。これらのプロパティは、ログ、トレース、ローカリゼーション、診断、長時間実行される操作に役立ちます。
 
 | プロパティまたはメソッド | 用途 |
 | --- | --- |
-| [RequestId](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestId.md) | リクエストの一意識別子。`IncludeRequestIdHeader` を有効にすると `X-Request-Id` ヘッダーとして返されます。 |
-| [RequestedAt](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestedAt.md) | Sisk がリクエストオブジェクトを作成した瞬間。 |
-| [RemoteAddress](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RemoteAddress.md) | 接続から解決されたクライアントアドレス、または [ForwardingResolver](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) から取得されたもの。 |
-| [Culture](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Culture.md) | `Accept-Language` から解決された最適なカルチャ。フォールバックは現在のカルチャです。 |
-| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | クライアントが切断されたときにシグナルが送られるキャンセルトークン（設定された HTTP エンジンがサポートしている場合）。 |
-| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | リクエストハンドラ間やルートアクションで共有される型安全なキー/バリュー ストア。 |
-| [GetRawHttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRawHttpRequest.md) | 診断用のリクエストテキスト表現。 |
+| [RequestId](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestId.md) | リクエストの一意な識別子です。[IncludeRequestIdHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader.md) を有効にすると `X-Request-Id` ヘッダーとして返されます。 |
+| [RequestedAt](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestedAt.md) | Sisk がリクエストオブジェクトを作成した時点です。 |
+| [RemoteAddress](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RemoteAddress.md) | 接続から解決されたクライアントアドレス、または [ForwardingResolver](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) から取得されたアドレスです。 |
+| [Culture](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Culture.md) | `Accept-Language` から解決された最適なカルチャで、取得できない場合は現在のカルチャが使用されます。 |
+| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | クライアントが切断されたときに発行されるキャンセルトークンです（設定された HTTP エンジンがサポートしている場合）。 |
+| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | リクエストハンドラやルートアクション間で共有される型付きキー/バリュー ストアです。 |
+| [GetRawHttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRawHttpRequest.md) | 診断用のリクエストのテキスト表現です。 |
 
 ## リクエストボディの取得
 
-フォーム、ファイル、API 取引など、ボディを含むリクエストがあります。ボディは次のプロパティで取得できます。
+リクエストには、フォームやファイル、API 取引などのボディが含まれることがあります。ボディは以下のプロパティから取得できます。
 
 ```cs
-// リクエストのエンコーディングを使用して文字列として取得
+// リクエストのエンコーディングを使用して、リクエストボディを文字列として取得します
 string body = request.Body;
 
-// バイト配列として取得
+// またはバイト配列として取得します
 byte[] bodyBytes = request.RawBody;
 
-// ストリームとして取得
+// あるいはストリームとして取得できます。
 Stream requestStream = request.GetRequestStream();
 
-// 非同期にボディを取得
+// 非同期でボディを読み取ることもできます
 Memory<byte> bodyMemory = await request.GetBodyContentsAsync();
 ```
 
-リクエストにボディが存在するか、ロード済みかは、[HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md)（コンテンツの有無）と [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md)（サーバーがリモートからコンテンツを完全に受信したか）で判定できます。
+リクエストにボディが存在し、ロードされているかどうかは、[HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md) プロパティ（リクエストにコンテンツがあるかを判定）および [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md) プロパティ（リモート側からコンテンツが完全に受信されたかを示す）で確認できます。
 
-`GetRequestStream` を複数回呼び出すことはできません。このメソッドで読み込むと、`RawBody` と `Body` の値も利用できなくなります。リクエストストリームはリクエストコンテキストの終了時に自動的に破棄されるため、明示的に Dispose する必要はありません。また、`HttpRequest.RequestEncoding` プロパティで手動デコードに最適なエンコーディングを取得できます。
+`GetRequestStream` でリクエストコンテンツを複数回読み取ることはできません。このメソッドで読み取った場合、`RawBody` と `Body` の値も利用できなくなります。リクエストストリームは、作成された HTTP セッションの終了時に自動的に破棄されるため、明示的に破棄する必要はありません。また、[HttpRequest.RequestEncoding](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestEncoding.md) プロパティを使用すれば、リクエストを手動でデコードする際の最適なエンコーディングを取得できます。
 
-サーバーはリクエストコンテンツの読み取りに上限を設けており、これは [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) と [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) の両方に適用されます。これらのプロパティは、[HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md) と同サイズのローカルバッファへ全入力ストリームをコピーします。
+サーバーはリクエストコンテンツの読み取りに制限を設けており、これは [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) と [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) の両方に適用されます。これらのプロパティは、入力ストリーム全体を [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md) と同サイズのローカルバッファにコピーします。
 
-クライアントが送信したコンテンツが [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) を超えると、ステータス 413 Content Too Large が返されます。設定された上限が無い、または非常に大きい場合、クライアント送信サイズが [Int32.MaxValue](https://learn.microsoft.com/en-us/dotnet/api/system.int32.maxvalue)（約 2 GB）を超えると、上記プロパティのいずれかにアクセスした時点で [OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception?view=net-8.0) がスローされます。ストリーミングでの処理は引き続き可能です。
+リクエストコンテンツは [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) によって制限されます。この設定は Sisk 1.7 以降デフォルトで 100 MB です（以前のバージョンでは `0`（無制限）でした）。制限は以下のように適用されます：
+
+- `Content-Length` が上限を超えているリクエストは、ルートが呼び出される前に `413 Content Too Large` 応答が返されます。
+- 長さが宣言されていないチャンク化またはストリーミングされたボディは、読み取り中にチェックされます。上限を超えて [RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RawBody.md)、[Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md)、または [GetRequestStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRequestStream.md) が返すストリームを読み込むと、[InsufficientMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.insufficientmemoryexception) がスローされ、コードまたは [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) が処理しない限り `500 Internal Server Error` が返されます。
+- 同じ上限が受信した [WebSocket](https://docs.sisk-framework.org/ja/docs/features/websockets.md) メッセージの最大サイズにも適用されます。
+
+プロパティを `0` に設定すると、制限が解除されます:
+
+```cs
+using var app = HttpServer.CreateBuilder()
+    .UseConfiguration(config => config.MaximumContentLength = 0)
+    .Build();
+```
+
+設定された制限がなくても、`Body` と `RawBody` は [Array.MaxLength](https://learn.microsoft.com/en-us/dotnet/api/system.array.maxlength)（約 2 GB）を超えるコンテンツをバッファできず、アクセスしようとすると例外がスローされます。ストリーミングを使用すれば、より大きなコンテンツを扱うことが可能です。
 
 > [!NOTE]
-> Sisk が許可していても、HTTP セマンティクスに従ってアプリケーションを構築し、メソッドが許可しないコンテンツの取得や提供は行わない方が常に安全です。詳細は [RFC 9110 "HTTP Semantics"](https://httpwg.org/spec/rfc9110.html) を参照してください。
+> Sisk が許可している場合でも、HTTP のセマンティクスに従ってアプリケーションを構築し、許可されていないメソッドでコンテンツを取得または提供しないことが常に推奨されます。[RFC 9110 "HTTP Semantics"](https://httpwg.org/spec/rfc9110.html) を参照してください。
 
 ## JSON リクエストの読み取り
 
-JSON API では、`Body` を手動で読み取ってデシリアライズする代わりに、組み込みの JSON ヘルパーを使用してください。これらは [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) を利用し、デフォルトで [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md) が適用されます。
+JSON API では、`Body` を読み取って手動でデシリアライズする代わりに、組み込みの JSON ヘルパーを使用してください。これらは [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) を使用し、デフォルトで [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md) が適用されます。
 
 ```cs
 public record CreateUserRequest(string Name, string Email);
@@ -1238,7 +1472,7 @@ router.MapPost("/users", (HttpRequest request) =>
 });
 ```
 
-非同期ルートやキャンセルでデシリアライズを中止したい場合は、非同期オーバーロードを使用します。
+非同期ルート内で使用するか、リクエストのキャンセルでデシリアライズを中止したい場合は、非同期オーバーロードを使用してください。
 
 ```cs
 router.MapPost("/users", async (HttpRequest request) =>
@@ -1253,7 +1487,7 @@ router.MapPost("/users", async (HttpRequest request) =>
 });
 ```
 
-エンドポイントごとにカスタムの [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions) を指定することもできます。
+特定のエンドポイント向けにカスタムの [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions) を渡すこともできます。
 
 ```cs
 var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -1264,7 +1498,7 @@ var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 UserDto? user = request.GetJsonContent<UserDto>(options);
 ```
 
-Native AOT やトリミングに敏感なアプリケーションでは、`JsonSerializerContext` が生成する `JsonTypeInfo<T>` オーバーロードを使用します。
+Native AOT やトリミングに敏感なアプリケーションでは、`JsonSerializerContext` が生成する `JsonTypeInfo<T>` オーバーロードを使用してください。
 
 ```cs
 [JsonSerializable(typeof(CreateUserRequest))]
@@ -1278,11 +1512,11 @@ CreateUserRequest? body =
         request.DisconnectToken);
 ```
 
-JSON ヘルパーにも「一度だけ読み取る」ルールが適用されます。`GetJsonContent`、`GetJsonContentAsync`、`Body`、`RawBody` のいずれかでストリームを読み取った後は、`GetRequestStream()` で同じボディを再度取得することはできません。
+JSON ヘルパーにも同じ一度だけ読み取るルールが適用されます。Sisk が `GetJsonContent`、`GetJsonContentAsync`、`Body`、または `RawBody` を通じてリクエストストリームを読み取った後は、`GetRequestStream()` で同じボディを再度取得することはできません。
 
 ## リクエストコンテキストの取得
 
-HTTP コンテキストは、HTTP サーバー、ルート、ルータ、リクエストハンドラ情報を格納する Sisk 固有のオブジェクトです。これにより、散在しがちなオブジェクトを整理しやすくなります。
+HTTP Context は、HTTP サーバー、ルート、ルーター、リクエストハンドラ情報を格納する Sisk 固有のオブジェクトです。これらのオブジェクトが整理しにくい環境で、情報を一元管理するために使用できます。
 
 現在実行中の [HttpContext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.md) は、静的メソッド `HttpContext.GetCurrentContext()` で取得できます。このメソッドは、現在のスレッドで処理中のリクエストのコンテキストを返します。
 
@@ -1292,19 +1526,19 @@ HttpContext context = HttpContext.GetCurrentContext();
 
 ### ログモード
 
-[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) プロパティで、現在のリクエストに対するロギング動作を制御できます。特定のリクエストだけロギングを有効化・無効化し、サーバーのデフォルト設定を上書きできます。
+[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) プロパティを使用すると、現在のリクエストのロギング動作を制御できます。特定のリクエストに対してロギングを有効または無効にし、サーバーのデフォルト設定を上書きできます。
 
 ```cs
-// このリクエストのロギングを無効化
+// Disable logging for this request
 context.LogMode = LogOutputMode.None;
 ```
 
-### Request Bag
+### リクエストバッグ
 
-[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) オブジェクトは、リクエストハンドラ間で情報を受け渡すためのストレージで、最終的なコールバックで消費できます。ルートコールバックの後に実行されるハンドラでも利用可能です。
+[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) オブジェクトは、リクエストハンドラから別のポイントへ渡され、最終的な宛先で利用できる情報を格納します。このオブジェクトは、ルートコールバックの後に実行されるリクエストハンドラでも使用できます。
 
 > [!TIP]
-> このプロパティは [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) からもアクセスできます。
+> このプロパティは [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) プロパティからもアクセス可能です。
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -1327,7 +1561,7 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-上記ハンドラは `AuthenticatedUser` をリクエストバッグに設定し、最終コールバックで取得できます。
+上記のリクエストハンドラは `AuthenticatedUser` をリクエストバッグに設定し、最終コールバックで後から取得できます。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -1345,9 +1579,9 @@ public class MyController
 }
 ```
 
-`Bag.Set()` と `Bag.Get()` ヘルパーで型シングルトン単位の取得・設定も可能です。
+`Bag.Set()` と `Bag.Get()` ヘルパーメソッドを使用して、型シングルトンでオブジェクトを取得または設定できます。
 
-`TypedValueDictionary` クラスは `GetValue` と `SetValue` メソッドも提供しています。
+`TypedValueDictionary` クラスは、より細かい制御のために `GetValue` と `SetValue` メソッドも提供します。
 
 ```cs {title="Middleware/Authenticate.cs"}
 public class Authenticate : RequestHandler
@@ -1369,9 +1603,41 @@ public static HttpResponse GetUser(HttpRequest request)
 }
 ```
 
+### 原子性コンテキスト値
+
+リクエストバッグは同期されていません。同じリクエスト内で、ルートが開始した並列タスクなど、同時に数値が変更される可能性がある場合は、[HttpContext.Interlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Interlocked.md) を使用してください。これにより、リクエストバッグ内の名前付き値に対して原子的な操作を行う [HttpContextInterlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.HttpContextInterlocked.md) オブジェクトが取得できます。
+
+| メソッド | 説明 |
+| --- | --- |
+| `Add(name, value)` | `value` を既存の値に加算します。`name` が未設定の場合は `value` を保存します。 |
+| `Exchange(name, value)` | 保存されている値を置き換え、以前の値を返します。`name` が未設定の場合は `value` を返します。 |
+| `CompareExchange(name, value, comparand, notFound = -1)` | 保存された値が `comparand` と等しい場合にのみ `value` に置き換え、元の値を返します。`name` が未設定の場合は `notFound` を返します。 |
+| `Inspect(name)` | 保存された値を返します。`name` が未設定の場合は `null` を返します。 |
+
+リクエストバッグでは値は `double` として保存されます。`int` や `long` を受け取るオーバーロードは、内部で `double` に変換します。
+
+```cs
+router.MapPost("/import", async (HttpRequest request) =>
+{
+    string[] lines = request.Body.Split('\n');
+
+    await Parallel.ForEachAsync(lines, async (line, cancellation) =>
+    {
+        if (await TryImportAsync(line, cancellation))
+            request.Context.Interlocked.Add("imported", 1);
+    });
+
+    double imported = request.Context.Interlocked.Inspect("imported") ?? 0;
+    return new HttpResponse($"{imported} line(s) imported");
+});
+```
+
+> [!NOTE]
+> これらの操作は他の `Interlocked` 呼び出しに対してのみ原子的です。`RequestBag` を直接介して同じキーを読み書きする場合、これらの操作とは同期されません。
+
 ## フォームデータの取得
 
-以下の例のように、[StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md) でフォームデータの値を取得できます。
+[StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md) を使用して、以下の例のようにフォームデータの値を取得できます。
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/auth")]
@@ -1389,7 +1655,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-リクエストボディが大きい場合やキャンセル対応が必要な場合は、非同期バージョンを使用します。
+リクエストボディが大きい場合やキャンセルサポートが必要な場合は、非同期バージョンが便利です。
 
 ```cs
 var form = await request.GetFormContentAsync(request.DisconnectToken);
@@ -1399,31 +1665,27 @@ var form = await request.GetFormContentAsync(request.DisconnectToken);
 
 Sisk の HTTP リクエストでは、ファイルやフォームフィールド、任意のバイナリコンテンツなど、アップロードされたマルチパートコンテンツを取得できます。
 
-```cs {title="Controller/Auth.cs"}
-[RoutePost("/upload-contents")]
-public HttpResponse Index(HttpRequest request)
+```cs
+// 以下のメソッドは、リクエストの入力全体を
+// MultipartObject の配列に読み込みます
+var multipartFormDataObjects = request.GetMultipartFormContent();
+
+foreach (MultipartObject uploadedObject in multipartFormDataObjects)
 {
-    // 以下のメソッドはリクエスト入力全体を
-    // MultipartObject の配列に読み込みます
-    var multipartFormDataObjects = request.GetMultipartFormContent();
-    
-    foreach (MultipartObject uploadedObject in multipartFormDataObjects)
-    {
-        // Multipart フォームデータで提供されたファイル名。
-        // ファイルでない場合は null が返ります。
-        Console.WriteLine("File name       : " + uploadedObject.Filename);
+    // マルチパートフォームデータで提供されたファイル名
+    // オブジェクトがファイルでない場合は null が返されます。
+    Console.WriteLine("File name       : " + uploadedObject.Filename);
 
-        // フィールド名
-        Console.WriteLine("Field name      : " + uploadedObject.Name);
+    // マルチパートフォームデータオブジェクトのフィールド名
+    Console.WriteLine("Field name      : " + uploadedObject.Name);
 
-        // コンテンツ長
-        Console.WriteLine("Content length  : " + uploadedObject.ContentLength);
+    // マルチパートフォームデータのコンテンツ長
+    Console.WriteLine("Content length  : " + uploadedObject.ContentLength);
 
-        // ファイルヘッダーに基づく画像形式の判定。
-        // 既知のコンテンツタイプで認識できない場合は
-        // MultipartObjectCommonFormat.Unknown が返ります。
-        Console.WriteLine("Common format   : " + uploadedObject.GetCommonFileFormat());
-    }
+    // 各ファイルヘッダーに基づいて画像形式を判定します
+    // 既知のコンテンツタイプです。認識できない一般的なファイル形式の場合、
+    // 以下のメソッドは MultipartObjectCommonFormat.Unknown を返します
+    Console.WriteLine("Common format   : " + uploadedObject.GetCommonFileFormat());
 }
 ```
 
@@ -1434,16 +1696,16 @@ var multipartFormDataObjects =
     await request.GetMultipartFormContentAsync(request.DisconnectToken);
 ```
 
-Sisk の [Multipart form objects](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) とそのメソッド、プロパティ、機能の詳細はドキュメントをご参照ください。
+Sisk の [Multipart form objects](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) とそのメソッド、プロパティ、機能の詳細は、こちらをご覧ください。
 
 ## クライアント切断の検出
 
-Sisk v1.15 以降、[HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) によるキャンセルトークンが提供されます。設定された HTTP エンジンが切断検出をサポートしている場合、クライアント接続がレスポンス完了前に閉じられるとこのトークンがキャンセルされます。長時間実行される処理を、クライアントが待機していないときに停止させるのに便利です。
+Sisk v1.15 以降、フレームワークは [HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) を通じてキャンセルトークンを提供します。設定された HTTP エンジンが切断検出をサポートしている場合、クライアント接続がレスポンス完了前に閉じられるとこのトークンがキャンセルされます。これにより、クライアントが結果を待っていない長時間実行される操作を停止できます。
 
 ```csharp
 router.MapGet("/connect", async (HttpRequest req) =>
 {
-    // リクエストから切断トークンを取得
+    // gets the disconnection token from the request
     var dc = req.DisconnectToken;
 
     await LongOperationAsync(dc);
@@ -1452,32 +1714,32 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-このトークンはすべての HTTP エンジンでサポートされているわけではなく、エンジンごとに実装が必要です。
+このトークンはすべての HTTP エンジンで互換性があるわけではなく、各エンジンで実装が必要です。
 
-デフォルトの Sisk エンジン（`System.Net.HttpListener` ベース）はクライアント切断検出をサポートしていません。その場合 `DisconnectToken` は `CancellationToken.None` となり、実質的にキャンセル不可能なトークンとして扱われます。
+デフォルトの Sisk エンジン（`System.Net.HttpListener` ベース）はクライアント切断検出をサポートしていません。デフォルトエンジンを使用している場合、`DisconnectToken` は `CancellationToken.None` となり、実質的にキャンセルできないトークンとして扱われます。
 
-[Cadente エンジン](https://docs.sisk-framework.org/ja/docs/cadente.md) は `DisconnectToken` をサポートしています。切断感知型のキャンセルが必要な場合は Cadente もしくは同様の機能を実装したエンジンを使用してください。サポートエンジンでもキャンセルは協調的であり、トークンを非同期 API に渡し、独自の長時間処理内でトークンをチェックする必要があります。
+[Cadente engine](https://docs.sisk-framework.org/ja/docs/cadente.md) は `DisconnectToken` をサポートしています。ルートが切断検出付きのキャンセルに依存する場合は、Cadente もしくはこの機能を明示的に実装した他のエンジンを使用してください。サポートされたエンジンでも、キャンセルは協調的に行われます。トークンを非同期 API に渡し、長時間実行する処理内でトークンをチェックしてください。
 
-## サーバー送信イベント（SSE）サポート
+## サーバー送信イベント (Server-sent events) のサポート
 
-Sisk は [Server-sent events](https://developer.mozilla.org/en-US/docs/jp/Web/API/Server-sent_events) をサポートしており、ストリームとしてチャンクを送信し、サーバーとクライアント間の接続を維持できます。
+Sisk は [Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) をサポートしており、チャンクをストリームとして送信し、サーバーとクライアント間の接続を維持できます。
 
-`HttpRequest.GetEventSource` メソッドを呼び出すと、`HttpRequest` がリスナ状態になります。この状態では、サーバー側イベントによって送信されるパケットが `HttpResponse` と重複しないよう、HTTP リクエストは `HttpResponse` を期待しません。
+[HttpRequest.GetEventSource](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetEventSource.md) メソッドを呼び出すと、HttpRequest がリスナ状態になります。この状態では、サーバーサイドイベントで送信されるパケットと重複するため、HTTP リクエストのコンテキストは HttpResponse を期待しません。
 
-すべてのパケット送信後、コールバックは [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) メソッドを返す必要があります。これにより最終レスポンスがサーバーに送信され、ストリーミングが終了したことが示されます。
+すべてのパケットを送信した後、コールバックは [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) メソッドを返す必要があります。これにより、サーバーに最終レスポンスが送信され、ストリーミングが終了したことが示されます。
 
-`Content‑Length` ヘッダーで接続終了を予測できないため、全パケットの総長さを事前に決めることはできません。
+送信されるすべてのパケットの総長さを予測できないため、`Content-Length` ヘッダーで接続の終了を判定することはできません。
 
-ほとんどのブラウザはデフォルトで GET 以外のヘッダーやメソッドの送信をサポートしないため、イベントソースリクエストで特定ヘッダーが必要な場合は注意が必要です。
+ほとんどのブラウザのデフォルトでは、サーバーサイドイベントは GET 以外の HTTP ヘッダーやメソッドの送信をサポートしていません。そのため、特定のヘッダーが必要な event-source リクエストを扱うハンドラを使用する際は注意が必要です。
 
-また、クライアント側で `EventSource.close` が呼び出されない限り、ほとんどのブラウザはストリームを再開し続け、サーバー側で無限に処理が走り続ける可能性があります。そのため、すべてのパケット送信完了後に「完了」パケットを送るのが一般的です。
+また、ほとんどのブラウザは、すべてのパケット受信後にクライアント側で [EventSource.close](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/close) が呼び出されない場合、ストリームを再開します。これによりサーバー側で無限に処理が続く可能性があります。この問題を回避するため、イベントソースがすべてのパケット送信を完了したことを示す最終パケットを送るのが一般的です。
 
-以下は、ブラウザ側がサーバー送信イベントを受信する例です。
+以下の例は、ブラウザが Server-sent events をサポートするサーバーと通信する方法を示しています。
 
 ```html {title="sse-example.html"}
 <html>
     <body>
-        <b>Fruits:</b>
+        <b>フルーツ：</b>
         <ul></ul>
     </body>
     <script>
@@ -1498,7 +1760,7 @@ Sisk は [Server-sent events](https://developer.mozilla.org/en-US/docs/jp/Web/AP
 </html>
 ```
 
-サーバー側で順次メッセージを送信する例です。
+そして、クライアントへ順次メッセージを送信します。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -1521,21 +1783,21 @@ public class MyController
 }
 ```
 
-このコードを実行すると、以下のような結果が得られます。
+このコードを実行すると、以下のような結果が得られるはずです。
 
 <img src="/assets/img/server side events demo.gif" />
 
 ## プロキシされた IP とホストの解決
 
-Sisk はプロキシ環境でも使用でき、クライアントからプロキシへの取引において IP アドレスがプロキシエンドポイントに置き換えられることがあります。
+Sisk はプロキシと併用できるため、クライアントからプロキシへの取引において IP アドレスがプロキシエンドポイントに置き換えられることがあります。
 
-[forwarding resolvers](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) を使用して、独自のリゾルバを定義できます。
+Sisk では、[forwarding resolvers](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) を使用して独自のリゾルバを定義できます。
 
-## ヘッダーのエンコーディング
+## ヘッダーエンコーディング
 
-一部の実装ではヘッダーのエンコーディングが問題になることがあります。Windows では UTF‑8 ヘッダーがサポートされていないため、ASCII が使用されます。Sisk には誤ってエンコードされたヘッダーをデコードするための組み込みエンコーディングコンバータがあります。
+ヘッダーのエンコーディングは、一部の実装で問題になることがあります。Windows では UTF-8 ヘッダーがサポートされていないため、ASCII が使用されます。Sisk には組み込みのエンコーディングコンバータがあり、誤ったエンコーディングのヘッダーをデコードするのに役立ちます。
 
-この機能はコストが高く、デフォルトでは無効化されていますが、[HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) で有効化できます。
+この操作はコストが高く、デフォルトでは無効化されていますが、[HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) を有効にすることで使用可能になります。
 
 ---
 
@@ -1867,15 +2129,15 @@ using var host = HttpServer.CreateBuilder(12300)
 
 Source: https://docs.sisk-framework.org/ja/docs/features/logging.html
 
-Sisk を構成して、アクセスログとエラーログを自動的に書き込むことができます。ログのローテーション、拡張子、頻度を定義することが可能です。
+Sisk を構成して、アクセスログとエラーログを自動的に書き込むことができます。ログのローテーション、拡張子、書き込み頻度を定義することも可能です。
 
-[LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) クラスは、非同期的にログを書き込み、await 可能な書き込みキューに保持する方法を提供します。`LogStream` クラスは `IAsyncDisposable` を実装しており、ストリームが閉じられる前に保留中のすべてのログが書き込まれることを保証します。
+[LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) クラスは、非同期でログを書き込み、await 可能な書き込みキューに保持する方法を提供します。`LogStream` クラスは `IAsyncDisposable` を実装しており、ストリームが閉じられる前に保留中のすべてのログが書き込まれることを保証します。
 
-この記事では、アプリケーションのロギングを構成する方法を示します。
+本稿では、アプリケーションのロギングを設定する方法を示します。
 
 ## ファイルベースのアクセスログ
 
-ファイルへのログは、ファイルを開き、行テキストを書き込み、書き込まれた各行ごとにファイルを閉じます。この手順は、ログの書き込み応答性を維持するために採用されました。
+ファイルへのログは、ファイルを開き、行テキストを書き込み、書き込んだ行ごとにファイルを閉じます。この手順は、ログの書き込み応答性を維持するために採用されています。
 
 ```cs {title="Program.cs"}
 class Program
@@ -1895,7 +2157,7 @@ class Program
 }
 ```
 
-上記のコードは、すべての受信リクエストを `logs/access.log` ファイルに書き込みます。ファイルが存在しない場合は自動的に作成されますが、フォルダーは作成されません。`LogStream` クラスが自動的にフォルダーを作成するため、`logs/` ディレクトリを手動で作成する必要はありません。
+上記のコードは、すべての受信リクエストを `logs/access.log` ファイルに書き込みます。ファイルが存在しない場合は自動的に作成されますが、フォルダーは自動で作成されません。`LogStream` クラスがフォルダーを自動的に作成するため、`logs/` ディレクトリを事前に作成する必要はありません。
 
 ## ストリームベースのロギング
 
@@ -1909,11 +2171,11 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-ストリームベースのログに書き込まれる各メッセージについて、`TextWriter.Flush()` メソッドが呼び出されます。
+ストリームベースのログに書き込まれるたびに、`TextWriter.Flush()` メソッドが呼び出されます。
 
 ## アクセスログのフォーマット
 
-事前定義された変数でアクセスログのフォーマットをカスタマイズできます。次の行を考えてみてください。
+事前定義された変数でアクセスログのフォーマットをカスタマイズできます。以下の行を例にしてください。
 
 ```cs
 config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %tz %ls %ri %rs://%ra%rz%rq [%sc %sd] %lin -> %lou in %lmsms [%{user-agent}]";
@@ -1921,49 +2183,60 @@ config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %tz %ls %ri %rs://%ra%rz%rq 
 
 次のようなメッセージが書き込まれます。
 
-```
     29/mar./2023 15:21:47 -0300 Executed ::1 http://localhost:5555/ [200 OK] 689B -> 707B in 84ms [Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/111.0.0.0 Safari/537.36]
-```
 
-以下の表に記載されたフォーマットでログファイルを整形できます。
+以下の表に示すフォーマットでログファイルを整形できます。
 
-| Value  | What it represents                                            | Example                               |
-|--------|---------------------------------------------------------------|---------------------------------------|
-| %dd    | 月の日（2桁でフォーマット）                                    | 05                                    |
-| %dmmm  | 月のフルネーム                                                | July                                  |
-| %dmm   | 月の省略名（3文字）                                            | Jul                                   |
-| %dm    | 月番号（2桁でフォーマット）                                    | 07                                    |
-| %dy    | 年（4桁でフォーマット）                                        | 2023                                  |
-| %th    | 12時間制の時間                                                | 03                                    |
-| %tH    | 24時間制の時間（HH）                                          | 15                                    |
-| %ti    | 分（2桁でフォーマット）                                        | 30                                    |
-| %ts    | 秒（2桁でフォーマット）                                        | 45                                    |
-| %tm    | ミリ秒（3桁でフォーマット）                                    | 123                                   |
-| %tz    | タイムゾーンオフセット（UTCの合計時間）                        | +03:00                                |
-| %ri    | クライアントのリモートIPアドレス                               | 192.168.1.100                         |
-| %rm    | HTTPメソッド（大文字）                                        | GET                                   |
-| %rs    | URIスキーム（http/https）                                    | https                                 |
-| %ra    | URIオーソリティ（ドメイン）                                   | example.com                           |
-| %rh    | リクエストのホスト                                            | www.example.com                       |
-| %rp    | リクエストのポート                                            | 443                                   |
-| %rz    | リクエストのパス                                              | /path/to/resource                     |
-| %rq    | クエリ文字列                                                  | ?key=value&another=123                |
-| %sc    | HTTPレスポンスステータスコード                                 | 200                                   |
-| %sd    | HTTPレスポンスステータスの説明                               | OK                                    |
-| %lin   | リクエストの人間可読サイズ                                    | 1.2 KB                                |
-| %linr  | リクエストの生サイズ（バイト）                                 | 1234                                  |
-| %lou   | レスポンスの人間可読サイズ                                    | 2.5 KB                                |
-| %lour  | レスポンスの生サイズ（バイト）                                 | 2560                                  |
-| %lms   | 経過時間（ミリ秒）                                            | 120                                   |
-| %ls    | 実行ステータス                                                | Executed                              |
-| %{header-name}    | リクエストの `header-name` ヘッダーを表す。                     | `Mozilla/5.0 (platform; rv:gecko [...]` |
-| %{:header-name}    | レスポンスの `header-name` ヘッダーを表す。                     | `application/json`                    |
+| Value | What it represents | Example |
+|--------|--------------------|---------|
+| %dd | 月の日付 (2桁) | 05 |
+| %dmmm | 月の完全名 | July |
+| %dmm | 月の省略名 (3文字) | Jul |
+| %dm | 月番号 (2桁) | 07 |
+| %dy | 年 (4桁) | 2023 |
+| %th | 12時間制の時 | 03 |
+| %tH | 24時間制の時 (HH) | 15 |
+| %ti | 分 (2桁) | 30 |
+| %ts | 秒 (2桁) | 45 |
+| %tm | ミリ秒 (3桁) | 123 |
+| %tz | タイムゾーンオフセット (UTC の合計時間) | +03:00 |
+| %ri | リクエスト開始時に解決されたクライアントのリモート IP アドレス | 192.168.1.100 |
+| %rm | HTTP メソッド (大文字) | GET |
+| %rs | URI スキーム (http/https) | https |
+| %ra | URI 権限部 (ドメイン) | example.com |
+| %rh | リクエストのホスト | www.example.com |
+| %rp | リクエストのポート | 443 |
+| %rz | リクエストのパス | /path/to/resource |
+| %rq | クエリ文字列 | ?key=value&another=123 |
+| %sc | HTTP 応答ステータスコード | 200 |
+| %sd | HTTP 応答ステータスの説明 | OK |
+| %lin | リクエストの人間が読めるサイズ | 1.2 KB |
+| %linr | リクエストの生サイズ (バイト) | 1234 |
+| %lou | レスポンスの人間が読めるサイズ | 2.5 KB |
+| %lour | レスポンスの生サイズ (バイト) | 2560 |
+| %lms | 経過時間 (ミリ秒) | 120 |
+| %ls | 実行ステータス | Executed |
+| %{header-name} | リクエストの `header-name` ヘッダーを表す | `Mozilla/5.0 (platform; rv:gecko [...]` |
+| %{:header-name} | レスポンスの `header-name` ヘッダーを表す | `application/json` |
+| %{$key} | [HttpContext.RequestBag] に格納された `key` の値を `ToString()` で変換したものを表す。キーが設定されていない場合は空 | `42` |
 
 `HttpServerConfiguration.DefaultAccessLogFormat` を使用して、デフォルトのアクセスログフォーマットを利用することもできます。
 
+`%{$key}` 項目を使用すると、リクエストハンドラやルートが独自の値をアクセスログに追加できます。
+
+```cs
+config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %rm %rz [%sc] user=%{$UserId}";
+
+router.MapGet("/profile", request =>
+{
+    request.Bag["UserId"] = "42";
+    return new HttpResponse("ok");
+});
+```
+
 ## ログのローテーション
 
-HTTP サーバーを構成して、ログファイルが一定サイズに達したときに圧縮された .gz ファイルにローテーションさせることができます。サイズは、定義したしきい値で定期的にチェックされます。
+HTTP サーバーを構成して、一定サイズに達したときにログファイルを圧縮された .gz ファイルにローテーションできます。サイズは定義したしきい値で定期的にチェックされます。
 
 ```cs
 LogStream errorLog = new LogStream("logs/error.log")
@@ -1972,37 +2245,57 @@ LogStream errorLog = new LogStream("logs/error.log")
         dueTime: TimeSpan.FromHours(6));
 ```
 
-上記のコードは、6 時間ごとに LogStream のファイルが 64 MB の上限に達しているかをチェックします。上限に達していれば、ファイルは .gz に圧縮され、その後 `access.log` が削除されます。
+上記のコードは、6 時間ごとに `LogStream` のファイルが 64 MB の上限に達しているかを確認します。上限に達していれば、ファイルは .gz に圧縮され、`access.log` がクリーンアップされます。
 
-この処理中は、ファイルが圧縮・削除されるまで書き込みがロックされます。この期間に書き込まれようとしたすべての行は、圧縮完了を待つキューに入れられます。
+この処理中は、ファイルへの書き込みはロックされ、圧縮とクリーンアップが完了するまで待機します。この期間に書き込まれた行はすべてキューに入れられ、圧縮完了を待ちます。
 
 この機能はファイルベースの LogStream のみで動作します。
 
 ## エラーロギング
 
-サーバーがデバッガーにエラーを送出しない場合、エラーが存在すればログ書き込みに転送されます。エラー書き込みは次のように構成できます。
+サーバーがデバッガーに例外を送出しない場合、エラーが存在すればログに転送されます。エラー書き込みは次のように構成できます。
 
 ```cs
 config.ThrowExceptions = false;
 config.ErrorsLogsStream = new LogStream("error.log");
 ```
 
-このプロパティは、エラーがコールバックまたは [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティで捕捉されていない場合にのみ、ログに何かを書き込みます。
+このプロパティは、エラーがコールバックまたは [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティで捕捉されなかった場合にのみログに書き込みます。
 
-サーバーが書き込むエラーは常に日時、リクエストヘッダー（ボディは除く）、エラートレース、そして内部例外トレース（存在する場合）を記録します。
+サーバーが書き込むエラーは常に日時、リクエストヘッダー（ボディは除く）、エラートレース、内部例外トレース（存在する場合）を含みます。
 
 ## その他のロギングインスタンス
 
-アプリケーションはゼロ個または複数の LogStream を持つことができ、ログチャンネルの数に制限はありません。したがって、デフォルトの AccessLog や ErrorLog 以外のファイルにアプリケーションのログを出力することも可能です。
+アプリケーションは 0 個または複数の LogStream を持つことができ、チャネル数に制限はありません。したがって、デフォルトの AccessLog や ErrorLog 以外のファイルにアプリケーションのログを出力することが可能です。
 
 ```cs
 LogStream appMessages = new LogStream("messages.log");
 appMessages.WriteLine("Application started at {0}", DateTime.Now);
 ```
 
+## ファイルの安全な書き込み
+
+ログストリーム以外のファイル（レポートや状態ダンプなど）については、[LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) が静的ヘルパーを提供し、欠落している親ディレクトリを作成し、同一プロセス内で同じファイルへの同時書き込みをシリアライズし、失敗時には例外を投げずに `false` を返します。
+
+- [LogStream.SafeWriteToFile](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeWriteToFile.md) と [LogStream.SafeWriteToFileAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeWriteToFileAsync.md) はファイル内容を置き換えます。
+- [LogStream.SafeAppendToFile](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeAppendToFile.md) と [LogStream.SafeAppendToFileAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeAppendToFileAsync.md) はファイルに追記します。
+
+各メソッドは文字列または文字列配列を受け取り、`Encoding` を受け取るオーバーロードも用意されています。
+
+```cs
+bool written = await LogStream.SafeAppendToFileAsync("logs/audit.log", $"{DateTime.Now:s} user signed in\n");
+
+if (!written)
+{
+    Console.WriteLine("Could not write the audit entry.");
+}
+```
+
+ロックはプロセス単位です。他プロセスから同じファイルへの書き込みは調整されません。ディレクトリが存在することだけを確認したい場合は、[PathHelper.EnsureDirectoryExistance](https://docs.sisk-framework.org/api/Sisk.Core.Helpers.PathHelper.EnsureDirectoryExistance.md) または [PathHelper.EnsureFileDirectoryExistance](https://docs.sisk-framework.org/api/Sisk.Core.Helpers.PathHelper.EnsureFileDirectoryExistance.md) を使用してください。これらはディレクトリが既に存在すれば `true`、作成した場合は `false` を返します。
+
 ## LogStream の拡張
 
-`LogStream` クラスを拡張して、現在の Sisk ログエンジンと互換性のあるカスタムフォーマットを書き込むことができます。以下の例は、Spectre.Console ライブラリを通じてコンソールにカラフルなメッセージを書き込む方法を示しています。
+`LogStream` クラスを拡張して、現在の Sisk ログエンジンと互換性のあるカスタムフォーマットを書き込むことができます。以下の例は Spectre.Console ライブラリを使用してコンソールにカラー付きメッセージを書き込む方法を示しています。
 
 ```cs {title="CustomLogStream.cs"}
 public class CustomLogStream : LogStream
@@ -2014,7 +2307,7 @@ public class CustomLogStream : LogStream
 }
 ```
 
-各リクエスト/レスポンスごとにカスタムログを自動的に書き込む別の方法は、[HttpServerHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) を作成することです。以下の例はやや完全な形です。リクエストとレスポンスの本文を JSON 形式でコンソールに書き込みます。リクエスト全体のデバッグに役立ちます。この例は ContextBag と HttpServerHandler を使用しています。
+各リクエスト/レスポンスごとにカスタムログを自動的に書き込む別の方法として、[HttpServerHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) を作成します。以下の例はやや完全な形です。リクエストとレスポンスの本文を JSON 形式でコンソールに出力します。リクエスト全体のデバッグに役立ちます。この例は ContextBag と HttpServerHandler を利用しています。
 
 ```cs {title="Program.cs"}
 class Program
@@ -2051,10 +2344,9 @@ class JsonMessageHandler : HttpServerHandler
         if (request.Method != HttpMethod.Get && request.Headers["Content-Type"]?.Contains("json", StringComparison.InvariantCultureIgnoreCase) == true)
         {
             // この時点で接続はオープンしており、クライアントはコンテンツが JSON であることを示すヘッダーを送信しています。
-            // 以下の行はコンテンツを読み取り、リクエストに保持させます。
+            // 以下の行でコンテンツを読み取り、リクエストに保持させます。
             //
-            // リクエスト処理でコンテンツが読み取られない場合、GC がレスポンス送信後にコンテンツを回収する可能性があり、
-            // レスポンスが閉じられた後にコンテンツが利用できなくなることがあります。
+            // リクエスト処理でコンテンツを読み取らない場合、GC がコンテンツを回収してしまい、クライアントへのレスポンス送信後にコンテンツが利用できなくなる可能性があります。
             //
             _ = request.RawBody;
 
@@ -2091,7 +2383,7 @@ class JsonMessageHandler : HttpServerHandler
         }
         else
         {
-            // 内部サーバー処理ステータスを取得
+            // 内部サーバーの処理ステータスを取得
             responseMessage = result.Status.ToString();
         }
         
@@ -2258,15 +2550,17 @@ foreach (HttpRequestEventSource e in evs)
 
 Source: https://docs.sisk-framework.org/ja/docs/features/websockets.html
 
-Sisk は Web ソケットもサポートしており、クライアントとのメッセージの受信・送信が可能です。
+Sisk は Web ソケットもサポートしており、クライアントとのメッセージの受信および送信が可能です。
 
-この機能はほとんどのブラウザで問題なく動作しますが、Sisk ではまだ実験的な段階です。バグを見つけた場合は、GitHub で報告してください。
+この機能はほとんどのブラウザーで問題なく動作しますが、Sisk ではまだ実験的な段階です。バグを見つけた場合は、GitHub で報告してください。
 
 ## メッセージの受信
 
-WebSocket のメッセージは順番通りに受信され、`ReceiveMessageAsync` によって処理されるまでキューに保持されます。このメソッドは、タイムアウトに達したとき、操作がキャンセルされたとき、またはクライアントが切断されたときにメッセージを返しません。
+WebSocket メッセージは順番に受信され、`ReceiveMessageAsync` によって処理されるまでキューに保持されます。このメソッドは、タイムアウトに達した場合、操作がキャンセルされた場合、またはクライアントが切断された場合にメッセージを返しません。
 
-同時に読み取りと書き込みの操作は一つしか行えないため、`ReceiveMessageAsync` でメッセージを待機している間は、接続されたクライアントへ書き込むことはできません。
+受信メッセージの最大サイズは [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) で、Sisk 1.7 以降はデフォルトで 100 MB です。クライアントがそれより大きなメッセージを送信した場合、接続は `MessageTooBig` ステータスで閉じられ、`ReceiveMessageAsync` はメッセージを返しません。
+
+読み取りと書き込みの操作は同時に一つしか実行できないため、`ReceiveMessageAsync` でメッセージを待機している間は、接続されたクライアントへ書き込むことはできません。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -2285,9 +2579,9 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-## 永続的接続
+## 永続的な接続
 
-以下の例は、メッセージを受信し処理した後にソケットを終了する、永続的な WebSocket 接続の使い方を示しています。
+以下の例は、メッセージを受信し処理し、ソケットの使用を終了するまで、永続的な WebSocket 接続を利用する方法を示しています。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -2331,7 +2625,7 @@ askAge:
 
 ## Ping ポリシー
 
-Server Side Events の Ping ポリシーと同様に、非アクティブ時に TCP 接続を維持するための Ping ポリシーを設定できます。
+Server Side Events の Ping ポリシーと同様に、非アクティブ時でも TCP 接続を維持するために Ping ポリシーを設定することができます。
 
 ```cs
 ws.PingPolicy.Start(
@@ -2341,7 +2635,7 @@ ws.PingPolicy.Start(
 
 ## 管理された接続
 
-WebSocket を受け入れる際に識別子を指定できます。識別子付きソケットは [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md) に登録され、受け入れたルート以外からでもサーバーがアクティブな接続を検索できるようになります。
+WebSocket を受け入れる際に識別子を指定できます。識別されたソケットは [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md) に登録され、サーバーはそれらを受け入れたルート以外からでもアクティブな接続を検索できるようになります。
 
 ```cs
 router.MapGet("/connect/<userId>", async (HttpRequest req) =>
@@ -2364,7 +2658,7 @@ router.MapGet("/connect/<userId>", async (HttpRequest req) =>
 });
 ```
 
-アプリケーションの別の部分から、識別子または述語でコレクションを検索します。
+アプリケーションの別の部分から、識別子または述語でコレクションを照会できます。
 
 ```cs
 HttpWebSocket? socket = server.WebSockets.GetByIdentifier("user:42");
@@ -2379,7 +2673,7 @@ foreach (HttpWebSocket activeSocket in server.WebSockets.Find(id => id.StartsWit
 }
 ```
 
-各 `HttpWebSocket` は `Identifier`、`State`、`IsClosed`、`PingPolicy` を公開します。コレクションは `All()`、`Find(...)`、`GetByIdentifier(...)`、`ActiveConnections`、`DropAll()` も提供し、サーバー管理型接続戦略をサポートします。
+`HttpWebSocket` は `Identifier`、`State`、`IsClosed`、`PingPolicy` を公開します。コレクションはさらに、サーバー管理の接続戦略のために `All()`、`Find(...)`、`GetByIdentifier(...)`、`ActiveConnections`、`DropAll()` を提供します。
 
 ---
 
@@ -2703,15 +2997,15 @@ public HttpResponse UploadDocument ( HttpRequest request ) {
 
 ---
 
-# SiskでのCORS（Cross-Origin Resource Sharing）を有効にする
+# SiskでCORS（クロスオリジンリソース共有）を有効にする
 
 Source: https://docs.sisk-framework.org/ja/docs/features/cors.html
 
-Siskには、公開されているサービスで[CORS（Cross-Origin Resource Sharing）](https://developer.mozilla.org/en-US/docs/jp/Web/HTTP/Guides/CORS)を処理するためのツールがあります。この機能は、HTTPプロトコルの一部ではなく、W3Cによって定義されたWebブラウザの特定の機能です。このセキュリティメカニズムは、Webページが提供されたWebページと異なるドメインへのリクエストを送信することを防ぎます。サービスプロバイダーは、特定のドメインまたは1つのドメインにリソースへのアクセスを許可できます。
+Sisk には、サービスを公開する際に [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) の処理に役立つツールがあります。この機能は HTTP プロトコルの一部ではなく、W3C が定義した Web ブラウザ固有の機能です。このセキュリティ機構は、ウェブページがそのページを提供したドメインとは異なるドメインへリクエストを送ることを防止します。サービス提供者は特定のドメイン、あるいは単一のドメインに対してリソースへのアクセスを許可できます。
 
-## 同じオリジン
+## 同一オリジン
 
-リソースが「同じオリジン」として識別されるためには、リクエストが[オリジン](https://developer.mozilla.org/en-US/docs/jp/Web/HTTP/Reference/Headers/Origin)ヘッダーを含める必要があります。
+リソースが「同一オリジン」とみなされるためには、リクエストに [Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin) ヘッダーが含まれている必要があります:
 
 ```http
 GET /api/users HTTP/1.1
@@ -2720,7 +3014,7 @@ Origin: http://example.com
 ...
 ```
 
-そして、リモートサーバーは、リクエストされたオリジンと同じ値を持つ[Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/jp/Web/HTTP/Headers/Access-Control-Allow-Origin)ヘッダーで応答する必要があります。
+そして、リモートサーバーは要求されたオリジンと同じ値を持つ [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin) ヘッダーで応答しなければなりません:
 
 ```http
 HTTP/1.1 200 OK
@@ -2728,15 +3022,15 @@ Access-Control-Allow-Origin: http://example.com
 ...
 ```
 
-この検証は**明示的**です。ホスト、ポート、プロトコルは、リクエストされたものと同じでなければなりません。例を確認してください。
+この検証は **明示的** です。ホスト、ポート、プロトコルは要求されたものと同一である必要があります。例を確認してください:
 
-* サーバーは、`Access-Control-Allow-Origin` が `https://example.com` であることを応答します。
- + `https://example.net` - ドメインが異なります。
- + `http://example.com` - スキームが異なります。
- + `http://example.com:5555` - ポートが異なります。
- + `https://www.example.com` - ホストが異なります。
+- サーバーが `Access-Control-Allow-Origin` を `https://example.com` と返す場合:
+    - `https://example.net` - ドメインが異なる。
+    - `http://example.com` - スキームが異なる。
+    - `http://example.com:5555` - ポートが異なる。
+    - `https://www.example.com` - ホストが異なる。
 
-仕様では、ヘッダーの構文は、リクエストとレスポンスの両方に対して許可されます。URLパスは無視されます。デフォルトのポート（HTTPの80、HTTPSの443）である場合、ポートは省略されます。
+仕様では、リクエストとレスポンスの両方のヘッダーに対して構文のみが許容されます。URL のパスは無視されます。ポートはデフォルトポート（HTTP は 80、HTTPS は 443）の場合は省略されます。
 
 ```http
 Origin: null
@@ -2744,11 +3038,11 @@ Origin: <scheme>://<hostname>
 Origin: <scheme>://<hostname>:<port>
 ```
 
-## CORSを有効にする
+## CORS の有効化
 
-ネイティブに、[CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) オブジェクトが[ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md)内にあります。
+標準で、[ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 内に [CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) オブジェクトが用意されています。
 
-サーバーを初期化するときにCORSを設定できます。
+サーバーの初期化時に CORS を設定できます:
 
 ```csharp
 static async Task Main(string[] args)
@@ -2764,7 +3058,7 @@ static async Task Main(string[] args)
 }
 ```
 
-上記のコードは、**すべてのレスポンス**に対して次のヘッダーを送信します。
+上記のコードは **すべてのレスポンス** に対して以下のヘッダーを送信します:
 
 ```http
 HTTP/1.1 200 OK
@@ -2773,32 +3067,34 @@ Access-Control-Allow-Headers: Authorization
 Access-Control-Expose-Headers: Content-Type
 ```
 
-これらのヘッダーは、エラーとリダイレクトを含むすべてのWebクライアントへのレスポンスに送信される必要があります。
+これらのヘッダーは、エラーやリダイレクトを含む、ウェブクライアントへのすべてのレスポンスで送信する必要があります。
 
-[CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) クラスには、2つの似たプロパティがあります: [AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) と [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md)。1つは単数形で、もう1つは複数形です。
+[CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) クラスには、[AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) と [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) の 2 つの類似したプロパティがあることに気付くでしょう。1 つは単数形、もう 1 つは複数形です。
 
-* **AllowOrigin** プロパティは静的です。指定されたオリジンだけがすべてのレスポンスに送信されます。
-* **AllowOrigins** プロパティは動的です。サーバーは、リクエストのオリジンがこのリストに含まれているかどうかを確認します。如果見つかった場合、そのオリジンのレスポンスに送信されます。
+- **AllowOrigin** プロパティは静的です。指定したオリジンだけがすべてのレスポンスで送信されます。
+- **AllowOrigins** プロパティは動的です。サーバーはリクエストのオリジンがこのリストに含まれているかを確認し、含まれていればそのオリジンに対するレスポンスで送信されます。
+
+許可されたオリジンがリクエストに依存する場合、つまり **AllowOrigins** や以下で説明する [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) の値を使用する場合、Sisk は `Vary: Origin` ヘッダーも送信し、キャッシュが別のオリジン用のレスポンスを再利用しないようにします。
 
 ### ワイルドカードと自動ヘッダー
 
-代わりに、レスポンスのオリジンにワイルドカード (`*`) を使用して、どのオリジンでもリソースにアクセスできるように指定できます。ただし、この値は、資格情報（認証ヘッダー）を持つリクエストには許可されず、この操作は[エラー](https://developer.mozilla.org/en-US/docs/jp/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)になります。
+代わりに、レスポンスのオリジンにワイルドカード (`*`) を使用して、任意のオリジンからのリソースアクセスを許可することもできます。ただし、認証情報（認可ヘッダー）を含むリクエストに対してはこの値は使用できず、この操作は [エラーになります](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)。
 
-この問題を回避するには、[AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) プロパティを使用して、許可されるオリジンを明示的にリストするか、または [AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) プロパティの値に [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) 定数を使用できます。このマジックプロパティは、`Access-Control-Allow-Origin` ヘッダーを、リクエストの `Origin` ヘッダーの値と同じ値に定義します。
+この問題は、[AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) プロパティで許可するオリジンを明示的に列挙するか、[AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) の値に [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) 定数を使用することで回避できます。このマジックプロパティは、リクエストの `Origin` ヘッダーと同じ値で `Access-Control-Allow-Origin` ヘッダーを設定します。
 
-また、[AutoFromRequestMethod](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod.md) と [AutoFromRequestHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders.md) を使用して、`AllowOrigin` と同様の動作を実現できます。これらは、ヘッダーが送信された方法に基づいて自動的にレスポンスします。
+`AllowOrigin` と同様の動作で、送信されたヘッダーに基づいて自動的に応答するために、[AutoFromRequestMethod](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod.md) と [AutoFromRequestHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders.md) を使用することもできます。
 
 ```csharp
 using var host = HttpServer.CreateBuilder()
     .UseCors(new CrossOriginResourceSharingHeaders(
         
-        // リクエストのOriginヘッダーに基づいてレスポンスします。
+        // リクエストの Origin ヘッダーに基づいて応答
         allowOrigin: CrossOriginResourceSharingHeaders.AutoAllowOrigin,
         
-        // Access-Control-Request-Methodヘッダーまたはリクエストメソッドに基づいてレスポンスします。
+        // Access-Control-Request-Method ヘッダーまたはリクエストメソッドに基づいて応答
         allowMethods: [CrossOriginResourceSharingHeaders.AutoFromRequestMethod],
 
-        // Access-Control-Request-Headersヘッダーまたは送信されたヘッダーに基づいてレスポンスします。
+        // Access-Control-Request-Headers ヘッダーまたは送信されたヘッダーに基づいて応答
         allowHeaders: [CrossOriginResourceSharingHeaders.AutoFromRequestHeaders],
 
         exposeHeaders: [HttpKnownHeaderNames.ContentType, "X-Authenticated-Account-Id"],
@@ -2806,9 +3102,9 @@ using var host = HttpServer.CreateBuilder()
     .Build();
 ```
 
-## CORSを他の方法で適用する
+## CORS を適用する他の方法
 
-サービスプロバイダーを扱っている場合は、構成ファイルで定義された値をオーバーライドできます。
+[service providers](https://docs.sisk-framework.org/ja/docs/extensions/service-providers.md) を扱う場合、設定ファイルで定義された値を上書きできます:
 
 ```csharp
 static async Task Main(string[] args)
@@ -2816,7 +3112,8 @@ static async Task Main(string[] args)
     using var app = HttpServer.CreateBuilder()
         .UsePortableConfiguration(...)
         .UseCors(cors => {
-            // 構成ファイルで定義されたオリジンをオーバーライドします。
+            // 設定ファイルで定義されたオリジンを上書きします
+            // file.
             cors.AllowOrigin = "http://example.com";
         })
         .Build();
@@ -2825,9 +3122,9 @@ static async Task Main(string[] args)
 }
 ```
 
-## 特定のルートでのCORSを無効にする
+## 特定ルートでの CORS 無効化
 
-`UseCors` プロパティは、ルートとすべてのルート属性で使用でき、次の例のように無効にできます。
+`UseCors` プロパティはルートおよびすべてのルート属性で利用可能で、以下の例のように無効化できます:
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -2841,9 +3138,9 @@ public class WidgetController : Controller {
 }
 ```
 
-## レスポンスの値を置き換える
+## レスポンス内の値の置き換え
 
-ルーター アクションで値を明示的に置き換えるまたは削除することができます。
+ルーターアクション内で値を明示的に置き換えたり削除したりできます:
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -2851,10 +3148,10 @@ public class WidgetController : Controller {
 
     public IEnumerable<string> GetWidgets(HttpRequest request) {
 
-        // Access-Control-Allow-Credentialsヘッダーを削除します。
+        // Removes the Access-Control-Allow-Credentials header
         request.Context.OverrideHeaders.AccessControlAllowCredentials = string.Empty;
         
-        // Access-Control-Allow-Originを置き換えます。
+        // Replaces the Access-Control-Allow-Origin
         request.Context.OverrideHeaders.AccessControlAllowOrigin = "https://contorso.com";
 
         return new[] { "Green widget", "Red widget" };
@@ -2862,25 +3159,31 @@ public class WidgetController : Controller {
 }
 ```
 
-## プリフライト リクエスト
+## プリフライトリクエスト
 
-プリフライト リクエストは、クライアントが実際のリクエストを送信する前に送信する [OPTIONS](https://developer.mozilla.org/en-US/docs/jp/Web/HTTP/Reference/Methods/OPTIONS) メソッドのリクエストです。
+プリフライトリクエストとは、クライアントが実際のリクエストの前に送信する [OPTIONS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/OPTIONS) メソッドのリクエストです。
 
-Siskサーバーは、適用可能なCORSヘッダーとともに、常に `200 OK` でリクエストに応答し、クライアントは実際のリクエストを続行できます。この条件は、[RouteMethod](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) が `Options` に明示的に設定されたルートが存在する場合を除き、適用されません。
+`OPTIONS` メソッドのリクエストがルートのパスと一致しても、`OPTIONS` 用に明示的にルートが設定されていない場合、Sisk サーバーは `200 OK` と適用可能な CORS ヘッダーで応答し、その後クライアントは実際のリクエストを続行できます。
 
-## CORSをグローバルに無効にする
+- ルートが [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md)（例: `MapOptions`）で明示的にマッピングされている場合、そのルートが自動応答ではなくリクエストを処理します。
+- パスに一致するルートに `UseCors = false` が設定されている場合でも、自動応答は送信されますが CORS ヘッダーは含まれません。
 
-これは不可能です。CORSを使用しない場合は、構成しないでください。
+> [!NOTE]
+> Sisk 1.7 以前では、自動プリフライト応答は常に CORS ヘッダーを含んでおり、`UseCors = false` のルートでも同様でした。
+
+## グローバルに CORS を無効化する
+
+これは実現できません。CORS を使用しないようにするには、設定しないでください。
 
 ---
 
-# File Server
+# ファイルサーバー
 
 Source: https://docs.sisk-framework.org/ja/docs/features/file-server.html
 
-Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの配信、ディレクトリ一覧表示、ファイル変換のツールが含まれます。この機能により、ローカルディレクトリからファイルを配信でき、レンジリクエスト（音声/動画ストリーミング）やカスタムファイル処理をサポートします。
+Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの配信、ディレクトリ一覧、ファイル変換のためのツールが含まれています。この機能により、ローカルディレクトリからファイルを配信でき、Range リクエスト（音声/動画ストリーミング）やカスタムファイル処理もサポートします。
 
-## 静的ファイルの配信
+## Serving static files
 
 静的ファイルを配信する最も簡単な方法は [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md) です。このメソッドは URL プレフィックスをディスク上のディレクトリにマッピングします。
 
@@ -2888,18 +3191,20 @@ Sisk は `Sisk.Http.FileSystem` 名前空間を提供し、静的ファイルの
 using Sisk.Core.Http;
 using Sisk.Core.Http.FileSystem;
 
-// サーバーのルートを現在のディレクトリにマップ
+// サーバーのルートを現在のディレクトリにマッピングします
 mainRouter.MapFileSystem("/", Directory.GetCurrentDirectory());
 
-// /assets を "public/assets" フォルダーにマップ
+// /assets を "public/assets" フォルダーにマッピングします
 mainRouter.MapFileSystem(
     "/assets",
     Path.Combine(Directory.GetCurrentDirectory(), "public", "assets"));
 ```
 
-リクエストがルートプレフィックスにマッチすると、`HttpFileServerHandler` は指定されたディレクトリ内のファイルを探します。見つかればそのファイルを配信し、見つからなければ 404 応答（アクセスが拒否された場合は 403）を返します。
+リクエストがルートプレフィックスに一致すると、`HttpFileServerHandler` は指定されたディレクトリ内のファイルを探します。見つかればそのファイルを配信し、見つからなければ 404 応答（アクセスが拒否された場合は 403）を返します。
 
 `HttpFileServer.CreateServingRoute` は `Route` オブジェクトを明示的に作成したいときにまだ利用可能ですが、`MapFileSystem` がアプリケーションコードにとって最も直接的なオプションです。
+
+両方のメソッドは [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)（Sisk 1.7 以前は正規表現ルート）を作成し、これは [dynamic route](https://docs.sisk-framework.org/ja/docs/fundamentals/routing.md#matching-precedence) です。静的ルートは常にそれより先にテストされるため、`/` にマッピングされたファイルサーバーは他のルートが処理しないパスのフォールバックとして機能します。ファイルサーバールートは [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) の影響を受けません。
 
 ## HttpFileServerHandler
 
@@ -2908,45 +3213,45 @@ mainRouter.MapFileSystem(
 ```cs
 var fileHandler = new HttpFileServerHandler("/var/www/html");
 
-// ディレクトリ一覧表示を有効化（デフォルトは無効）
+// ディレクトリ一覧を有効にします（デフォルトでは無効）
 fileHandler.AllowDirectoryListing = true;
 
-// カスタムルートプレフィックスを設定（リクエストパスからこの部分が除去されます）
+// カスタムルートプレフィックスを設定します（リクエストパスからこの部分が除去されます）
 fileHandler.RoutePrefix = "/public";
 
-// /public 配下にハンドラを登録
+// /public 以下にハンドラを登録します
 mainRouter.MapFileSystem("/public", fileHandler);
 ```
 
-### 設定
+### Configuration
 
-| Property | Description |
+| プロパティ | 説明 |
 |---|---|
-| `RootDirectoryPath` | ファイルを配信するルートディレクトリへの絶対パスまたは相対パス。 |
+| `RootDirectoryPath` | ファイルが提供されるルートディレクトリへの絶対パスまたは相対パス。 |
 | `RoutePrefix` | ファイル解決時にリクエストパスから除去されるルートプレフィックス。デフォルトは `/`。 |
-| `AllowDirectoryListing` | `true` に設定すると、ディレクトリが要求されインデックスファイルが見つからない場合にディレクトリ一覧を表示します。デフォルトは `false`。 |
-| `FileConverters` | 配信前にファイルを変換するために使用される `HttpFileServerFileConverter` のリスト。 |
+| `AllowDirectoryListing` | `true` に設定すると、ディレクトリが要求され、インデックスファイルが見つからない場合にディレクトリ一覧を有効にします。デフォルトは `false`。 |
+| `FileConverters` | 提供前にファイルを変換するために使用される `HttpFileServerFileConverter` のリスト。 |
 
-## ディレクトリ一覧表示
+## Directory Listing
 
 `AllowDirectoryListing` が有効で、ユーザーがディレクトリパスを要求した場合、Sisk はそのディレクトリの内容を一覧表示する HTML ページを生成します。
 
 ディレクトリ一覧には以下が含まれます：
-- 親ディレクトリへのナビゲーション（`..`）。
+- 親ディレクトリへのナビゲーション (`..`)。
 - サブディレクトリの一覧。
-- ファイルの一覧（サイズと最終更新日付き）。
+- サイズと最終更新日を含むファイルの一覧。
 
-## ファイルコンバータ
+## File Converters
 
-ファイルコンバータを使用すると、特定のファイルタイプをインターセプトして別の方法で処理できます。たとえば、画像をトランスコードしたり、ファイルをオンザフライで圧縮したり、部分コンテンツ（Range リクエスト）で配信したりできます。
+ファイルコンバータを使用すると、特定のファイルタイプをインターセプトして別の方法で処理できます。たとえば、画像をトランスコードしたり、ファイルをオンザフライで圧縮したり、部分コンテンツ（Range リクエスト）でファイルを配信したりできます。
 
 Sisk にはメディアストリーミング用の組み込みコンバータが 2 つ含まれています：
-- `HttpFileAudioConverter`: `.mp3`, `.ogg`, `.wav`, `.flac`, `.ogv` を処理。
-- `HttpFileVideoConverter`: `.webm`, `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.wmv`, `.mov`, `.mp4` を処理。
+- `HttpFileAudioConverter`: `.mp3`, `.ogg`, `.wav`, `.flac`, `.ogv` を処理します。
+- `HttpFileVideoConverter`: `.webm`, `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.wmv`, `.mov`, `.mp4` を処理します。
 
-これらのコンバータは **HTTP Range Requests** をサポートし、クライアントが音声・動画ファイルをシークできるようにします。
+これらのコンバータは **HTTP Range Requests** をサポートし、クライアントが音声や動画ファイルをシークできるようにします。
 
-### カスタムコンバータの作成
+### Creating a custom converter
 
 カスタムファイルコンバータを作成するには、`HttpFileServerFileConverter` を継承し、`CanConvert` と `Convert` を実装します。
 
@@ -2958,7 +3263,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 {
     public override bool CanConvert(FileInfo file)
     {
-        // .txt ファイルのみに適用
+        // .txt ファイルにのみ適用
         return file.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -2966,7 +3271,7 @@ public class MyTextConverter : HttpFileServerFileConverter
     {
         string content = File.ReadAllText(file.FullName);
         
-        // すべてのテキストを大文字に変換
+        // すべてのテキストコンテンツを大文字に変換
         return new HttpResponse(200)
         {
             Content = new StringContent(content.ToUpper())
@@ -2975,7 +3280,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 }
 ```
 
-次にハンドラに追加します：
+次に、ハンドラに追加します：
 
 ```cs
 var handler = new HttpFileServerHandler("./files");
@@ -2988,31 +3293,29 @@ handler.FileConverters.Add(new MyTextConverter());
 
 Source: https://docs.sisk-framework.org/ja/docs/extensions/mcp.html
 
-大規模言語モデル（LLM）を使用してエージェントモデルにコンテキストを提供するアプリケーションを、[Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) パッケージで構築できます。
+大規模言語モデル（LLM）を使用してエージェントモデルにコンテキストを提供するアプリケーションを、[Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) パッケージで構築することができます:
 
-```bash
-dotnet add package Sisk.ModelContextProtocol
-```
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-このパッケージは、[Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) 上で動作する MCP サーバーを構築するための便利なクラスとメソッドを公開します。現在の実装はプロトコルバージョン `2025-06-18` のツールをサポートしています。
+このパッケージは、[Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 上で動作し、単一のリクエスト/レスポンスメッセージをサポートする MCP サーバーを構築するための便利なクラスとメソッドを提供します。バージョン 1.7.0-rc1 以降、プロトコルバージョン `2026-07-28` のステートレスリクエストをサポートし、`2025-11-25`、`2025-06-18`、`2025-03-26` バージョンを使用するクライアント向けにレガシーな初期化フローを保持しています。ツールとスキルもサポートします。
 
 > [!NOTE]
 >
-> 開始する前に、このパッケージは開発中であり、仕様に準拠しない動作を示す可能性があることに注意してください。開発中の内容やまだ動作しない部分については、[パッケージの詳細](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) を参照してください。
+> 開始する前に、このパッケージは開発中であり、仕様に準拠しない動作を示す可能性があることに注意してください。開発中の内容やまだ動作しないものについては、[パッケージの詳細](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) をご覧ください。
 
-## MCP の開始
+## MCP の開始方法
 
-`[McpProvider](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.md)` クラスは MCP サーバーを定義するエントリーポイントです。シールドされたプロバイダーオブジェクトで、起動時に構成できます。Sisk アプリケーションは 1 つまたは複数の MCP プロバイダーを持つことができます。
+[McpProvider](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.md) クラスは MCP サーバーを定義するためのエントリーポイントです。これはシールドされたプロバイダーオブジェクトで、起動時に構成できます。Sisk アプリケーションは 1 つまたは複数の MCP プロバイダーを持つことができます。
 
 ```csharp
 McpProvider mcp = new McpProvider(
     serverName: "math-server",
-    serverTitle: "数学サーバー",
+    serverTitle: "Mathematics server",
     serverVersion: new Version(1, 0));
 
 mcp.Tools.Add(new McpTool(
     name: "math_sum",
-    description: "1 つ以上の数値を合計します。",
+    description: "Sums one or more numbers.",
     schema: JsonSchema.CreateObjectSchema(
         properties: new Dictionary<string, JsonSchema>()
         {
@@ -3020,7 +3323,7 @@ mcp.Tools.Add(new McpTool(
                 JsonSchema.CreateArraySchema(
                     itemsSchema: JsonSchema.CreateNumberSchema(),
                     minItems: 1,
-                    description: "合計する数値。")
+                    description: "The numbers to sum.")
             }
         },
         requiredProperties: ["numbers"]),
@@ -3028,11 +3331,11 @@ mcp.Tools.Add(new McpTool(
     {
         var numbers = context.Arguments["numbers"].GetJsonArray().ToArray<double>();
         var sum = numbers.Sum();
-        return await Task.FromResult(McpToolResult.CreateText($"合計結果: {sum:N4}"));
+        return await Task.FromResult(McpToolResult.CreateText($"Sum result: {sum:N4}"));
     }));
 ```
 
-アプリケーションが 1 つの MCP プロバイダーだけを提供する場合は、ビルダーのシングルトンを使用できます。
+アプリケーションが 1 つの MCP プロバイダーだけを提供する場合は、ビルダーのシングルトンを使用できます:
 
 ```csharp
 static void Main(string[] args)
@@ -3041,11 +3344,11 @@ static void Main(string[] args)
         .UseMcp(mcp =>
         {
             mcp.ServerName = "math-server";
-            mcp.ServerTitle = "数学サーバー";
+            mcp.ServerTitle = "Mathematics server";
 
             mcp.Tools.Add(new McpTool(
                 name: "math_sum",
-                description: "1 つ以上の数値を合計します。",
+                description: "Sums one or more numbers.",
                 schema: JsonSchema.CreateObjectSchema(
                     properties: new Dictionary<string, JsonSchema>()
                     {
@@ -3053,7 +3356,7 @@ static void Main(string[] args)
                             JsonSchema.CreateArraySchema(
                                 itemsSchema: JsonSchema.CreateNumberSchema(),
                                 minItems: 1,
-                                description: "合計する数値。")
+                                description: "The numbers to sum.")
                         }
                     },
                     requiredProperties: ["numbers"]),
@@ -3061,7 +3364,7 @@ static void Main(string[] args)
                 {
                     var numbers = context.Arguments["numbers"].GetJsonArray().ToArray<double>();
                     var sum = numbers.Sum();
-                    return await Task.FromResult(McpToolResult.CreateText($"合計結果: {sum:N4}"));
+                    return await Task.FromResult(McpToolResult.CreateText($"Sum result: {sum:N4}"));
                 }));
         })
         .UseRouter(router =>
@@ -3077,10 +3380,10 @@ static void Main(string[] args)
 }
 ```
 
-エンドポイントは `GET` と `POST` の両方のリクエストを受け付ける必要があるため、`MapAny` が最もシンプルなルートマッピングです。`HandleMcpRequestAsync` は [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) を返し、ルートはそれを返す必要があります。アプリ内で複数のプロバイダーが必要な場合は、シングルトンをスキップし、各ルートから直接 [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md) を呼び出してください。
+エンドポイントは `GET` と `POST` の両方のリクエストを受け付ける必要があるため、`MapAny` が最もシンプルなルートマッピングです。`HandleMcpRequestAsync` は [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) を返し、ルートはそれを返す必要があります。アプリ内で複数のプロバイダーが必要な場合は、シングルトンを使用せず、各ルートから直接 [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md) を呼び出してください:
 
 ```csharp
-var mathProvider = new McpProvider("math-server", "数学サーバー", new Version(1, 0));
+var mathProvider = new McpProvider("math-server", "Mathematics server", new Version(1, 0));
 
 router.MapAny("/mcp/math", async request =>
 {
@@ -3090,7 +3393,7 @@ router.MapAny("/mcp/math", async request =>
 
 ## 関数用 JSON スキーマの作成
 
-`[Sisk.ModelContextProtocol]` ライブラリは JSON と JSON スキーマ操作のために [LightJson](https://github.com/CypherPotato/LightJson) のフォークを使用しています。この実装はさまざまなオブジェクト向けに流暢な JSON Schema ビルダーを提供します。
+[Sisk.ModelContextProtocol] ライブラリは JSON と JSON スキーマ操作のために [LightJson](https://github.com/CypherPotato/LightJson) のフォークを使用しています。この実装はさまざまなオブジェクト向けに流暢な JSON Schema ビルダーを提供します:
 
 - JsonSchema.CreateObjectSchema
 - JsonSchema.CreateArraySchema
@@ -3109,13 +3412,13 @@ JsonSchema.CreateObjectSchema(
             JsonSchema.CreateArraySchema(
                 itemsSchema: JsonSchema.CreateNumberSchema(),
                 minItems: 1,
-                description: "合計する数値。")
+                description: "The numbers to sum.")
         }
     },
     requiredProperties: ["numbers"]);
 ```
 
-次のスキーマが生成されます:
+以下のスキーマが生成されます:
 
 ```json
 {
@@ -3136,23 +3439,23 @@ JsonSchema.CreateObjectSchema(
 
 ## 関数呼び出しの処理
 
-`[McpTool](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.md)` の `executionHandler` パラメーターで定義された関数は、呼び出し引数を含む `JsonObject` を提供し、流暢に読み取ることができます。
+[McpTool](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpTool.md) の `executionHandler` パラメーターで定義された関数は、呼び出し引数を含む JsonObject を提供し、流暢に読み取ることができます:
 
 ```csharp
 mcp.Tools.Add(new McpTool(
     name: "browser_do_action",
-    description: "スクロール、リフレッシュ、ナビゲーションなどのブラウザーアクションを実行します。",
+    description: "Run an browser action, such as scrolling, refreshing or navigating.",
     schema: JsonSchema.CreateObjectSchema(
         properties: new Dictionary<string, JsonSchema>()
         {
             { "action_name",
                 JsonSchema.CreateStringSchema(
                     enums: ["go_back", "refresh", "scroll_bottom", "scroll_top"],
-                    description: "アクション名。")
+                    description: "The action name.")
             },
             { "action_data",
                 JsonSchema.CreateStringSchema(
-                    description: "アクションパラメーター。"
+                    description: "Action parameter."
                 ) }
         },
         requiredProperties: ["action_name"]),
@@ -3161,26 +3464,26 @@ mcp.Tools.Add(new McpTool(
         // アクション名を読み取ります。null または明示的な文字列でない場合は例外がスローされます
         string actionName = context.Arguments["action_name"].GetString();
         
-        // action_data は必須ではないため、ここで null になる可能性があります
+        // action_data は必須ではないため、ここでは null になる可能性があります
         string? actionData = context.Arguments["action_data"].MaybeNull()?.GetString();
         
-        // actionName に基づいてブラウザーアクションを処理します
+        // actionName に基づいてブラウザアクションを処理します
         return await Task.FromResult(
-            McpToolResult.CreateText($"実行されたブラウザーアクション: {actionName}"));
+            McpToolResult.CreateText($"Performed browser action: {actionName}"));
     }));
 ```
 
-ツール引数はハンドラが実行される前にスキーマに対して検証されます。検証に失敗した場合、プロバイダーはエラー結果を MCP クライアントに返し、ツールハンドラは呼び出されません。
+ツールの引数はハンドラが実行される前にスキーマに対して検証されます。検証に失敗した場合、プロバイダーはエラー結果を MCP クライアントに返し、ツールハンドラは呼び出されません。
 
 ## 関数の結果
 
-`[McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md)` オブジェクトは、ツールレスポンス用のコンテンツを作成するための 3 つのメソッドを提供します。
+[McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md) オブジェクトは、ツールレスポンス用のコンテンツを作成するための 3 つのメソッドを提供します:
 
-- `[CreateAudio(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateAudio.md)`: MCP クライアント向けの音声ベースのレスポンスを作成します。
-- `[CreateImage(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateImage.md)`: MCP クライアント向けの画像ベースのレスポンスを作成します。
-- `[CreateText(string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateText.md)`: テキストベースのレスポンス（デフォルト）を作成します。
+- [CreateAudio(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateAudio.md): MCP クライアント向けの音声ベースのレスポンスを作成します。
+- [CreateImage(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateImage.md): MCP クライアント向けの画像ベースのレスポンスを作成します。
+- [CreateText(string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateText.md): MCP クライアント向けのテキストベースのレスポンス（デフォルト）を作成します。
 
-さらに、複数の異なるコンテンツを単一の JSON ツールレスポンスに結合することも可能です。
+さらに、複数の異なるコンテンツを単一の JSON ツールレスポンスに結合することが可能です:
 
 ```csharp
 mcp.Tools.Add(new McpTool(
@@ -3192,19 +3495,40 @@ mcp.Tools.Add(new McpTool(
         byte[] browserScreenshot = await browser.ScreenshotAsync();
         
         return McpToolResult.Combine(
-            McpToolResult.CreateText("ブラウザーのスクリーンショットです:"),
+            McpToolResult.CreateText("Heres the screenshot of the browser:"),
             McpToolResult.CreateImage(browserScreenshot, "image/png")
-        );
+        )
     }));
 ```
 
-プロバイダーは現在、初期化、`tools/list`、`tools/call`、`ping`、および `notifications/*` を処理します。サポートされていない JSON-RPC メソッドは JSON-RPC エラー応答を返します。
+プロバイダーは現在、`server/discover`、レガシーな `initialize` と `ping` メソッド、`tools/list`、`tools/call`、`skills/list`、`skills/get`、`resources/list`、`resources/read`、および通知を処理します。サポートされていない JSON-RPC メソッドは JSON-RPC エラーレスポンスを返します。
+
+## スキルの公開
+
+MCP プロバイダーは `io.modelcontextprotocol/skills` 拡張を通じて [Agent Skills](https://github.com/modelcontextprotocol/ext-skills) を公開することもできます。プロバイダーがリクエストの処理を開始する前に、[McpSkill](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpSkill.md) オブジェクトを [McpProvider.Skills](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.Skills.md) に追加します:
+
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
+
+`McpSkill` は frontmatter と Markdown 本文から `SKILL.md` ファイルを生成します。`path` の最後のセグメントは frontmatter の `name` フィールドと一致しなければなりません。スキルファイルはスキル作成時にコピーされ、プロバイダーによってディスクから読み取られることはありません。クライアントは `skills/list`、`skills/get`、`resources/read` を使用してスキルを一覧取得・読み取りし、`2026-07-28` プロトコルバージョンを使用します。制限や検証ルールについては、[パッケージの詳細](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) を参照してください。
 
 ## 今後の作業
 
-モデルコンテキストプロトコルは、エージェントモデルとそれらにコンテンツを提供するアプリケーション間の通信プロトコルです。新しいプロトコルであるため、仕様は非推奨項目や新機能、破壊的変更を伴って頻繁に更新されます。
+Model Context Protocol はエージェントモデルとそれらにコンテンツを提供するアプリケーション間の通信プロトコルです。新しいプロトコルであるため、仕様は非推奨項目や新機能、破壊的変更などで常に更新されるのが一般的です。
 
-エージェントアプリケーションの構築を開始する前に、[Model Context Protocol](https://modelcontextprotocol.io/docs/jp/getting-started/intro) が解決する課題を理解することが重要です。
+エージェントアプリケーションの構築を始める前に、[Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) が解決する課題を理解することが重要です。
 
 また、[Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) パッケージの仕様を読んで、進捗、ステータス、そして何ができるかを把握してください。
 
@@ -3361,153 +3685,13 @@ host.Start ();
 
 ---
 
-# SSL Proxy
-
-Source: https://docs.sisk-framework.org/ja/docs/extensions/ssl-proxy.html
-
-> [!WARNING]
-> この機能は実験的であり、運用環境では使用しないでください。Sisk を SSL で動作させる方法については、[このドキュメント](https://docs.sisk-framework.org/ja/docs/deploying.md#proxying-your-application) を参照してください。
-
-Sisk SSL Proxy は、Sisk の [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) に HTTPS 接続を提供し、HTTPS メッセージを非安全な HTTP コンテキストにルーティングするモジュールです。このモジュールは、SSL 接続をサポートしない [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) を使用して実行されるサービスに SSL 接続を提供するために構築されました。
-
-プロキシは同じアプリケーション内で実行され、HTTP/1.1 メッセージをリッスンし、同じプロトコルで Sisk に転送します。現在、この機能は非常に実験的であり、運用環境で使用するには不安定すぎる可能性があります。
-
-現在、SslProxy は、キープアライブ、チャンク化されたエンコード、WebSockets など、ほとんどの HTTP/1.1 機能をサポートしています。SSL プロキシへのオープン接続の場合、ターゲット サーバーに TCP 接続が作成され、プロキシは確立された接続に転送されます。
-
-SslProxy は、次のように HttpServer.CreateBuilder とともに使用できます。
-
-```csharp
-using var app = HttpServer.CreateBuilder(port: 5555)
-    .UseRouter(r =>
-    {
-        r.MapGet("/", request =>
-        {
-            return new HttpResponse("Hello, world!");
-        });
-    })
-    // プロジェクトに SSL を追加
-    .UseSsl(
-        sslListeningPort: 5567,
-        new X509Certificate2(@".\ssl.pfx", password: "12345")
-    )
-    .Build();
-
-app.Start();
-```
-
-プロキシに有効な SSL 証明書を提供する必要があります。ブラウザによって証明書が受け入れられるようにするには、オペレーティング システムに証明書をインポートして、正しく機能するようにします。
-
----
-
-# Basic Auth
-
-Source: https://docs.sisk-framework.org/ja/docs/extensions/basic-auth.html
-
-Basic Authパッケージは、非常に少ない設定と労力で、Siskアプリケーションに基本認証スキームを処理できるリクエストハンドラーを追加します。
-Basic HTTP認証は、ユーザーIDとパスワードでリクエストを認証する最小限の入力形式であり、セッションはクライアントによって独占的に制御され、認証またはアクセストークンはありません。
-
-![Basic Auth](https://docs.sisk-framework.org/assets/img/basic-auth.svg)
-
-Basic認証スキームについては、[MDNの仕様](https://developer.mozilla.org/pt-BR/docs/jp/Web/HTTP/Authentication)を参照してください。
-
-## インストール
-
-開始するには、プロジェクトにSisk.BasicAuthパッケージをインストールします:
-
-    > dotnet add package Sisk.BasicAuth
-
-プロジェクトにインストールする他の方法については、[Nugetリポジトリ](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0)を参照してください。
-
-## 認証ハンドラーの作成
-
-認証スキームを全モジュールまたは個々のルートに対して制御できます。まず、基本認証ハンドラーを書きましょう。
-
-以下の例では、データベースに接続し、ユーザーが存在するかどうかとパスワードが有効かどうかを確認し、次にユーザーをコンテキストバッグに保存します。
-
-```cs
-public class UserAuthHandler : BasicAuthenticateRequestHandler
-{
-    public UserAuthHandler() : base()
-    {
-        Realm = "To enter this page, please, inform your credentials.";
-    }
-
-    public override HttpResponse? OnValidating(BasicAuthenticationCredentials credentials, HttpContext context)
-    {
-        DbContext db = new DbContext();
-
-        // この場合、ユーザーIDフィールドとしてメールアドレスを使用しているため、メールアドレスでユーザーを検索します。
-        User? user = db.Users.FirstOrDefault(u => u.Email == credentials.UserId);
-        if (user == null)
-        {
-            return base.CreateUnauthorizedResponse("Sorry! No user was found by this email.");
-        }
-
-        // ユーザーのパスワードが有効かどうかを確認します。
-        if (!user.ValidatePassword(credentials.Password))
-        {
-            return base.CreateUnauthorizedResponse("Invalid credentials.");
-        }
-
-        // ログインしたユーザーをHTTPコンテキストに追加し、実行を続行します。
-        context.Bag.Add("loggedUser", user);
-        return null;
-    }
-}
-```
-
-このリクエストハンドラーをルートまたはクラスに紐付けるだけです。
-
-```cs
-public class UsersController
-{
-    [RouteGet("/")]
-    [RequestHandler(typeof(UserAuthHandler))]
-    public string Index(HttpRequest request)
-    {
-        User loggedUser = request.Bag.Get<User>();
-        return $"Hello, {loggedUser.Name}!";
-    }
-}
-```
-
-または、[RouterModule](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouterModule.md)クラスを使用します:
-
-```cs
-public class UsersController : RouterModule
-{
-    public ClientModule()
-    {
-        // このクラス内のすべてのルートは、UserAuthHandlerによって処理されます。
-        base.HasRequestHandler(new UserAuthHandler());
-    }
-    
-    [RouteGet("/")]
-    public string Index(HttpRequest request)
-    {
-        User loggedUser = request.Bag.Get<User>();
-        return $"Hello, {loggedUser.Name}!";
-    }
-}
-```
-
-## 備考
-
-基本認証の主な責任はクライアント側で実行されます。ストレージ、キャッシュ制御、暗号化はすべてクライアント側でローカルに処理され、サーバーは資格情報を受け取り、アクセスが許可されるかどうかを検証するだけです。
-
-この方法は、クライアントに大きな責任を負わせるため、セキュリティの面で最も安全な方法ではありません。さらに、パスワードはSSLなどのセキュアな接続コンテキストで送信される必要があります。リクエストのヘッダーを一時的に傍受するだけで、ユーザーのアクセス資格情報が公開される可能性があります。
-
-本番環境のアプリケーションには、より堅牢な認証ソリューションを選択し、オフザシェルフのコンポーネントを使用しすぎないようにしてください。そうしないと、プロジェクトのニーズに適応できず、セキュリティリスクにさらされる可能性があります。
-
----
-
-# サービス プロバイダー
+# サービスプロバイダー
 
 Source: https://docs.sisk-framework.org/ja/docs/extensions/service-providers.html
 
-サービス プロバイダーは、Sisk アプリケーションをさまざまな環境に移植するための方法です。この機能により、サーバーのポート、パラメーター、およびその他のオプションを変更できますが、アプリケーション コードを各環境用に変更する必要はありません。このモジュールは、Sisk の構築構文に依存し、`UsePortableConfiguration` メソッドを使用して構成できます。
+Service Providers は、ポータブルな構成ファイルを使用して Sisk アプリケーションをさまざまな環境へ移植する方法です。この機能により、サーバーのポートやパラメーター、その他のオプションを、環境ごとにアプリケーションコードを変更することなく変更できます。このモジュールは Sisk の構成構文に依存しており、`UsePortableConfiguration` メソッドを通じて構成できます。
 
-構成プロバイダーは、`IConfigurationProvider` で実装され、構成リーダーを提供し、任意の実装を受け取ることができます。デフォルトでは、Sisk では JSON 構成リーダーが提供されますが、INI ファイル用のパッケージもあります。独自の構成プロバイダーを作成し、次のように登録することもできます。
+構成プロバイダーは `IConfigurationProvider` で実装され、構成リーダーを提供し、任意の実装を受け取ることができます。デフォルトでは Sisk は JSON 構成リーダーを提供しますが、INI ファイル用のパッケージもあります。独自の構成プロバイダーを作成し、次のように登録することもできます。
 
 ```csharp
 using var app = HttpServer.CreateBuilder()
@@ -3518,9 +3702,9 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-前述のように、デフォルトのプロバイダーは JSON ファイルです。デフォルトでは、`service-config.json` という名前のファイルが検索され、実行中のプロセスのカレント ディレクトリで検索されますが、実行可能ファイルのディレクトリではありません。
+前述のとおり、デフォルトのプロバイダーは JSON ファイルです。既定で検索されるファイル名は `service-config.json` で、実行プロセスのカレントディレクトリが検索対象となり、実行ファイルのディレクトリは対象外です。
 
-ファイル名を変更したり、Sisk が構成ファイルを検索する場所を指定したりすることもできます。
+ファイル名や Sisk が構成ファイルを探す場所を変更したい場合は、次のように指定できます。
 
 ```csharp
 using Sisk.Core.Http;
@@ -3538,15 +3722,15 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-上記のコードは、実行中のプロセスのカレント ディレクトリで `config.toml` ファイルを検索します。如果見つからない場合は、実行可能ファイルのディレクトリで検索します。如果ファイルが存在しない場合、`createIfDontExists` パラメーターが尊重され、最後にテストされたパス（`lookupDirectories` に基づく）にファイルが作成され、エラーがコンソールに表示され、アプリケーションの初期化が阻止されます。
+上記のコードは、実行プロセスのカレントディレクトリで `config.toml` を探します。見つからない場合は、実行ファイルが置かれているディレクトリを検索します。ファイルが存在しない場合、`createIfDontExists` パラメーターが尊重され、最後にテストされたパス（`lookupDirectories` に基づく）に内容のないファイルが作成され、コンソールにエラーが出力されてアプリケーションの初期化が中止されます。
 
 > [!TIP]
 > 
-> INI 構成リーダーと JSON 構成リーダーのソース コードを参照して、`IConfigurationProvider` がどのように実装されるかを理解することができます。
+> INI 構成リーダーと JSON 構成リーダーのソースコードを確認すると、`IConfigurationProvider` がどのように実装されているかが分かります。
 
 ## JSON ファイルからの構成の読み取り
 
-デフォルトでは、Sisk では JSON ファイルから構成を読み取る構成プロバイダーが提供されます。このファイルは固定構造を持ち、次のパラメーターで構成されます。
+デフォルトで、Sisk は JSON ファイルから構成を読み取る構成プロバイダーを提供します。このファイルは固定の構造に従い、以下のパラメーターで構成されます。
 
 ```json
 {
@@ -3559,11 +3743,11 @@ using var app = HttpServer.CreateBuilder()
         "Label": "My sisk application",
         "Ports": [
             "http://localhost:80/",
-            "https://localhost:443/",  // 構成ファイルもコメントをサポートします
+            "https://localhost:443/",  // 設定ファイルはコメントもサポートします
         ],
         "CrossOriginResourceSharingPolicy": {
             "AllowOrigin": "*",
-            "AllowOrigins": [ "*" ],   // 0.14 で新しく追加されました
+            "AllowOrigins": [ "*" ],   // 0.14 で新規追加
             "AllowMethods": [ "*" ],
             "AllowHeaders": [ "*" ],
             "MaxAge": 3600
@@ -3575,7 +3759,7 @@ using var app = HttpServer.CreateBuilder()
 }
 ```
 
-構成ファイルから作成されたパラメーターは、サーバー コンストラクターでアクセスできます。
+構成ファイルから作成されたパラメーターは、サーバーコンストラクター内で次のように取得できます。
 
 ```csharp
 using var app = HttpServer.CreateBuilder()
@@ -3589,11 +3773,11 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-各構成リーダーは、サーバー初期化パラメーターを読み取る方法を提供します。プロセス環境で定義されるべきプロパティ (機密 API データ、API キーなど) は、構成ファイルで定義するのではなく、別の方法で指定する必要があります。
+各構成リーダーはサーバー初期化パラメーターを読み取る手段を提供します。一部のプロパティは、機密性の高い API データや API キーなど、構成ファイルではなくプロセス環境に設定すべきであることが示されています。
 
 ## 構成ファイルの構造
 
-JSON 構成ファイルは、次のプロパティで構成されます。
+JSON 構成ファイルは以下のプロパティで構成されます。
 
 <table>
     <thead>
@@ -3607,124 +3791,121 @@ JSON 構成ファイルは、次のプロパティで構成されます。
         <tr>
             <td>Server</td>
             <td>必須</td>
-            <td>サーバー自身とその設定を表します。</td>
+            <td>サーバー本体とその設定を表します。</td>
         </tr>
         <tr>
             <td>Server.AccessLogsStream</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>console</code>。アクセス ログの出力ストリームを指定します。ファイル名、<code>null</code>、または <code>console</code> のいずれかになります。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>console</code>。アクセスログの出力先ストリームを指定します。ファイル名、<code>null</code>、または <code>console</code> が使用可能です。</td>
         </tr>
         <tr>
             <td>Server.ErrorsLogsStream</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。エラー ログの出力ストリームを指定します。ファイル名、<code>null</code>、または <code>console</code> のいずれかになります。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。エラーログの出力先ストリームを指定します。ファイル名、<code>null</code>、または <code>console</code> が使用可能です。</td>
         </tr>
         <tr>
             <td>Server.MaximumContentLength</td>
-            <td>省略可能</td>
-            <tr>
-            <td>Server.MaximumContentLength</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>0</code>。コンテンツの最大長 (バイト単位) を指定します。0 は無制限を意味します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>0</code>（無制限）。バイト単位で最大コンテンツ長を指定します。<code>Server</code> オブジェクトが存在しこのプロパティが省略された場合、値は <code>0</code>（無制限）となり、<a href="/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength">HttpServerConfiguration.MaximumContentLength</a> の 100 MB デフォルトを上書きします。</td>
         </tr>
         <tr>
             <td>Server.IncludeRequestIdHeader</td>
-            <td>省略可能</td>
+            <td>任意</td>
             <td>デフォルトは <code>false</code>。HTTP サーバーが <code>X-Request-Id</code> ヘッダーを送信するかどうかを指定します。</td>
         </tr>
         <tr>
             <td>Server.ThrowExceptions</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>true</code>。未処理例外がスローされるかどうかを指定します。プロダクション環境では <code>false</code>、デバッグ環境では <code>true</code> に設定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>true</code>。未処理例外をスローするかどうかを指定します。本番環境では <code>false</code>、デバッグ時は <code>true</code> に設定してください。</td>
         </tr>
         <tr>
             <td>ListeningHost</td>
             <td>必須</td>
-            <td>サーバーのリスニング ホストを表します。</td>
+            <td>サーバーのリスニングホストを表します。</td>
         </tr>
         <tr>
             <td>ListeningHost.Label</td>
-            <td>省略可能</td>
+            <td>任意</td>
             <td>アプリケーションのラベルを表します。</td>
         </tr>
         <tr>
             <td>ListeningHost.Ports</td>
             <td>必須</td>
-            <td><a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> 構文に一致する文字列の配列を表します。</td>
+            <td>文字列の配列で、<a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> の構文に一致します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy</td>
-            <td>省略可能</td>
+            <td>任意</td>
             <td>アプリケーションの CORS ヘッダーを設定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowCredentials</td>
-            <td>省略可能</td>
+            <td>任意</td>
             <td>デフォルトは <code>false</code>。<code>Allow-Credentials</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.ExposeHeaders</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。文字列の配列を期待します。<code>Expose-Headers</code> ヘッダーを指定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。文字列配列を期待し、<code>Expose-Headers</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigin</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。文字列を期待します。<code>Allow-Origin</code> ヘッダーを指定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。文字列を期待し、<code>Allow-Origin</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigins</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。文字列の配列を期待します。複数の <code>Allow-Origin</code> ヘッダーを指定します。詳細については、<a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a> を参照してください。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。文字列配列を期待し、複数の <code>Allow-Origin</code> ヘッダーを指定します。詳細は <a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a> を参照してください。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowMethods</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。文字列の配列を期待します。<code>Allow-Methods</code> ヘッダーを指定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。文字列配列を期待し、<code>Allow-Methods</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowHeaders</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。文字列の配列を期待します。<code>Allow-Headers</code> ヘッダーを指定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。文字列配列を期待し、<code>Allow-Headers</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.MaxAge</td>
-            <td>省略可能</td>
-            <td>デフォルトは <code>null</code>。整数を期待します。<code>Max-Age</code> ヘッダー (秒単位) を指定します。</td>
+            <td>任意</td>
+            <td>デフォルトは <code>null</code>。整数を期待し、秒単位で <code>Max-Age</code> ヘッダーを指定します。</td>
         </tr>
         <tr>
             <td>ListeningHost.Parameters</td>
-            <td>省略可能</td>
-            <td>アプリケーションの設定メソッドに提供されるプロパティを指定します。</td>
+            <td>任意</td>
+            <td>アプリケーションのセットアップメソッドに提供されるプロパティを指定します。</td>
         </tr>
     </tbody>
 </table>
 
 ---
 
-# INI 構成プロバイダー
+# INI 設定プロバイダー
 
 Source: https://docs.sisk-framework.org/ja/docs/extensions/ini-configuration.html
 
-Sisk には、JSON 以外の起動構成を取得する方法があります。実際には、[IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) を実装する任意のパイプラインを使用して、[PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) でサーバーの構成を任意のファイル タイプから読み取ることができます。
+Sisk には JSON 以外の起動設定を取得する方法があります。実際、[IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) を実装したパイプラインであれば、[PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) と組み合わせて使用でき、任意のファイル形式からサーバー設定を読み取ることができます。
 
-[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) パッケージでは、共通の構文エラーに対して例外をスローしないストリームベースの INI ファイル リーダーと、シンプルな構成構文が提供されます。このパッケージは、Sisk フレームワークの外部で使用でき、効率的な INI ドキュメント リーダーが必要なプロジェクトに柔軟性を提供します。
+[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) パッケージは、一般的な構文エラーで例外をスローせず、シンプルな設定構文を持つストリームベースの INI ファイルリーダーを提供します。このパッケージは Sisk フレームワークの外部でも使用でき、効率的な INI ドキュメントリーダーが必要なプロジェクトに柔軟性を提供します。
 
 ## インストール
 
-パッケージをインストールするには、次のコマンドから始めることができます。
+パッケージをインストールするには、次のコマンドから始めます。
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration
 ```
 
-また、INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) や Sisk 依存関係を含まないコア パッケージもインストールできます。
+コアパッケージもインストールできます。このパッケージは INI の [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) や Sisk の依存関係を含まず、INI シリアライザーだけが含まれます:
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration.Core
 ```
 
-メイン パッケージを使用すると、次の例のようにコードで使用できます。
+メインパッケージを使用すると、以下の例のようにコード内で利用できます。
 
 ```cs
 class Program
@@ -3738,7 +3919,7 @@ class Program
             {
                 config.WithConfigFile("app.ini", createIfDontExists: true);
                 
-                // IniConfigurationReader 構成リーダーを使用
+                // IniConfigurationReader 設定リーダーを使用します
                 config.WithConfigurationPipeline<IniConfigurationReader>();
             })
             .UseRouter(r =>
@@ -3758,11 +3939,11 @@ class Program
 }
 ```
 
-上記のコードは、プロセスの現在のディレクトリ (CurrentDirectory) にある app.ini ファイルを探します。INI ファイルの内容は次のようになります。
+上記のコードは、プロセスのカレントディレクトリ (CurrentDirectory) にある app.ini ファイルを探します。INI ファイルの例は以下の通りです:
 
 ```ini
 [Server]
-# 複数のリスニング アドレスがサポートされます
+# 複数のリッスンアドレスをサポートしています
 Listen = http://localhost:5552/
 Listen = http://localhost:5553/
 ThrowExceptions = false
@@ -3777,19 +3958,19 @@ AllowOrigin = *
 Name = "Kanye West"
 ```
 
-## INI フレーバーと構文
+## INI の方言と構文
 
-現在の実装フレーバー:
+現在の実装の方針:
 
-- プロパティとセクション名は **大文字小文字を区別しません**。
-- プロパティ名と値は **トリミングされます**、ただし値が引用符で囲まれている場合は除きます。
-- 値は単一引用符または二重引用符で囲むことができます。引用符内には改行を含めることができます。
-- `#` と `;` でコメントをサポートします。**末尾のコメントも許可されます**。
-- プロパティには複数の値を指定できます。
+- プロパティ名とセクション名は **大文字小文字を区別しません**。
+- プロパティ名と値は **トリム** されます（値が引用符で囲まれている場合を除く）。
+- 値はシングルクオートまたはダブルクオートで囲むことができます。クオート内に改行を含めることも可能です。
+- コメントは `#` と `;` で記述できます。また、**行末コメントも許可されています**。
+- プロパティは複数の値を持つことができます。
 
-詳細については、Sisk で使用されている INI パーサーの "フレーバー" のドキュメントが [こちら](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md) にあります。
+詳細については、Sisk で使用されている INI パーサーの「方針」ドキュメントが [このドキュメント](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md) にあります。
 
-次の INI コードを例として使用します。
+以下の INI コードを例として使用します:
 
 ```ini
 One = 1
@@ -3797,45 +3978,45 @@ Value = this is an value
 Another value = "this value
     has an line break on it"
 
-; 以下のコードにはいくつかの色があります
+; 以下のコードは色を示しています
 [some section]
 Color = Red
 Color = Blue
-Color = Yellow ; 黄色は使用しないでください
+Color = Yellow ; yellow は使用しないでください
 ```
 
-これを解析するには:
+次のように解析します:
 
 ```csharp
-// 文字列から INI テキストを解析
+// 文字列から INI テキストを解析する
 IniDocument doc = IniDocument.FromString(iniText);
 
-// 1 つの値を取得
+// 1つの値を取得する
 string? one = doc.Global.GetOne("one");
 string? anotherValue = doc.Global.GetOne("another value");
 
-// 複数の値を取得
+// 複数の値を取得する
 string[]? colors = doc.GetSection("some section")?.GetMany("color");
 ```
 
-## 構成パラメーター
+## 設定パラメータ
 
-| セクションと名前 | 複数の値を許可 | 説明 |
-| ---------------- | --------------------- | ----------- |
-| `Server.Listen` | はい | サーバーのリスニング アドレス/ポート。 |
-| `Server.Encoding` | いいえ | サーバーの既定のエンコード。 |
-| `Server.MaximumContentLength` | いいえ | サーバーの最大コンテンツ長 (バイト単位)。 |
-| `Server.IncludeRequestIdHeader` | いいえ | HTTP サーバーが X-Request-Id ヘッダーを送信するかどうかを指定します。 |
-| `Server.ThrowExceptions` | いいえ | 処理されていない例外をスローするかどうかを指定します。  |
-| `Server.AccessLogsStream` | いいえ | アクセス ログの出力ストリームを指定します。 |
-| `Server.ErrorsLogsStream` | いいえ | エラー ログの出力ストリームを指定します。 |
-| `Cors.AllowMethods` | いいえ | CORS Allow-Methods ヘッダー値を指定します。 |
-| `Cors.AllowHeaders` | いいえ | CORS Allow-Headers ヘッダー値を指定します。 |
-| `Cors.AllowOrigins` | いいえ | 複数の Allow-Origin ヘッダー、コンマで区切られた値。 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) に関する詳細情報。 |
-| `Cors.AllowOrigin` | いいえ | 1 つの Allow-Origin ヘッダーを指定します。 |
-| `Cors.ExposeHeaders` | いいえ | CORS Expose-Headers ヘッダー値を指定します。 |
-| `Cors.AllowCredentials` | いいえ | CORS Allow-Credentials ヘッダー値を指定します。 |
-| `Cors.MaxAge` | いいえ | CORS Max-Age ヘッダー値を指定します。
+| セクションと名前 | 複数値を許可 | 説明 |
+| ---------------- | ------------ | ---- |
+| `Server.Listen` | はい | サーバーがリッスンするアドレス/ポート。 |
+| `Server.Encoding` | いいえ | サーバーのデフォルトエンコーディング。 |
+| `Server.MaximumContentLength` | いいえ | サーバーの最大コンテンツ長サイズ（バイト単位）。省略した場合、サーバーのデフォルト（Sisk 1.7 以降は 100 MB）が使用されます。制限なしにするには `0` を使用してください。 |
+| `Server.IncludeRequestIdHeader` | いいえ | HTTP サーバーが X-Request-Id ヘッダーを送信すべきかを指定します。 |
+| `Server.ThrowExceptions` | いいえ | 未処理例外をスローすべきかを指定します。 |
+| `Server.AccessLogsStream` | いいえ | アクセスログの出力ストリームを指定します。 |
+| `Server.ErrorsLogsStream` | いいえ | エラーログの出力ストリームを指定します。 |
+| `Cors.AllowMethods` | いいえ | CORS の Allow-Methods ヘッダー値を指定します。 |
+| `Cors.AllowHeaders` | いいえ | CORS の Allow-Headers ヘッダー値を指定します。 |
+| `Cors.AllowOrigins` | いいえ | カンマ区切りで複数の Allow-Origin ヘッダーを指定します。詳細は [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) を参照してください。 |
+| `Cors.AllowOrigin` | いいえ | 単一の Allow-Origin ヘッダーを指定します。 |
+| `Cors.ExposeHeaders` | いいえ | CORS の Expose-Headers ヘッダー値を指定します。 |
+| `Cors.AllowCredentials` | いいえ | CORS の Allow-Credentials ヘッダー値を指定します。 |
+| `Cors.MaxAge` | いいえ | CORS の Max-Age ヘッダー値を指定します。 |
 
 ---
 
@@ -3843,18 +4024,25 @@ string[]? colors = doc.GetSection("some section")?.GetMany("color");
 
 Source: https://docs.sisk-framework.org/ja/docs/extensions/api-documentation.html
 
-`Sisk.Documenting` 拡張機能を使用すると、Sisk アプリケーションの API ドキュメントを自動的に生成できます。コード構造や属性を利用して包括的なドキュメントサイトを作成し、Open API（Swagger）形式へのエクスポートをサポートします。
+`Sisk.Documenting` 拡張機能を使用すると、Sisk アプリケーションの API ドキュメントを自動的に生成できます。コード構造と属性を利用して包括的なドキュメントサイトを作成し、Open API（Swagger）形式へのエクスポートをサポートします。
 
 > [!WARNING]
-> このパッケージは現在開発中で、まだ公開されていません。動作や API は今後のアップデートで変更される可能性があります。
+> This package is published as a prerelease (1.7.0-rc3). Its behavior and API may be subject to change in future updates.
 
-このパッケージは NuGet で入手できないため、ソースコードをプロジェクトに直接組み込むか、プロジェクト依存として参照する必要があります。ソースコードは[こちら](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting)から取得できます。
+NuGet から [Sisk.Documenting](https://www.nuget.org/packages/Sisk.Documenting/) パッケージをインストールします。ドキュメントを HTML ページとして提供するには、[Sisk.Documenting.Html](https://www.nuget.org/packages/Sisk.Documenting.Html/) もインストールしてください：
 
-`Sisk.Documenting` を使用するには、アプリケーション ビルダーに登録し、ルートハンドラにドキュメント属性を付与します。
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+ソースコードは [こちら](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting) で利用可能です。
+
+`Sisk.Documenting` を使用するには、アプリケーションビルダーに登録し、ルートハンドラにドキュメント属性を付与する必要があります。
 
 ### ドキュメント生成の登録
 
-`HttpServerHostContextBuilder` の `UseApiDocumentation` 拡張メソッドを使用して、アプリケーションを提供するルーターと同じルーターから生成された API ドキュメントを公開します。
+`HttpServerHostContextBuilder` の `UseApiDocumentation` 拡張メソッドを使用して、アプリケーションを提供する同じルーターから生成された API ドキュメントを公開します。
 
 ```csharp
 using Sisk.Documenting;
@@ -3873,17 +4061,17 @@ host.UseApiDocumentation(
     exporter: new OpenApiExporter() { ServerUrls = ["http://localhost:5555/"] });
 ```
 
-- **context**: アプリケーション名、説明、バージョンなどのメタデータを定義します。
+- **context**: アプリケーションの名前、説明、バージョンなどのメタデータを定義します。
 - **routerPath**: ドキュメントのユーザーインターフェイス（または JSON）がアクセス可能になる URL パスです。
-- **exporter**: ドキュメントのエクスポート方法を構成します。`OpenApiExporter` は Open API（Swagger）サポートを有効にします。
+- **exporter**: ドキュメントのエクスポート方法を設定します。`OpenApiExporter` は Open API（Swagger）サポートを有効にします。
 
 ### エンドポイントのドキュメント化
 
-ルートハンドラ メソッドに `[ApiEndpoint]` と `[ApiQueryParameter]` 属性を付与して、エンドポイントを記述できます。
+ルートハンドラメソッドに `[ApiEndpoint]` と `[ApiQueryParameter]` 属性を付与して、エンドポイントを記述できます。
 
 ### `ApiEndpoint`
 
-`[ApiEndpoint]` 属性でエンドポイントの説明を提供できます。
+`[ApiEndpoint]` 属性を使用すると、エンドポイントの説明を提供できます。
 
 ```csharp
 [ApiEndpoint(Description = "Returns a greeting message.")]
@@ -3899,84 +4087,100 @@ public HttpResponse Index(HttpRequest request) { ... }
 public HttpResponse Index(HttpRequest request) { ... }
 ```
 
-- **name**: クエリ パラメータの名前。
+- **name**: クエリパラメータの名前です。
 - **IsRequired**: パラメータが必須かどうかを指定します。
-- **Description**: パラメータの人間可読な説明。
-- **Type**: 期待されるデータ型（例: `"string"`、`"int"`）。
+- **Description**: パラメータの人間が読める説明です。
+- **Type**: 期待されるデータ型（例: "string", "int"）です。
 
 ### `ApiEndpoint`
 
-エンドポイントに一般情報を付与します。
+エンドポイントに一般的な情報を付与します。
 
-* **Name** (string, required in constructor): API エンドポイントの名前。
-* **Description** (string): エンドポイントの簡潔な説明。
-* **Group** (string): エンドポイントをグループ化するために使用します（例: コントローラやモジュール単位）。
-* **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): `true` の場合、`Description` が設定されていないときにメソッドの XML ドキュメント要約を使用しようとします。
+*   **Name** (string, required in constructor): API エンドポイントの名前です。
+*   **Description** (string): エンドポイントが何をするかの簡潔な説明です。
+*   **Group** (string): エンドポイントをグループ化するために使用します（例: コントローラやモジュール単位）。
+*   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): `true` の場合、`Description` が設定されていないときにメソッドの XML ドキュメントのサマリーを使用しようとします。
 
 ### `ApiHeader`
 
 エンドポイントが期待または使用する特定の HTTP ヘッダーを文書化します。
 
-* **HeaderName** (string, required in constructor): ヘッダーのキー（例: `"Authorization"`）。
-* **Description** (string): ヘッダーの目的を説明します。
-* **IsRequired** (bool): リクエストに対してヘッダーが必須かどうかを示します。
+*   **HeaderName** (string, required in constructor): ヘッダーのキー（例: "Authorization"）です。
+*   **Description** (string): ヘッダーの目的を説明します。
+*   **IsRequired** (bool): リクエストにおいてヘッダーが必須かどうかを示します。
 
 ### `ApiParameter`
 
-フォーム フィールドやボディ パラメータなど、他の属性でカバーされない汎用パラメータを定義します。
+エンドポイントの汎用パラメータを定義します。主にフォームフィールドや他の属性でカバーされないボディパラメータに使用されます。
 
-* **Name** (string, required in constructor): パラメータの名前。
-* **TypeName** (string, required in constructor): パラメータのデータ型（例: `"string"`、`"int"`）。
-* **Description** (string): パラメータの説明。
-* **IsRequired** (bool): パラメータが必須かどうかを示します。
+*   **Name** (string, required in constructor): パラメータの名前です。
+*   **TypeName** (string, required in constructor): パラメータのデータ型（例: "string", "int"）です。
+*   **Description** (string): パラメータの説明です。
+*   **IsRequired** (bool): パラメータが必須かどうかを示します。
+
+### `ApiParameterExample`
+
+特定の状況で文書化されたパラメータの例示値を追加します。この属性は同一メソッドに複数回適用できます。
+
+*   **ParameterName** (string, required in constructor): 例を適用するパラメータの名前です。
+*   **Title** (string, required in constructor): 例が示す状況を識別するタイトルです。
+*   **Description** (string): 例が適用される時期や理由です。
+*   **Example** (string): 例示値です。
+*   **ExampleLanguage** (string): 例示値のフォーマットに使用する言語（該当する場合）です。
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
-指定したクラスまたは型のプロパティから自動的にパラメータ文書を生成します。
+指定されたクラスまたは型のプロパティからパラメータのドキュメントを自動生成します。
 
-* **Type** (Type, required in constructor): プロパティを反映させるクラス `Type`。
+*   **Type** (Type, required in constructor): プロパティを反映させるクラスの `Type` です。
 
 ### `ApiPathParameter`
 
 パス変数（例: `/users/{id}`）を文書化します。
 
-* **Name** (string, required in constructor): パス パラメータの名前。
-* **Description** (string): パラメータが何を表すかを説明します。
-* **Type** (string): 期待されるデータ型。
+*   **Name** (string, required in constructor): パスパラメータの名前です。
+*   **Description** (string): パラメータが何を表すかを説明します。
+*   **Type** (string): 期待されるデータ型です。
 
 ### `ApiQueryParameter`
 
 クエリ文字列パラメータ（例: `?page=1`）を文書化します。
 
-* **Name** (string, required in constructor): クエリ パラメータのキー。
-* **Description** (string): パラメータの説明。
-* **Type** (string): 期待されるデータ型。
-* **IsRequired** (bool): クエリ パラメータが必須かどうかを示します。
+*   **Name** (string, required in constructor): クエリパラメータのキーです。
+*   **Description** (string): パラメータの説明です。
+*   **Type** (string): 期待されるデータ型です。
+*   **IsRequired** (bool): クエリパラメータが必須かどうかを示します。
 
 ### `ApiRequest`
 
-期待されるリクエスト ボディを記述します。
+期待されるリクエストボディを記述します。
 
-* **Description** (string, required in constructor): リクエスト ボディの説明。
-* **Example** (string): リクエスト ボディの例を含む生文字列。
-* **ExampleLanguage** (string): 例の言語（例: `"json"`、`"xml"`）。
-* **PayloadType** (Type): 設定されている場合、構成されたコンテキスト ハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
+*   **Description** (string, required in constructor): リクエストボディの説明です。
+*   **Example** (string): リクエストボディの例を含む生文字列です。
+*   **ExampleLanguage** (string): 例の言語（例: "json", "xml"）です。
+*   **PayloadType** (Type): 設定した場合、構成されたコンテキストハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
 
 ### `ApiResponse`
 
 エンドポイントからの可能なレスポンスを記述します。
 
-* **StatusCode** (HttpStatusCode, required in constructor): 返される HTTP ステータスコード（例: `HttpStatusCode.OK`）。
-* **Description** (string): このレスポンスの条件を説明します。
-* **Example** (string): レスポンス ボディの例を含む生文字列。
-* **ExampleLanguage** (string): 例の言語。
-* **PayloadType** (Type): 設定されている場合、構成されたコンテキスト ハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
+*   **StatusCode** (HttpStatusCode, required in constructor): 返される HTTP ステータスコード（例: `HttpStatusCode.OK`）です。
+*   **Description** (string): このレスポンスの条件を説明します。
+*   **Example** (string): レスポンスボディの例を含む生文字列です。
+*   **ExampleLanguage** (string): 例の言語です。
+*   **PayloadType** (Type): 設定した場合、構成されたコンテキストハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
 
 ## タイプハンドラ
 
-タイプハンドラは、.NET の型（クラス、列挙型など）をドキュメント例に変換する役割を担います。データモデルに基づくリクエストやレスポンス ボディの自動例生成に特に有用です。
+タイプハンドラは、.NET の型（クラス、列挙型など）をドキュメント用の例に変換する役割を担います。データモデルに基づくリクエストおよびレスポンスボディの自動例生成に特に有用です。
 
-これらのハンドラは `ApiGenerationContext` 内で構成します。
+これらのハンドラは `ApiGenerationContext` 内で設定します。
 
 ```csharp
 using Sisk.Documenting.Content;
@@ -3994,7 +4198,7 @@ var context = new ApiGenerationContext()
 
 `JsonContentTypeHandler` は組み込みハンドラで、JSON の例、パラメータ例、JSON スキーマを生成します。`IExampleBodyTypeHandler`、`IExampleParameterTypeHandler`、`IContentSchemaTypeHandler` を実装しています。
 
-アプリケーションのシリアライズ ロジックに合わせて、特定の `JsonSerializerOptions` や `IJsonTypeInfoResolver` でカスタマイズできます。
+特定の `JsonSerializerOptions` や `IJsonTypeInfoResolver` を使用して、アプリケーションのシリアライズロジックに合わせてカスタマイズできます。
 
 ```csharp
 var jsonHandler = new JsonContentTypeHandler(new JsonSerializerOptions
@@ -4010,11 +4214,11 @@ context.ContentSchemaTypeHandler = jsonHandler;
 
 ### カスタムタイプハンドラ
 
-XML など他のフォーマットをサポートしたり、例の生成方法をカスタマイズしたりするために、独自のハンドラを実装できます。
+XML などの他形式をサポートしたり、例の生成方法をカスタマイズしたりするために、独自のハンドラを実装できます。
 
 #### IExampleBodyTypeHandler
 
-リクエストおよびレスポンス型のボディ例を生成するためにこのインターフェイスを実装します。
+このインターフェイスを実装して、リクエストおよびレスポンスタイプのボディ例を生成します。
 
 ```csharp
 public class XmlExampleTypeHandler : IExampleBodyTypeHandler
@@ -4031,7 +4235,7 @@ public class XmlExampleTypeHandler : IExampleBodyTypeHandler
 
 #### IExampleParameterTypeHandler
 
-`[ApiParametersFrom]` で使用される、型から詳細なパラメータ説明を生成するためにこのインターフェイスを実装します。
+このインターフェイスを実装して、型から詳細なパラメータ記述を生成します（`[ApiParametersFrom]` で使用）。
 
 ```csharp
 public class CustomParameterHandler : IExampleParameterTypeHandler
@@ -4058,11 +4262,11 @@ public class CustomParameterHandler : IExampleParameterTypeHandler
 
 ## エクスポーター
 
-エクスポーターは、収集された API ドキュメント メタデータを、他のツールが利用できる形式やユーザーに表示できる形式に変換する役割を担います。
+エクスポーターは、収集された API ドキュメントメタデータを、他のツールが利用できる、またはユーザーに表示できる特定の形式に変換する役割を担います。
 
 ### OpenApiExporter
 
-デフォルトで提供されるエクスポーターは `OpenApiExporter` で、[OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) に従った JSON ファイルを生成します。
+デフォルトのエクスポーターは `OpenApiExporter` で、[OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) に従った JSON ファイルを生成します。
 
 ```csharp
 new OpenApiExporter()
@@ -4084,11 +4288,22 @@ new OpenApiExporter()
 }
 ```
 
+### LlmsApiExporter
+
+`LlmsApiExporter` は [llms.txt](https://llmstxt.org/) スタイルのプレーンテキストドキュメントを生成し、言語モデルが読むことを想定しています。例で使用する `Hostname`、文書の冒頭に書き込まれる `HeaderText`、末尾に書き込まれる `FooterText` を設定できます。
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
+```
+
 ### カスタムエクスポーターの作成
 
-`IApiDocumentationExporter` インターフェイスを実装して独自のエクスポーターを作成できます。これにより、Markdown、HTML、Postman Collection、または任意のカスタム形式でドキュメントを出力できます。
+`IApiDocumentationExporter` インターフェイスを実装することで、独自のエクスポーターを作成できます。これにより、Markdown、HTML、Postman Collection など、任意の形式でドキュメントを出力できます。
 
-インターフェイスは単一メソッド `ExportDocumentationContent` の実装を要求します。
+インターフェイスは単一のメソッド `ExportDocumentationContent` の実装を要求します。
 
 ```csharp
 using Sisk.Core.Http;
@@ -4098,7 +4313,7 @@ public class MyCustomExporter : IApiDocumentationExporter
 {
     public HttpContent ExportDocumentationContent(ApiDocumentation documentation)
     {
-        // 1. Process the documentation object
+        // 1. ドキュメントオブジェクトを処理する
         var sb = new StringBuilder();
         sb.AppendLine($"# {documentation.ApplicationName}");
 
@@ -4108,13 +4323,13 @@ public class MyCustomExporter : IApiDocumentationExporter
             sb.AppendLine(endpoint.Description);
         }
 
-        // 2. Return the content as an HttpContent
+        // 2. 内容を HttpContent として返す
         return new StringContent(sb.ToString(), Encoding.UTF8, "text/markdown");
     }
 }
 ```
 
-その後、設定で単に使用します：
+Then, simply use it in your configuration:
 
 ```csharp
 host.UseApiDocumentation(
@@ -4125,7 +4340,7 @@ host.UseApiDocumentation(
 
 ### 完全な例
 
-以下は `Sisk.Documenting` を設定し、シンプルなコントローラをドキュメント化する完全な例です。
+以下は、`Sisk.Documenting` を設定し、シンプルなコントローラをドキュメント化する完全な例です。
 
 ```csharp
 using Sisk.Core.Entity;
@@ -4166,17 +4381,162 @@ class MyController
 }
 ```
 
-この例では、`/api/docs` にアクセスすると「My application」API の生成されたドキュメントが提供され、`GET /` エンドポイントとその `name` パラメータが記述されます。
+この例では、`/api/docs` にアクセスすると、"My application" API の生成されたドキュメントが提供され、`GET /` エンドポイントとその `name` パラメータが記述されます。
 
 ---
 
-# 手動（上級）セットアップ
+# ベーシック認証（廃止）
+
+Source: https://docs.sisk-framework.org/ja/docs/extensions/basic-auth.html
+
+> [!CAUTION]
+> **廃止されました。使用しないでください。** Sisk.BasicAuth パッケージはメンテナンスされておらず、NuGet でも非推奨となっており、代替パッケージはありません。`BasicAuthenticateRequestHandler` は標準的な HTTP クライアントが送信する Base64 認証情報をデコードしないため、認証されたリクエストは拒否されます。代わりに、[リクエストハンドラ](https://docs.sisk-framework.org/ja/docs/fundamentals/request-handlers.md) を自作し、[HttpHeaderCollection.Authorization](https://docs.sisk-framework.org/api/Sisk.Core.Entity.HttpHeaderCollection.Authorization.md) を読み取ってベーシック認証を実装してください。このページは歴史的参照用に残しています。
+
+Basic Auth パッケージは、非常に少ない設定と手間で Sisk アプリケーションにベーシック認証スキームを処理できるリクエストハンドラを追加します。ベーシック HTTP 認証は、ユーザー ID とパスワードによる最小限の入力形式でリクエストを認証し、セッションはクライアント側で完全に管理され、認証トークンやアクセストークンは使用しません。
+
+![ベーシック認証](https://docs.sisk-framework.org/assets/img/basic-auth.svg)
+
+ベーシック認証スキームの詳細は、[MDN 仕様](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Authentication) を参照してください。
+
+## インストール
+
+まず、プロジェクトに Sisk.BasicAuth パッケージをインストールします。
+
+    > dotnet add package Sisk.BasicAuth
+
+インストール方法の詳細は、[NuGet リポジトリ](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0) をご覧ください。
+
+## 認証ハンドラの作成
+
+認証スキームはモジュール全体または個々のルート単位で制御できます。まず、最初のベーシック認証ハンドラを書いてみましょう。
+
+以下の例では、データベースへの接続を行い、ユーザーの存在とパスワードの有効性を確認した後、ユーザーをコンテキストバッグに格納します。
+
+```cs
+public class UserAuthHandler : BasicAuthenticateRequestHandler
+{
+    public UserAuthHandler() : base()
+    {
+        Realm = "To enter this page, please, inform your credentials.";
+    }
+
+    public override HttpResponse? OnValidating(BasicAuthenticationCredentials credentials, HttpContext context)
+    {
+        DbContext db = new DbContext();
+
+        // この場合、メールアドレスをユーザーIDフィールドとして使用しているので、
+        // メールアドレスでユーザーを検索します。
+        User? user = db.Users.FirstOrDefault(u => u.Email == credentials.UserId);
+        if (user == null)
+        {
+            return base.CreateUnauthorizedResponse("Sorry! No user was found by this email.");
+        }
+
+        // 資格情報のパスワードがこのユーザーに対して有効か検証します。
+        if (!user.ValidatePassword(credentials.Password))
+        {
+            return base.CreateUnauthorizedResponse("Invalid credentials.");
+        }
+
+        // ログインしたユーザーを HttpContext に追加します
+        // そして実行を続行します
+        context.Bag.Add("loggedUser", user);
+        return null;
+    }
+}
+```
+
+このリクエストハンドラをルートまたはクラスに関連付けるだけです。
+
+```cs
+public class UsersController
+{
+    [RouteGet("/")]
+    [RequestHandler(typeof(UserAuthHandler))]
+    public string Index(HttpRequest request)
+    {
+        User loggedUser = request.Bag.Get<User>();
+        return $"Hello, {loggedUser.Name}!";
+    }
+}
+```
+
+または、[RouterModule](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouterModule.md) クラスを使用します。
+
+```cs
+public class UsersController : RouterModule
+{
+    public ClientModule()
+    {
+        // このクラス内のすべてのルートは
+        // UserAuthHandler によって処理されます。
+        base.HasRequestHandler(new UserAuthHandler());
+    }
+    
+    [RouteGet("/")]
+    public string Index(HttpRequest request)
+    {
+        User loggedUser = request.Bag.Get<User>();
+        return $"Hello, {loggedUser.Name}!";
+    }
+}
+```
+
+## 備考
+
+ベーシック認証の主な責務はクライアント側で実行されます。ストレージ、キャッシュ制御、暗号化はすべてクライアント側でローカルに処理され、サーバーは認証情報を受け取り、アクセスが許可されるかどうかを検証するだけです。
+
+この方式は、クライアントに大きな責任が課せられるため、最も安全な方法とは言えません。クレデンシャルの追跡や保護が困難になる可能性があります。また、パスワードは固有の暗号化が施されていないため、SSL などの安全な接続環境で送信することが必須です。リクエストヘッダーが一瞬でも傍受されれば、ユーザーの認証情報が漏洩する恐れがあります。
+
+本番環境のアプリケーションでは、より堅牢な認証ソリューションを採用し、汎用コンポーネントの過度な使用は避けてください。プロジェクトの要件に合わないコンポーネントは、セキュリティリスクを招く可能性があります。
+
+---
+
+# SSL プロキシ（廃止）
+
+Source: https://docs.sisk-framework.org/ja/docs/extensions/ssl-proxy.html
+
+> [!CAUTION]
+> **廃止されました。使用しないでください。** Sisk.SslProxy パッケージはもはやメンテナンスされておらず、NuGet で非推奨となっています。代替パッケージはありません。現在の Cadente API に対してコンパイルできません。HTTPS を提供するには、[Cadente engine](https://docs.sisk-framework.org/ja/docs/cadente.md) のネイティブ SSL サポートまたは [Working with SSL](https://docs.sisk-framework.org/ja/docs/ssl.md) のいずれかのオプションを使用してください。このページは歴史的参照のために残されています。
+
+Sisk SSL Proxy は、Sisk の [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) に HTTPS 接続を提供し、HTTPS メッセージを安全でない HTTP コンテキストへルーティングするモジュールです。このモジュールは、SSL をサポートしない [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) を使用して実行するサービスに対して SSL 接続を提供するために作られました。
+
+プロキシは同じアプリケーション内で実行され、HTTP/1.1 メッセージをリッスンし、同じプロトコルで Sisk に転送します。現在、この機能は非常に実験的であり、製品環境で使用するには不安定な可能性があります。
+
+現時点では、SslProxy は keep-alive、チャンク化エンコーディング、WebSocket など、ほぼすべての HTTP/1.1 機能をサポートしています。SSL プロキシへのオープン接続の場合、ターゲットサーバーへの TCP 接続が作成され、プロキシは確立された接続へ転送されます。
+
+SslProxy は次のように HttpServer.CreateBuilder と組み合わせて使用できます:
+
+```csharp
+using var app = HttpServer.CreateBuilder(port: 5555)
+    .UseRouter(r =>
+    {
+        r.MapGet("/", request =>
+        {
+            return new HttpResponse("Hello, world!");
+        });
+    })
+    // プロジェクトに SSL を追加
+    .UseSsl(
+        sslListeningPort: 5567,
+        new X509Certificate2(@".\ssl.pfx", password: "12345")
+    )
+    .Build();
+
+app.Start();
+```
+
+プロキシ用に有効な SSL 証明書を提供する必要があります。ブラウザーが証明書を受け入れるようにするため、証明書をオペレーティングシステムにインポートして正しく機能するようにしてください。
+
+---
+
+# 手動（高度）設定
 
 Source: https://docs.sisk-framework.org/ja/docs/advanced/manual-setup.html
 
-サーバーの部品を自分で組み立てる必要がある場合、たとえば 1 つのプロセスが複数のホスト、ポート、ルーター、またはカスタムサーバー構成を公開しなければならない場合に手動設定を使用します。ほとんどのアプリケーションでは、ビルダー API の方が短く、優先すべきです。手動設定は、`Router`、1 つ以上の `ListeningHost` オブジェクト、`HttpServerConfiguration`、最終的な `HttpServer` の 4 つのコア部品を直接制御したいときに便利です。
+手動セットアップは、サーバーの構成要素を自分で組み立てる必要がある場合に使用します。たとえば、1 つのプロセスが複数のホスト、ポート、ルーター、またはカスタムサーバー構成を公開しなければならない場合です。ほとんどのアプリケーションでは、ビルダー API の方が短く、優先すべきです。手動セットアップは、`Router`、1 つ以上の `ListeningHost` オブジェクト、`HttpServerConfiguration`、最終的な `HttpServer` の 4 つのコア要素を直接制御したいときに便利です。
 
-まず、リクエスト/レスポンスの概念を理解する必要があります。これは非常にシンプルです。すべてのリクエストに対してレスポンスが必要です。Sisk もこの原則に従います。ステータスコードとヘッダーを指定した、HTML の「Hello, World!」メッセージで応答するメソッドを作成しましょう。
+まず、リクエスト/レスポンスの概念を理解する必要があります。これは非常にシンプルです。すべてのリクエストに対してレスポンスが必要です。Sisk もこの原則に従っています。ステータスコードとヘッダーを指定した、HTML の「Hello, World!」メッセージで応答するメソッドを作成しましょう。
 
 ```csharp
 // Program.cs
@@ -4205,19 +4565,19 @@ static HttpResponse IndexPage(HttpRequest request)
 
 ## ルーター
 
-ルーターはリクエストルートの抽象化であり、サービスのリクエストとレスポンスの橋渡しを行います。ルーターはサービスルート、関数、エラーを管理します。
+ルーターはリクエストルートの抽象化であり、サービスのリクエストとレスポンスの橋渡しを行います。ルーターはサービスのルート、関数、エラーを管理します。
 
-ルーターは複数のルートを持つことができ、各ルートは関数の実行、ページの提供、サーバーからのリソース提供など、パスに対してさまざまな操作を実行できます。
+ルーターは複数のルートを持つことができ、各ルートは関数の実行、ページの提供、サーバーからのリソース提供など、パスに対して異なる操作を実行できます。
 
-最初のルーターを作成し、`IndexPage` メソッドをインデックスパスに関連付けましょう。
+最初のルーターを作成し、`IndexPage` メソッドをインデックスパスに関連付けてみましょう。
 
 ```csharp
-Router mainRouter = new Router;
+Router mainRouter = new Router();
 
 mainRouter.MapGet("/", IndexPage);
 ```
 
-これでルーターはリクエストを受け取りレスポンスを返すことができます。ただし、`mainRouter` はホストやサーバーに紐付いていないため、単体では機能しません。次のステップは `ListeningHost` を作成することです。
+これでルーターはリクエストを受け取り、レスポンスを送信できるようになりました。ただし、`mainRouter` はホストやサーバーに結び付けられていないため、単体では機能しません。次のステップは `ListeningHost` を作成することです。
 
 ## リスニングホストとポート
 
@@ -4240,11 +4600,11 @@ ListeningHost myHost = new ListeningHost
 
 ## サーバー構成
 
-サーバー構成は HTTP サーバー自体の動作の大部分を担当します。この構成では `ListeningHost` をサーバーに関連付けることができます。
+サーバー構成は HTTP サーバー自体の動作の大部分を担当します。この構成では、`ListeningHosts` をサーバーに関連付けることができます。
 
 ```csharp
 HttpServerConfiguration config = new HttpServerConfiguration();
-config.ListeningHosts.Add(myHost); // このサーバー構成に ListeningHost を追加します
+config.ListeningHosts.Add(myHost); // Add our ListeningHost to this server configuration
 ```
 
 一般的なサーバー構成オプション:
@@ -4253,27 +4613,27 @@ config.ListeningHosts.Add(myHost); // このサーバー構成に ListeningHost 
 | --- | --- | --- | --- |
 | [RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) | `RequestListenAction.Accept` | サービスは、信頼できるリバースプロキシ経由でない限り、ローカル以外のリクエストを拒否すべきです。 | `Drop` に設定するのは、デプロイトポロジーが明確な場合のみです。 |
 | [IncludeRequestIdHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader.md) | `false` | クライアントまたはプロキシが `X-Request-Id` 応答ヘッダーに Sisk のリクエスト ID を必要とする場合。 | `HttpRequest.RequestId` を含むログと組み合わせて使用してください。 |
-| [IdleConnectionTimeout](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IdleConnectionTimeout.md) | `120` seconds | アイデル状態の Keep-Alive 接続は、遅かれ早かれ閉じるべきです。 | これは HTTP エンジンによって適用されます。 |
-| [NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) | `false` | ヘッダーのエンコーディングが一致しない場合。 | 処理コストがかかります。必要なければ無効のままにしてください。 |
-| [SendSiskHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.SendSiskHeader.md) | `true` | `X-Powered-By` Sisk ヘッダーを隠すか公開したい場合。 | 本番環境でより厳格なヘッダー方針が必要な場合は無効にしてください。 |
+| [IdleConnectionTimeout](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IdleConnectionTimeout.md) | `120` 秒 | アイデル状態の Keep-Alive 接続は、いずれかの時点で閉じるべきです。 | これは HTTP エンジンによって適用されます。 |
+| [NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) | `false` | エンコーディングが一致しないヘッダーを受信した場合。 | 処理コストがかかります。必要なければ無効のままにしてください。 |
+| [SendSiskHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.SendSiskHeader.md) | `true` | `X-Powered-By` Sisk ヘッダーを隠すか表示したい場合。 | 本番環境でヘッダー方針を厳格にする場合は無効にしてください。 |
 | [OptionsLogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.OptionsLogMode.md) | `LogOutput.Both` | 自動 `OPTIONS` 処理で生成されるログを削減またはリダイレクトしたい場合。 | ルートと同じログモードの値を使用します。 |
 | [AsyncRequestProcessing](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AsyncRequestProcessing.md) | `true` | 診断のために決定的な単一リクエスト処理が必要な場合。 | 無効にするとスループットが制限されます。 |
-| [DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) | `true` | `IDisposable` を実装するリクエストバッグの値を自動的に破棄すべき場合。 | 所有権が他で管理されていない限り、有効のままにしてください。 |
-| [ConvertIAsyncEnumerableIntoEnumerable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable.md) | `true` | 値ハンドラが非同期列挙可能をブロッキング列挙可能として受け取るべき場合。 | 独自の非同期ストリーム処理を実装する場合は無効にしてください。 |
-| [KeepAlive](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive.md) | `true` | レスポンス後も接続を再利用可能にすべき場合。 | 永続接続をうまく扱えないクライアントや中間サーバーの場合は無効にしてください。 |
-| [ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) | `false` | GET ルートを末尾スラッシュ付き URL にリダイレクトすべき場合。 | 正規表現以外のルートにのみ適用されます。 |
-| [MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) | `0` | リクエストボディにサイズ上限が必要な場合。 | `0` はフレームワークまたはメモリ上限に達するまで無制限を意味します。 |
-| [EnableAutomaticResponseCompression](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression.md) | `false` | クライアントがサポートしている場合、レスポンスを自動的に圧縮すべき場合。 | 既存の `CompressedContent` レスポンスは再度圧縮されません。 |
+| [DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) | `true` | `IDisposable` を実装するリクエストバッグの値は自動的に破棄すべきです。 | 所有権が他で管理されていない限り有効にしておいてください。 |
+| [ConvertIAsyncEnumerableIntoEnumerable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable.md) | `true` | 値ハンドラは非同期列挙可能オブジェクトをブロッキング列挙可能値として受け取るべきです。 | 独自の非同期ストリーム処理を実装する場合は無効にしてください。 |
+| [KeepAlive](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive.md) | `true` | レスポンス後も接続を再利用可能にすべきです。 | 永続接続を適切に処理できないクライアントや中間サーバーの場合は無効にしてください。 |
+| [ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) | `false` | GET ルートは末尾スラッシュ付き URL にリダイレクトすべきです。 | 正規表現以外のルートにのみ適用されます。 |
+| [MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) | `100 MB` | リクエストボディや WebSocket メッセージに別のサイズ上限が必要な場合。 | Sisk 1.7 以前のデフォルトは `0`（無制限）でした。上限を解除するには `0` に設定してください。 |
+| [EnableAutomaticResponseCompression](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression.md) | `false` | クライアントがサポートしている場合、レスポンスを自動的に圧縮すべきです。 | 既存の `CompressedContent` 応答は再度圧縮されません。 |
 
 次に、HTTP サーバーを作成します。
 
 ```csharp
 HttpServer server = new HttpServer(config);
-server.Start();    // サーバーを起動します
-Console.ReadKey(); // アプリケーションが終了しないようにします
+server.Start();    // Starts the server
+Console.ReadKey(); // Prevents the application from exiting
 ```
 
-これで実行ファイルをコンパイルし、次のコマンドで HTTP サーバーを起動できます。
+これで実行ファイルをビルドし、次のコマンドで HTTP サーバーを起動できます。
 
 ```bash
 dotnet watch
@@ -4285,74 +4645,74 @@ dotnet watch
 
 ---
 
-# リクエストのライフサイクル
+# リクエストライフサイクル
 
 Source: https://docs.sisk-framework.org/ja/docs/advanced/request-lifecycle.html
 
 以下では、HTTP リクエストの例を通して、リクエストの全ライフサイクルについて説明します。
 
-- **リクエストの受信:** 各リクエストは、リクエスト自体とクライアントに配信されるレスポンスとの間に HTTP コンテキストを作成します。このコンテキストは Sisk の組み込みリスナーから提供され、[HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0)、[Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0)、または [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/) のいずれかになります。
+- **リクエストの受信:** 各リクエストは、リクエスト自体とクライアントに配信されるレスポンスの間に HTTP コンテキストを作成します。このコンテキストは Sisk に組み込まれたリスナーから取得され、[HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0)、[Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0)、または[Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/) のいずれかになります。
     - 外部リクエストの検証: [HttpServerConfiguration.RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) の検証がリクエストに対して行われます。
-        - リクエストが外部であり、プロパティが `Drop` の場合、`HttpServerExecutionStatus = RemoteRequestDropped` とともにクライアントへのレスポンスなしで接続が閉じられます。
-    - 転送リゾルバーの構成: [ForwardingResolver](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) が構成されている場合、リクエスト元ホストの [OnResolveRequestHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost.md) メソッドが呼び出されます。
-    - DNS マッチング: ホストが解決され、かつ複数の [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) が構成されている場合、サーバーはリクエストに対応するホストを探します。
-        - 一致する ListeningHost がない場合、クライアントに 400 Bad Request のレスポンスが返され、HTTP コンテキストには `HttpServerExecutionStatus = DnsUnknownHost` ステータスが設定されます。
-        - ListeningHost が一致しても、その [Router](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.Router.md) がまだ初期化されていない場合、クライアントに 503 Service Unavailable のレスポンスが返され、HTTP コンテキストには `HttpServerExecutionStatus = ListeningHostNotReady` ステータスが設定されます。
-    - ルーターのバインディング: 対応する ListeningHost のルーターが受信した HTTP サーバーに関連付けられます。
-        - ルーターがすでに別の HTTP サーバーに関連付けられている場合、ルーターはサーバーの構成リソースを積極的に使用するため許可されず、`InvalidOperationException` がスローされます。これは HTTP サーバーの初期化時にのみ発生し、HTTP コンテキストの作成時には発生しません。
+        - リクエストが外部でプロパティが `Drop` の場合、クライアントへのレスポンスなしで接続が閉じられ、`HttpServerExecutionStatus = RemoteRequestDropped` が設定されます。
+    - フォワーディングリゾルバの構成: [ForwardingResolver](https://docs.sisk-framework.org/ja/docs/advanced/forwarding-resolvers.md) が構成されている場合、リクエスト元ホストの [OnResolveRequestHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost.md) メソッドが呼び出されます。
+    - DNS マッチング: ホストが解決され、複数の [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) が構成されている場合、サーバーはリクエストに対応するホストを探します。
+        - 一致する ListeningHost がない場合、クライアントに 400 Bad Request が返され、HTTP コンテキストには `HttpServerExecutionStatus = DnsUnknownHost` が設定されます。
+        - ListeningHost が一致するが、その [Router](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.Router.md) がまだ初期化されていない場合、クライアントに 503 Service Unavailable が返され、HTTP コンテキストには `HttpServerExecutionStatus = ListeningHostNotReady` が設定されます。
+    - ルータのバインディング: 対応する ListeningHost のルータが受信した HTTP サーバーに関連付けられます。
+        - ルータが既に別の HTTP サーバーに関連付けられている場合、ルータはサーバーの構成リソースを積極的に使用するため許可されず、`InvalidOperationException` がスローされます。これは HTTP サーバーの初期化時にのみ発生し、HTTP コンテキストの作成時には発生しません。
     - ヘッダーの事前定義:
-        - 設定されている場合、レスポンスに `X-Request-Id` ヘッダーを事前定義します。
-        - 設定されている場合、レスポンスに `X-Powered-By` ヘッダーを事前定義します。
-    - コンテンツサイズの検証: リクエストコンテンツが [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) 未満かどうかを、設定が 0 より大きい場合にのみ検証します。
-        - リクエストが設定された `Content-Length` を超える場合、クライアントに 413 Payload Too Large のレスポンスが返され、HTTP コンテキストには `HttpServerExecutionStatus = ContentTooLarge` ステータスが設定されます。
+        - 設定されている場合、レスポンスに `X-Request-Id` ヘッダーを事前に設定します。
+        - 設定されている場合、レスポンスに `X-Powered-By` ヘッダーを事前に設定します。
+    - コンテンツサイズの検証: リクエストコンテンツが [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) 未満かどうかを、サイズが 0 より大きい場合にのみ検証します（デフォルトは 100 MB）。
+        - リクエストが設定された `Content-Length` を超える場合、クライアントに 413 Payload Too Large が返され、HTTP コンテキストには `HttpServerExecutionStatus = ContentTooLarge` が設定されます。
     - `OnHttpRequestOpen` イベントが、構成されたすべての HTTP サーバーハンドラに対して呼び出されます。
-- **アクションのルーティング:** サーバーは受信したリクエストに対してルーターを呼び出します。
-    - ルーターがリクエストに一致するルートを見つけない場合:
+- **アクションのルーティング:** サーバーは受信したリクエストに対してルータを呼び出します。
+    - ルータがリクエストに一致するルートを見つけない場合:
         - [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) プロパティが構成されている場合、アクションが呼び出され、そのレスポンスが HTTP クライアントに転送されます。
-        - 前述のプロパティが null の場合、デフォルトの 404 Not Found レスポンスがクライアントに返されます。
-    - ルーターが一致するルートを見つけたが、ルートのメソッドがリクエストのメソッドと一致しない場合:
+        - 前者が null の場合、デフォルトの 404 Not Found がクライアントに返されます。
+    - ルータが一致するルートを見つけたが、ルートのメソッドがリクエストのメソッドと一致しない場合:
         - [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) プロパティが構成されている場合、アクションが呼び出され、そのレスポンスが HTTP クライアントに転送されます。
-        - 前述のプロパティが null の場合、デフォルトの 405 Method Not Allowed レスポンスがクライアントに返されます。
+        - 前者が null の場合、デフォルトの 405 Method Not Allowed がクライアントに返されます。
     - リクエストが `OPTIONS` メソッドの場合:
-        - ルーターは、リクエストメソッドに一致するルートがない場合（ルートのメソッドが明示的に [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) でない場合）に限り、クライアントに 200 Ok のレスポンスを返します。
-    - [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) プロパティが有効で、マッチしたルートが正規表現でなく、リクエストパスが `/` で終わっておらず、リクエストメソッドが `GET` の場合:
-        - パスとクエリを同じ場所に `/` を付加した形で `Location` ヘッダーに設定した 307 Temporary Redirect の HTTP レスポンスがクライアントに返されます。
+        - ルートがリクエストメソッドに一致しない（ルートのメソッドが明示的に [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) でない）場合に限り、ルータはクライアントに 200 Ok を返します。
+    - [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) プロパティが有効で、マッチしたルートが正規表現でなく、リクエストパスが `/` で終わらず、リクエストメソッドが `GET` の場合:
+        - パスとクエリを同じ場所に `/` を付加した形で `Location` ヘッダーに設定した 307 Temporary Redirect がクライアントに返されます。
     - `OnContextBagCreated` イベントが、構成されたすべての HTTP サーバーハンドラに対して呼び出されます。
-    - `BeforeResponse` フラグが設定されたすべてのグローバル [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
-        - ハンドラが null でないレスポンスを返した場合、そのレスポンスが HTTP クライアントに転送され、コンテキストは閉じられます。
-        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効化されている場合:
-            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効な場合、呼び出され、その結果のレスポンスがクライアントに返されます。
-            - 前述のプロパティが未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
-    - ルートで定義され、`BeforeResponse` フラグが設定されたすべての [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
-        - ハンドラが null でないレスポンスを返した場合、そのレスポンスが HTTP クライアントに転送され、コンテキストは閉じられます。
-        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効化されている場合:
-            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効な場合、呼び出され、その結果のレスポンスがクライアントに返されます。
-            - 前述のプロパティが未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
-    - ルーターのアクションが呼び出され、HTTP レスポンスに変換されます。
-        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効化されている場合:
-            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効な場合、呼び出され、その結果のレスポンスがクライアントに返されます。
-            - 前述のプロパティが未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
-    - `AfterResponse` フラグが設定されたすべてのグローバル [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
-        - ハンドラが null でないレスポンスを返した場合、ハンドラのレスポンスが前のレスポンスを置き換え、直ちに HTTP クライアントに転送されます。
-        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効化されている場合:
-            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効な場合、呼び出され、その結果のレスポンスがクライアントに返されます。
-            - 前述のプロパティが未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
-    - ルートで定義され、`AfterResponse` フラグが設定されたすべての [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
-        - ハンドラが null でないレスポンスを返した場合、ハンドラのレスポンスが前のレスポンスを置き換え、直ちに HTTP クライアントに転送されます。
-        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効化されている場合:
-            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効な場合、呼び出され、その結果のレスポンスがクライアントに返されます。
-            - 前述のプロパティが未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
-- **レスポンスの処理:** レスポンスが準備できたら、サーバーはクライアントへの送信のためにそれを準備します。
-    - Cross-Origin Resource Sharing ポリシー (CORS) ヘッダーは、現在の [ListeningHost.CrossOriginResourceSharingPolicy](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy.md) で設定された内容に従ってレスポンスに定義されます。
+    - `BeforeResponse` フラグが付いたすべてのグローバル [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
+        - ハンドラが非 null のレスポンスを返した場合、そのレスポンスが HTTP クライアントに転送され、コンテキストは閉じられます。
+        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効な場合:
+            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効であれば呼び出され、その結果のレスポンスがクライアントに返されます。
+            - 前者が未定義の場合、空のレスポンスがサーバーに返され、スローされた例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
+    - ルートで定義され、`BeforeResponse` フラグが付いたすべての [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
+        - ハンドラが非 null のレスポンスを返した場合、そのレスポンスが HTTP クライアントに転送され、コンテキストは閉じられます。
+        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効な場合:
+            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効であれば呼び出され、その結果のレスポンスがクライアントに返されます。
+            - 前者が未定義の場合、空のレスポンスがサーバーに返され、例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
+    - ルータのアクションが呼び出され、HTTP レスポンスに変換されます。
+        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効な場合:
+            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効であれば呼び出され、その結果のレスポンスがクライアントに返されます。
+            - 前者が未定義の場合、空のレスポンスがサーバーに返され、例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
+    - `AfterResponse` フラグが付いたすべてのグローバル [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
+        - ハンドラが非 null のレスポンスを返した場合、そのレスポンスが前のレスポンスを置き換え、直ちに HTTP クライアントに転送されます。
+        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効な場合:
+            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効であれば呼び出され、その結果のレスポンスがクライアントに返されます。
+            - 前者が未定義の場合、空のレスポンスがサーバーに返され、例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
+    - ルートで定義され、`AfterResponse` フラグが付いたすべての [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) インスタンスが実行されます。
+        - ハンドラが非 null のレスポンスを返した場合、そのレスポンスが前のレスポンスを置き換え、直ちに HTTP クライアントに転送されます。
+        - このステップでエラーがスローされ、[HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) が無効な場合:
+            - [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) プロパティが有効であれば呼び出され、その結果のレスポンスがクライアントに返されます。
+            - 前者が未定義の場合、空のレスポンスがサーバーに返され、例外の種類に応じたレスポンス（通常は 500 Internal Server Error）が転送されます。
+- **レスポンスの処理:** レスポンスが準備できたら、サーバーはクライアントへ送信するためにそれを準備します。
+    - 現在の [ListeningHost.CrossOriginResourceSharingPolicy](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy.md) に設定された内容に従って、レスポンスに Cross-Origin Resource Sharing (CORS) ヘッダーが設定されます。
     - レスポンスのステータスコードとヘッダーがクライアントに送信されます。
     - レスポンスコンテンツがクライアントに送信されます:
-        - レスポンスコンテンツが [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent) の派生クラスである場合、レスポンスバイトは直接レスポンス出力ストリームにコピーされます。
-        - 前述の条件を満たさない場合、レスポンスはストリームにシリアライズされ、レスポンス出力ストリームにコピーされます。
+        - レスポンスコンテンツが [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent) の派生クラスである場合、レスポンスバイトが直接レスポンス出力ストリームにコピーされます。
+        - 前者に該当しない場合、レスポンスはストリームにシリアライズされ、レスポンス出力ストリームにコピーされます。
     - ストリームが閉じられ、レスポンスコンテンツは破棄されます。
-    - [HttpServerConfiguration.DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) が有効な場合、リクエストコンテキストで定義された [IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable) を継承するすべてのオブジェクトが破棄されます。
+    - [HttpServerConfiguration.DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) が有効な場合、リクエストコンテキストで定義された [IDisposable] を継承するすべてのオブジェクトが破棄されます。
     - `OnHttpRequestClose` イベントが、構成されたすべての HTTP サーバーハンドラに対して呼び出されます。
     - サーバーで例外がスローされた場合、`OnException` イベントが、構成されたすべての HTTP サーバーハンドラに対して呼び出されます。
-    - ルートがアクセスログを許可し、[HttpServerConfiguration.AccessLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream.md) が null でない場合、ログ行がログ出力に書き込まれます。
+    - ルートがアクセスログを許可し、[HttpServerConfiguration.AccessLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream.md) が null でない場合、ログ出力にログ行が書き込まれます。
     - ルートがエラーログを許可し、例外が発生し、[HttpServerConfiguration.ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md) が null でない場合、エラーログ出力にログ行が書き込まれます。
     - サーバーが [HttpServer.WaitNext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WaitNext.md) でリクエストを待機している場合、ミューテックスが解放され、コンテキストがユーザーに利用可能になります。
 
@@ -4420,19 +4780,19 @@ class Program
 
 ---
 
-# Http server handlers
+# HTTP サーバーハンドラ
 
 Source: https://docs.sisk-framework.org/ja/docs/advanced/http-server-handlers.html
 
-Sisk バージョン 0.16 では、`HttpServerHandler` クラスを導入しました。このクラスは Sisk の全体的な動作を拡張し、Http リクエストの処理、ルーター、コンテキストバッグなど、追加のイベントハンドラを Sisk に提供することを目的としています。
+Sisk バージョン 0.16 では、`HttpServerHandler` クラスを導入しました。このクラスは、Sisk の全体的な動作を拡張し、Http リクエスト、ルーター、コンテキストバッグなどの追加イベントハンドラを提供することを目的としています。
 
-このクラスは、HTTP サーバ全体および個々のリクエストのライフタイム中に発生するイベントを集中管理します。Http プロトコルにはセッションが存在しないため、あるリクエストから別のリクエストへ情報を保持することはできません。Sisk は現在、セッション、コンテキスト、データベース接続、その他の便利なプロバイダーを実装できる方法を提供しています。
+このクラスは、HTTP サーバー全体および個々のリクエストのライフタイム中に発生するイベントを集中管理します。Http プロトコルにはセッションが存在しないため、リクエスト間で情報を保持することはできません。現在の Sisk では、セッション、コンテキスト、データベース接続、その他の便利なプロバイダーを実装できるようにしています。
 
-各イベントがいつトリガーされるか、その目的は何かについては、[このページ](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) を参照してください。また、リクエストがどのように処理され、どこでイベントが発火するかを理解するために、[HTTP リクエストのライフサイクル](https://docs.sisk-framework.org/ja/docs/advanced/request-lifecycle.md) もご覧ください。HTTP サーバは複数のハンドラを同時に使用できます。各イベント呼び出しは同期的に行われ、すべてのハンドラが実行・完了するまで、リクエストまたはコンテキストごとに現在のスレッドがブロックされます。
+各イベントがいつトリガーされ、何のためにあるかについては、[this page](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) を参照してください。また、リクエストで何が起こり、どこでイベントが発火するかを理解するために、[lifecycle of an HTTP request](https://docs.sisk-framework.org/ja/docs/advanced/request-lifecycle.md) もご覧ください。HTTP サーバーは複数のハンドラを同時に使用できます。各イベント呼び出しは同期的であり、すべてのハンドラが実行・完了するまで、リクエストまたはコンテキストごとに現在のスレッドがブロックされます。
 
-RequestHandlers とは異なり、特定のルートグループや個別のルートに適用することはできません。代わりに、HTTP サーバ全体に適用されます。Http Server Handler 内で条件を設定することも可能です。さらに、各 `HttpServerHandler` のシングルトンはすべての Sisk アプリケーションで定義されるため、`HttpServerHandler` ごとにインスタンスは 1 つだけです。
+RequestHandlers とは異なり、これらは特定のルートグループや個別のルートに適用できません。代わりに、HTTP サーバー全体に適用されます。Http Server Handler 内で条件を設定することも可能です。さらに、各 `HttpServerHandler` のシングルトンはすべての Sisk アプリケーションで定義されるため、`HttpServerHandler` ごとにインスタンスは 1 つだけです。
 
-HttpServerHandler の実用的な使用例として、リクエストの終了時にデータベース接続を自動的に破棄する方法があります。
+HttpServerHandler を使用する実用的な例として、リクエストの終了時にデータベース接続を自動的に破棄する方法があります。
 
 ```cs
 // DatabaseConnectionHandler.cs
@@ -4443,7 +4803,8 @@ public class DatabaseConnectionHandler : HttpServerHandler
     {
         var requestBag = result.Request.Context.RequestBag;
 
-        // リクエストのコンテキストバッグに DbContext が設定されているか確認
+        // リクエストが DbContext を定義しているか確認する
+        // そのコンテキストバッグ内で
         if (requestBag.IsSet<DbContext>())
         {
             var db = requestBag.Get<DbContext>();
@@ -4461,9 +4822,9 @@ public static class DatabaseConnectionHandlerExtensions
 }
 ```
 
-上記のコードでは、`GetDbContext` 拡張メソッドにより、`HttpRequest` オブジェクトから直接接続コンテキストを作成できるようになります。未破棄の接続はデータベース操作時に問題を引き起こす可能性があるため、`OnHttpRequestClose` で終了させます。
+上記のコードでは、`GetDbContext` 拡張メソッドにより、`HttpRequest` オブジェクトから直接接続コンテキストを作成できるようになります。未破棄の接続はデータベース操作時に問題を引き起こす可能性があるため、`OnHttpRequestClose` で確実に終了させます。
 
-ハンドラはビルダー内または直接 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) を使用して HTTP サーバに登録できます。
+Http サーバーにハンドラを登録するには、ビルダー内または直接 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) を使用します。
 
 ```cs
 // Program.cs
@@ -4526,7 +4887,7 @@ public class UserController : ApiController
 }
 ```
 
-上記のコードは、`ApiController` に組み込まれている `JsonOk` や `JsonMessage` といったメソッドを使用しています。`ApiController` は `RouterController` から継承されています。
+上記のコードは、`RouterController` から継承された `ApiController` に組み込まれている `JsonOk` や `JsonMessage` といったメソッドを使用しています。
 
 ```cs
 // ApiController.cs
@@ -4553,9 +4914,17 @@ public class ApiController : RouterModule
 }
 ```
 
-開発者はこのクラスを利用してセッション、コンテキスト、データベース接続を実装できます。提示されたコードは `DatabaseConnectionHandler` を用いた実用例であり、各リクエストの終了時にデータベース接続を自動的に破棄します。
+## ハンドラでスローされる例外
 
-統合はシンプルで、サーバ設定時にハンドラを登録するだけです。`HttpServerHandler` クラスは、リソース管理と Sisk の動作拡張を行うための強力なツールセットを提供します。
+Sisk 1.7 以降、サーバーハンドラでスローされた例外は以下のように処理されます。
+
+- `OnServerStarting`、`OnServerStarted`、`OnSetupRouter` でスローされた例外はサーバーの起動を中止します。例外は `InvalidOperationException` でラップされ、元の例外は `InnerException` に格納されます。
+- その他のイベントでスローされた例外は [ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md) に書き込まれ、`ThrowExceptions` が有効化されていない限り残りのハンドラは引き続き呼び出されます。`ThrowExceptions` が有効な場合、例外は `InvalidOperationException` でラップされます。
+- `OnHttpRequestClose` や `OnException`、またはアクセスログ・エラーログのフォーマット中にスローされた例外は、`ThrowExceptions` が有効でも HTTP エンジンに伝播せず、`ErrorsLogsStream` に書き込まれます。過去のバージョンでは、これらの例外がプロセスを終了させたり、接続を開いたままにしたりすることがありました。
+
+開発者はこのクラスを使用してセッション、コンテキスト、データベース接続を実装できます。提示したコードは、DatabaseConnectionHandler を用いた実用的な例で、リクエスト終了時にデータベース接続を自動的に破棄する方法を示しています。
+
+ハンドラはサーバー設定時に登録するだけで簡単に統合でき、HttpServerHandler クラスはリソース管理と Sisk の HTTP アプリケーションにおける動作拡張のための強力なツールセットを提供します。
 
 ---
 

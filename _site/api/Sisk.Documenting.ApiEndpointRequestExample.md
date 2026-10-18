@@ -32,3 +32,4 @@ public sealed class ApiEndpointRequestExample
 | [Description](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestExample.Description.md#Sisk_Documenting_ApiEndpointRequestExample_Description) | Gets the description of the request example. |
 | [Example](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestExample.Example.md#Sisk_Documenting_ApiEndpointRequestExample_Example) | Gets the actual example request content. |
 | [ExampleLanguage](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestExample.ExampleLanguage.md#Sisk_Documenting_ApiEndpointRequestExample_ExampleLanguage) | Gets the programming language used in the example, if applicable. |
+| [JsonSchema](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestExample.JsonSchema.md#Sisk_Documenting_ApiEndpointRequestExample_JsonSchema) | Gets the JSON schema definition associated with this instance. |

@@ -18,6 +18,7 @@ public class Route
 
 #### Derived
 
+[PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md), 
 [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)
 
 #### Inherited Members
@@ -49,10 +50,11 @@ public class Route
 | Name | Description |
 | --- | --- |
 | [Action](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Action.md#Sisk_Core_Routing_Route_Action) | Gets or sets the function that is called after the route is matched with the request. |
-| [AllowRewrites](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AllowRewrites.md#Sisk_Core_Routing_Route_AllowRewrites) | Gets whether the router can rewrite this route path, such as prepending the router prefix or redirecting requests to the trailing-slash path. |
+| [AllowRewrites](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AllowRewrites.md#Sisk_Core_Routing_Route_AllowRewrites) | Gets whether the router can redirect requests to this route into their trailing-slash path when [ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) is enabled. |
 | [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Bag.md#Sisk_Core_Routing_Route_Bag) | Gets or sets an [TypedValueDictionary](https://docs.sisk-framework.org/api/Sisk.Core.Entity.TypedValueDictionary.md) for this route, which can hold contextual variables for this [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) object. |
 | [BypassGlobalRequestHandlers](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.BypassGlobalRequestHandlers.md#Sisk_Core_Routing_Route_BypassGlobalRequestHandlers) | Gets or sets the global request handlers instances that will not run on this route. |
 | [IsAsync](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsAsync.md#Sisk_Core_Routing_Route_IsAsync) | Gets an boolean indicating if this [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) action return is an asynchronous [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task). |
+| [IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md#Sisk_Core_Routing_Route_IsStatic) | Gets whether this route strictly matches its [Path](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Path.md) as an route template. |
 | [LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.LogMode.md#Sisk_Core_Routing_Route_LogMode) | Gets or sets how this route can write messages to log files on the server. |
 | [Method](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Method.md#Sisk_Core_Routing_Route_Method) | Gets or sets the matching HTTP method. |
 | [Name](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Name.md#Sisk_Core_Routing_Route_Name) | Gets or sets the route name. |

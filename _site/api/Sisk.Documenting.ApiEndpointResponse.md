@@ -32,4 +32,5 @@ public sealed class ApiEndpointResponse
 | [Description](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.Description.md#Sisk_Documenting_ApiEndpointResponse_Description) | Gets the description of the response. |
 | [Example](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.Example.md#Sisk_Documenting_ApiEndpointResponse_Example) | Gets the example response content. |
 | [ExampleLanguage](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.ExampleLanguage.md#Sisk_Documenting_ApiEndpointResponse_ExampleLanguage) | Gets the programming language used in the example, if applicable. |
+| [JsonSchema](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.JsonSchema.md#Sisk_Documenting_ApiEndpointResponse_JsonSchema) | Gets the JSON schema definition associated with this instance. |
 | [StatusCode](https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse.StatusCode.md#Sisk_Documenting_ApiEndpointResponse_StatusCode) | Gets the HTTP status code for the response. |

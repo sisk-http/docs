@@ -1,4 +1,4 @@
-# Web Sockets
+# Sockets Web
 
 Source: https://docs.sisk-framework.org/es/docs/features/websockets.html
 
@@ -6,11 +6,13 @@ Sisk también soporta websockets, como recibir y enviar mensajes a su cliente.
 
 Esta característica funciona bien en la mayoría de los navegadores, pero en Sisk sigue siendo experimental. Por favor, si encuentras algún error, repórtalo en GitHub.
 
-## Aceptar mensajes
+## Accepting messages
 
 Los mensajes WebSocket se reciben en orden, encolados hasta que los procesa `ReceiveMessageAsync`. Este método no devuelve ningún mensaje cuando se alcanza el tiempo de espera, cuando la operación se cancela o cuando el cliente se desconecta.
 
-Solo puede ocurrir una operación de lectura y escritura simultáneamente, por lo tanto, mientras esperas un mensaje con `ReceiveMessageAsync`, no es posible escribir al cliente conectado.
+El tamaño máximo de un mensaje recibido es [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md), que por defecto es 100 MB desde Sisk 1.7. Cuando un cliente envía un mensaje más grande, la conexión se cierra con el estado `MessageTooBig` y `ReceiveMessageAsync` no devuelve ningún mensaje.
+
+Solo puede ocurrir una operación de lectura o escritura simultáneamente, por lo tanto, mientras esperas un mensaje con `ReceiveMessageAsync`, no es posible escribir al cliente conectado.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -29,9 +31,9 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-## Conexión persistente
+## Persistent connection
 
-El siguiente ejemplo muestra cómo usar una conexión websocket persistente, donde recibes los mensajes, los procesas y finalizas el uso del socket.
+El ejemplo a continuación muestra cómo usar una conexión websocket persistente, donde recibes los mensajes, los procesas y finalizas el uso del socket.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -73,7 +75,7 @@ askAge:
 });
 ```
 
-## Política de Ping
+## Ping Policy
 
 Similar a cómo funciona la política de ping en Server Side Events, también puedes configurar una política de ping para mantener la conexión TCP abierta si hay inactividad.
 
@@ -83,7 +85,7 @@ ws.PingPolicy.Start(
     interval: TimeSpan.FromSeconds(10));
 ```
 
-## Conexiones gestionadas
+## Managed connections
 
 Al aceptar un WebSocket, puedes proporcionar un identificador. Los sockets identificados se registran en [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md), lo que permite al servidor encontrar conexiones activas fuera de la ruta que los aceptó.
 

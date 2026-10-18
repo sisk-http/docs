@@ -5,11 +5,18 @@ Source: https://docs.sisk-framework.org/pt-br/docs/extensions/api-documentation.
 A extensão `Sisk.Documenting` permite gerar documentação de API para sua aplicação Sisk automaticamente. Ela aproveita a estrutura do seu código e os atributos para criar um site de documentação abrangente, suportando exportação para o formato Open API (Swagger).
 
 > [!WARNING]
-> Este pacote está atualmente em desenvolvimento e ainda não foi publicado. Seu comportamento e API podem estar sujeitos a alterações em atualizações futuras.
+> This package is published as a prerelease (1.7.0-rc3). Its behavior and API may be subject to change in future updates.
 
-Como este pacote ainda não está disponível no NuGet, você deve incorporar o código-fonte diretamente ao seu projeto ou referenciá-lo como uma dependência de projeto. Você pode acessar o código-fonte [aqui](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
+Instale o pacote [Sisk.Documenting](https://www.nuget.org/packages/Sisk.Documenting/) a partir do NuGet. Para servir a documentação como uma página HTML, também instale [Sisk.Documenting.Html](https://www.nuget.org/packages/Sisk.Documenting.Html/):
 
-Para usar `Sisk.Documenting`, você precisa registrá-lo no construtor da sua aplicação e decorar seus manipuladores de rotas com atributos de documentação.
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+O código-fonte está disponível [aqui](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
+
+Para usar o `Sisk.Documenting`, você precisa registrá‑lo no construtor da sua aplicação e decorar seus manipuladores de rotas com atributos de documentação.
 
 ### Registrando a geração de documentação
 
@@ -38,11 +45,11 @@ host.UseApiDocumentation(
 
 ### Documentando Endpoints
 
-Você pode descrever seus endpoints usando os atributos `[ApiEndpoint]` e `[ApiQueryParameter]` nos seus métodos manipuladores de rotas.
+Você pode descrever seus endpoints usando os atributos `[ApiEndpoint]` e `[ApiQueryParameter]` nos métodos manipuladores de rotas.
 
 ### `ApiEndpoint`
 
-O atributo `[ApiEndpoint]` permite que você forneça uma descrição para o endpoint.
+O atributo `[ApiEndpoint]` permite fornecer uma descrição para o endpoint.
 
 ```csharp
 [ApiEndpoint(Description = "Returns a greeting message.")]
@@ -67,16 +74,16 @@ public HttpResponse Index(HttpRequest request) { ... }
 
 Anota um endpoint com informações gerais.
 
-*   **Name** (string, required in constructor): O nome do endpoint da API.
+*   **Name** (string, obrigatório no construtor): O nome do endpoint da API.
 *   **Description** (string): Uma breve descrição do que o endpoint faz.
 *   **Group** (string): Permite agrupar endpoints (ex.: por controlador ou módulo).
-*   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): Se `true`, tenta usar o resumo da documentação XML do método caso `Description` não esteja definido.
+*   **InheritDescriptionFromXmlDocumentation** (bool, padrão: `true`): Se `true`, tenta usar o resumo da documentação XML do método caso `Description` não esteja definido.
 
 ### `ApiHeader`
 
 Documenta um cabeçalho HTTP específico que o endpoint espera ou utiliza.
 
-*   **HeaderName** (string, required in constructor): A chave do cabeçalho (ex.: "Authorization").
+*   **HeaderName** (string, obrigatório no construtor): A chave do cabeçalho (ex.: "Authorization").
 *   **Description** (string): Descreve o propósito do cabeçalho.
 *   **IsRequired** (bool): Indica se o cabeçalho é obrigatório para a requisição.
 
@@ -84,22 +91,38 @@ Documenta um cabeçalho HTTP específico que o endpoint espera ou utiliza.
 
 Define um parâmetro genérico para o endpoint, frequentemente usado para campos de formulário ou parâmetros de corpo que não são cobertos por outros atributos.
 
-*   **Name** (string, required in constructor): O nome do parâmetro.
-*   **TypeName** (string, required in constructor): O tipo de dado do parâmetro (ex.: "string", "int").
+*   **Name** (string, obrigatório no construtor): O nome do parâmetro.
+*   **TypeName** (string, obrigatório no construtor): O tipo de dado do parâmetro (ex.: "string", "int").
 *   **Description** (string): Uma descrição do parâmetro.
 *   **IsRequired** (bool): Indica se o parâmetro é obrigatório.
+
+### `ApiParameterExample`
+
+Adiciona um valor de exemplo para um parâmetro documentado em uma situação específica. O atributo pode ser aplicado várias vezes ao mesmo método.
+
+*   **ParameterName** (string, obrigatório no construtor): O nome do parâmetro ao qual o exemplo se aplica.
+*   **Title** (string, obrigatório no construtor): Um título que identifica a situação ilustrada pelo exemplo.
+*   **Description** (string): Quando ou por que o exemplo se aplica.
+*   **Example** (string): O valor de exemplo.
+*   **ExampleLanguage** (string): A linguagem usada para formatar o valor de exemplo, se aplicável.
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
 Gera automaticamente a documentação de parâmetros a partir das propriedades de uma classe ou tipo especificado.
 
-*   **Type** (Type, required in constructor): O `Type` da classe a partir do qual refletir as propriedades.
+*   **Type** (Type, obrigatório no construtor): O `Type` da classe a partir do qual refletir as propriedades.
 
 ### `ApiPathParameter`
 
 Documenta uma variável de caminho (ex.: em `/users/{id}`).
 
-*   **Name** (string, required in constructor): O nome do parâmetro de caminho.
+*   **Name** (string, obrigatório no construtor): O nome do parâmetro de caminho.
 *   **Description** (string): Descreve o que o parâmetro representa.
 *   **Type** (string): O tipo de dado esperado.
 
@@ -107,7 +130,7 @@ Documenta uma variável de caminho (ex.: em `/users/{id}`).
 
 Documenta um parâmetro de string de consulta (ex.: `?page=1`).
 
-*   **Name** (string, required in constructor): A chave do parâmetro de consulta.
+*   **Name** (string, obrigatório no construtor): A chave do parâmetro de consulta.
 *   **Description** (string): Descreve o parâmetro.
 *   **Type** (string): O tipo de dado esperado.
 *   **IsRequired** (bool): Indica se o parâmetro de consulta deve estar presente.
@@ -116,7 +139,7 @@ Documenta um parâmetro de string de consulta (ex.: `?page=1`).
 
 Descreve o corpo da requisição esperado.
 
-*   **Description** (string, required in constructor): Uma descrição do corpo da requisição.
+*   **Description** (string, obrigatório no construtor): Uma descrição do corpo da requisição.
 *   **Example** (string): Uma string bruta contendo um exemplo do corpo da requisição.
 *   **ExampleLanguage** (string): A linguagem do exemplo (ex.: "json", "xml").
 *   **PayloadType** (Type): Se definido, o exemplo e o esquema serão gerados automaticamente a partir desse tipo quando os manipuladores de contexto configurados o suportarem.
@@ -125,7 +148,7 @@ Descreve o corpo da requisição esperado.
 
 Descreve uma resposta possível do endpoint.
 
-*   **StatusCode** (HttpStatusCode, required in constructor): O código de status HTTP retornado (ex.: `HttpStatusCode.OK`).
+*   **StatusCode** (HttpStatusCode, obrigatório no construtor): O código de status HTTP retornado (ex.: `HttpStatusCode.OK`).
 *   **Description** (string): Descreve a condição para esta resposta.
 *   **Example** (string): Uma string bruta contendo um exemplo do corpo da resposta.
 *   **ExampleLanguage** (string): A linguagem do exemplo.
@@ -167,7 +190,7 @@ context.ParameterExampleTypeHandler = jsonHandler;
 context.ContentSchemaTypeHandler = jsonHandler;
 ```
 
-### Custom Type Handlers
+### Manipuladores de Tipo Personalizados
 
 Você pode implementar seus próprios manipuladores para suportar outros formatos (como XML) ou para personalizar como os exemplos são gerados.
 
@@ -180,7 +203,7 @@ public class XmlExampleTypeHandler : IExampleBodyTypeHandler
 {
     public BodyExampleResult? GetBodyExampleForType(Type type)
     {
-        // Generate XML string for the type
+        // Gera uma string XML para o tipo
         string xmlContent = MyXmlGenerator.Generate(type);
 
         return new BodyExampleResult(xmlContent, "xml");
@@ -221,7 +244,7 @@ Os exportadores são responsáveis por converter os metadados de documentação 
 
 ### OpenApiExporter
 
-O exportador padrão fornecido é o `OpenApiExporter`, que gera um arquivo JSON seguindo a [OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0).
+O exportador padrão fornecido é o `OpenApiExporter`, que gera um arquivo JSON seguindo a [Especificação OpenAPI 3.0.0](https://spec.openapis.org/oas/v3.0.0).
 
 ```csharp
 new OpenApiExporter()
@@ -243,9 +266,20 @@ new OpenApiExporter()
 }
 ```
 
-### Creating a Custom Exporter
+### LlmsApiExporter
 
-Você pode criar seu próprio exportador implementando a interface `IApiDocumentationExporter`. Isso permite que você exporte a documentação em formatos como Markdown, HTML, Postman Collection ou qualquer outro formato customizado.
+O `LlmsApiExporter` gera um documento de texto simples no estilo [llms.txt](https://llmstxt.org/), destinado a ser lido por modelos de linguagem. Você pode definir o `Hostname` usado nos exemplos, bem como um `HeaderText` e um `FooterText` que são escritos no início e no final do documento:
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
+```
+
+### Criando um Exportador Personalizado
+
+Você pode criar seu próprio exportador implementando a interface `IApiDocumentationExporter`. Isso permite gerar documentação em formatos como Markdown, HTML, Postman Collection ou qualquer outro formato personalizado.
 
 A interface requer que você implemente um único método: `ExportDocumentationContent`.
 
@@ -257,7 +291,7 @@ public class MyCustomExporter : IApiDocumentationExporter
 {
     public HttpContent ExportDocumentationContent(ApiDocumentation documentation)
     {
-        // 1. Process the documentation object
+        // 1. Processa o objeto de documentação
         var sb = new StringBuilder();
         sb.AppendLine($"# {documentation.ApplicationName}");
 
@@ -267,13 +301,13 @@ public class MyCustomExporter : IApiDocumentationExporter
             sb.AppendLine(endpoint.Description);
         }
 
-        // 2. Return the content as an HttpContent
+        // 2. Retorna o conteúdo como HttpContent
         return new StringContent(sb.ToString(), Encoding.UTF8, "text/markdown");
     }
 }
 ```
 
-Então, basta usá-lo na sua configuração:
+Então, basta usá‑lo na sua configuração:
 
 ```csharp
 host.UseApiDocumentation(
@@ -282,7 +316,7 @@ host.UseApiDocumentation(
 );
 ```
 
-### Full Example
+### Exemplo Completo
 
 Abaixo está um exemplo completo demonstrando como configurar o `Sisk.Documenting` e documentar um controlador simples.
 

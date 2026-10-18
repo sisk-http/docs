@@ -30,6 +30,11 @@ public abstract class AsyncRequestHandler : IRequestHandler
 [object.ReferenceEquals\(object?, object?\)](https://learn.microsoft.com/dotnet/api/system.object.referenceequals), 
 [object.GetHashCode\(\)](https://learn.microsoft.com/dotnet/api/system.object.gethashcode)
 
+## Remarks
+
+A single instance is shared by every request that it handles. Do not store individual request state in this
+class; use [RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) instead.
+
 ## Constructors
 
 | Name | Description |

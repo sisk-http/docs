@@ -7,7 +7,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.IniConfiguration.Core.Serializa
 
 ## IniNamingComparer {#Sisk_IniConfiguration_Core_Serialization_IniReader_IniNamingComparer}
 
-Gets or sets the default [StringComparer](https://learn.microsoft.com/dotnet/api/system.stringcomparer) used by the INI reader and instances 
+Gets or sets the default [StringComparer](https://learn.microsoft.com/dotnet/api/system.stringcomparer) used by the INI reader and instances
 to compare key names.
 
 ```csharp

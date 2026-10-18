@@ -4,9 +4,9 @@ Source: https://docs.sisk-framework.org/docs/extensions/mcp.html
 
 It is possible to build applications that provide context to agent models using large language models (LLMs) using the [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) package:
 
-    dotnet add package Sisk.ModelContextProtocol
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-This package exposes useful classes and methods for building MCP servers that work over [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http). The current implementation supports tools over protocol version `2025-06-18`.
+This package exposes useful classes and methods for building MCP servers that work over [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), supporting single request/response messages. Since version 1.7.0-rc1, it supports stateless requests of protocol version `2026-07-28` and keeps the legacy initialization flow for clients that use the `2025-11-25`, `2025-06-18` and `2025-03-26` versions. It supports tools and skills.
 
 > [!NOTE]
 >
@@ -210,7 +210,28 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-The provider currently handles initialization, `tools/list`, `tools/call`, `ping`, and `notifications/*`. Unsupported JSON-RPC methods return a JSON-RPC error response.
+The provider currently handles `server/discover`, the legacy `initialize` and `ping` methods, `tools/list`, `tools/call`, `skills/list`, `skills/get`, `resources/list`, `resources/read`, and notifications. Unsupported JSON-RPC methods return a JSON-RPC error response.
+
+## Publishing skills
+
+An MCP provider can also publish [Agent Skills](https://github.com/modelcontextprotocol/ext-skills) through the `io.modelcontextprotocol/skills` extension. Add [McpSkill](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpSkill.md) objects to [McpProvider.Skills](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.Skills.md) before the provider starts handling requests:
+
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
+
+`McpSkill` generates the `SKILL.md` file from the frontmatter and the Markdown body. The last segment of `path` must be equal to the `name` field of the frontmatter. The skill files are copied when the skill is created and are never read from disk by the provider. Clients list and read skills with `skills/list`, `skills/get` and `resources/read`, using the `2026-07-28` protocol version. See the [package details](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) for the limits and validation rules.
 
 ## Continuing Work
 

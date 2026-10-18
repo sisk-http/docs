@@ -96,13 +96,15 @@ class Program
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/installing.html
 
-您可以通过 Nuget、dotnet cli 或 [其他选项](https://www.nuget.org/packages/Sisk.HttpServer/) 安装 Sisk。您可以通过在开发者控制台中运行以下命令轻松设置 Sisk 环境：
+您可以通过 NuGet、dotnet CLI 或 [其他选项](https://www.nuget.org/packages/Sisk.HttpServer/) 安装 Sisk。只需在开发者控制台中运行以下命令，即可轻松设置 Sisk 环境：
 
 ```sh
 dotnet add package Sisk.HttpServer
 ```
 
-此命令将在您的项目中安装 Sisk 的最新版本。
+此命令将在您的项目中安装最新版本的 Sisk。
+
+Sisk 1.7 支持 .NET 8、.NET 9 和 .NET 10。[Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 包仅支持 .NET 9 和 .NET 10。
 
 ---
 
@@ -128,35 +130,34 @@ Sisk 中的所有其他功能都与 AOT 兼容。通常会找到一个或多个�
 
 ---
 
-# 部署 Sisk 应用程序
+# 部署您的 Sisk 应用程序
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/deploying.html
 
-部署 Sisk 应用程序的过程包括将项目发布到生产环境中。虽然这个过程相对简单，但有一些细节需要注意，以避免对部署的基础设施造成安全和稳定性的损害。
+部署 Sisk 应用程序的过程包括将项目发布到生产环境。虽然该过程相对简单，但值得注意的细节可能对部署基础设施的安全性和稳定性产生致命影响。
 
-理想情况下，在进行了所有可能的测试后，您应该准备好将应用程序部署到云端。
+理想情况下，在完成所有可能的测试并使应用程序准备就绪后，您应该准备好将其部署到云端。
 
-## 发布应用程序
+## 发布您的应用
 
-发布 Sisk 应用程序或服务是生成生产就绪和优化的二进制文件。在这个例子中，我们将编译二进制文件以在安装了 .NET Runtime 的机器上运行。
+发布 Sisk 应用程序或服务即生成适用于生产环境的二进制文件并进行优化。在本示例中，我们将编译用于生产的二进制文件，以在已安装 .NET Runtime 的机器上运行。
 
-您需要在机器上安装 .NET SDK 来构建应用程序，并在目标服务器上安装 .NET Runtime 来运行应用程序。您可以在 [这里](https://learn.microsoft.com/en-us/dotnet/core/install/linux) 学习如何在 Linux 服务器上安装 .NET Runtime，[Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70) 和 [Mac OS](https://learn.microsoft.com/en-us/dotnet/core/install/macos)。
+您需要在机器上安装 .NET SDK 以构建应用程序，并在目标服务器上安装 .NET Runtime 以运行应用程序。您可以了解如何在 Linux 服务器上安装 .NET Runtime [此处](https://learn.microsoft.com/en-us/dotnet/core/install/linux), [Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70) 和 [Mac OS](https://learn.microsoft.com/en-us/dotnet/core/install/macos)。
 
-在项目所在的文件夹中，打开终端并使用 .NET 发布命令：
+在项目所在的文件夹中，打开终端并使用 .NET publish 命令：
 
 ```shell
 $ dotnet publish -r linux-x64 -c Release
 ```
 
-这将在 `bin/Release/publish/linux-x64` 中生成二进制文件。
+这将在 `bin/Release/publish/linux-x64` 中生成您的二进制文件。
 
 > [!NOTE]
-> 如果您的应用程序使用 Sisk.ServiceProvider 包，您应该将 `service-config.json` 文件复制到主机服务器上，连同 `dotnet publish` 生成的所有二进制文件。
-> 您可以预先配置文件，包括环境变量、监听端口和主机，以及其他服务器配置。
+> 如果您的应用程序使用[可移植配置文件](https://docs.sisk-framework.org/zh-cn/docs/extensions/service-providers.md)，应将 `service-config.json` 与 `dotnet publish` 生成的所有二进制文件一起复制到宿主服务器。您可以保留该文件的预配置内容，包括环境变量、监听端口和主机以及其他服务器配置。
 
-下一步是将这些文件传输到将要托管应用程序的服务器。
+下一步是将这些文件传输到将要托管应用程序的服务器上。
 
-之后，给二进制文件授予执行权限。假设我们的项目名称为 "my-app"：
+之后，为二进制文件授予执行权限。在本例中，假设我们的项目名称为 “my-app”：
 
 ```shell
 $ cd /home/htdocs
@@ -164,13 +165,13 @@ $ chmod +x my-app
 $ ./my-app
 ```
 
-运行应用程序后，检查是否有任何错误消息。如果没有产生错误消息，则表示应用程序正在运行。
+运行应用程序后，检查是否有错误信息产生。如果没有产生错误，则说明您的应用程序正在运行。
 
-此时，应用程序可能无法从外部网络访问，因为尚未配置访问规则，例如防火墙。我们将在下一步中考虑这一点。
+此时，由于防火墙等访问规则尚未配置，可能无法从服务器外部的外部网络访问您的应用程序。我们将在后续步骤中处理此问题。
 
-您应该拥有应用程序监听的虚拟主机地址。这是手动在应用程序中设置的，并取决于您如何实例化 Sisk 服务。
+您应该知道应用程序监听的虚拟主机地址。该地址在应用程序中手动设置，取决于您如何实例化 Sisk 服务。
 
-如果您 **不** 使用 Sisk.ServiceProvider 包，您应该在定义 HttpServer 实例的地方找到它：
+如果您**未**使用可移植配置文件，则应在定义 HttpServer 实例的地方找到它：
 
 ```cs
 HttpServer server = HttpServer.Emit(5000, out HttpServerConfiguration config, out var host, out var router);
@@ -183,7 +184,7 @@ HttpServer server = HttpServer.Emit(5000, out HttpServerConfiguration config, ou
 config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 ```
 
-或者，如果您使用 Sisk.ServiceProvider 包，在您的 `service-config.json` 中：
+或者如果您使用可移植配置文件，则在 `service-config.json` 中：
 
 ```json
 {
@@ -196,32 +197,32 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 }
 ```
 
-从这里，我们可以创建一个反向代理来监听您的服务并使流量在开放网络上可用。
+基于此，我们可以创建反向代理来监听您的服务，并使流量在开放网络上可用。
 
-## 代理应用程序
+## 为您的应用程序设置代理
 
-代理服务意味着不直接将 Sisk 服务暴露在外部网络中。这是一种常见的服务器部署做法，因为：
+为服务设置代理意味着不直接将 Sisk 服务暴露给外部网络。这种做法在服务器部署中非常常见，因为：
 
-- 允许您在应用程序中关联 SSL 证书；
-- 创建访问规则以避免过载；
+- 允许在您的应用程序中关联 SSL 证书；
+- 在访问服务之前创建访问规则，避免过载；
 - 控制带宽和请求限制；
-- 为应用程序分离负载均衡器；
-- 防止安全损害基础设施。
+- 为您的应用程序提供独立的负载均衡；
+- 防止对故障基础设施造成安全损害。
 
-您可以通过反向代理如 [Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) 或 [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) 来提供应用程序，或者使用 HTTP-over-DNS 隧道，如 [Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/)。
+您可以通过反向代理如 [Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) 或 [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) 来提供应用程序，或者使用 http-over-dns 隧道如 [Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/)。
 
-另外，请记得正确解析代理的转发头，以通过 [转发解析器](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 获取客户端信息，例如 IP 地址和主机。
+此外，请记得正确解析代理的转发头，以通过 [转发解析器](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 获取客户端信息，如 IP 地址和主机。
 
-创建隧道、防火墙配置并运行应用程序后，下一步是创建应用程序服务。
+在创建隧道、防火墙配置并使应用程序运行后，下一步是为您的应用程序创建一个服务。
 
 > [!NOTE]
-> 在非 Windows 系统上，直接在 Sisk 服务中使用 SSL 证书是不可能的。这是 HttpListener 的实现细节，HttpListener 是 Sisk 中 HTTP 队列管理的核心模块，其实现因操作系统而异。您可以在 [将证书关联到 IIS 的虚拟主机](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) 中使用 SSL 证书。对于其他系统，强烈推荐使用反向代理。
+> 在非 Windows 系统上，无法在 Sisk 服务中直接使用 SSL 证书。这是 HttpListener 实现的限制，HttpListener 是 Sisk 中处理 HTTP 队列管理的核心模块，而该实现因操作系统而异。如果您在 IIS 上[将证书关联到虚拟主机](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis)，则可以在 Sisk 服务中使用 SSL。对于其他系统，强烈建议使用反向代理。
 
 ## 创建服务
 
-创建服务将使您的应用程序始终可用，即使在重启服务器实例或发生不可恢复的崩溃后。
+创建服务将使您的应用程序始终可用，即使在服务器实例重启或不可恢复的崩溃后也是如此。
 
-在这个简单的教程中，我们将使用前一个教程的内容作为示例，以保持服务始终活跃。
+在本简易教程中，我们将使用前面教程的内容作为示例，以保持服务始终处于活动状态。
 
 1. 访问服务配置文件所在的文件夹：
 
@@ -229,22 +230,22 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
     cd /etc/systemd/system
     ```
 
-2. 创建 `my-app.service` 文件并包含以下内容：
-    
+2. 创建 `my-app.service` 文件并写入以下内容：
+
     ```ini {title="my-app.service"}
     [Unit]
-    Description=<关于您的应用程序的描述>
+    Description=<description about your app>
 
     [Service]
     # 设置将启动服务的用户
-    User=<将启动服务的用户>
+    User=<user which will launch the service>
 
-    # ExecStart 路径不是相对于 WorkingDirectory 的。
+    # ExecStart 路径相对于 WorkingDirectory 并非相对路径。
     # 将其设置为可执行文件的完整路径
     WorkingDirectory=/home/htdocs
     ExecStart=/home/htdocs/my-app
 
-    # 设置服务在崩溃后始终重启
+    # 设置服务在崩溃时始终重启
     Restart=always
     RestartSec=3
 
@@ -252,26 +253,26 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
     WantedBy=multi-user.target
     ```
 
-3. 重启服务管理器模块：
+3. 重新加载服务管理器模块：
 
     ```sh
     $ sudo systemctl daemon-reload
     ```
 
-4. 从文件名启动新创建的服务并检查是否正在运行：
+4. 使用您设置的文件名启动新创建的服务，并检查其是否正在运行：
 
     ```sh
     $ sudo systemctl start my-app
     $ sudo systemctl status my-app
     ```
 
-5. 现在，如果您的应用程序正在运行 ("Active: active")，请启用服务以在系统重启后继续运行：
-    
+5. 现在如果您的应用正在运行（“Active: active”），请启用服务以在系统重启后保持运行：
+
     ```sh
     $ sudo systemctl enable my-app
     ```
 
-现在您已经准备好向所有人展示您的 Sisk 应用程序。
+现在您已准备就绪，可以向所有人展示您的 Sisk 应用程序。
 
 ---
 
@@ -279,12 +280,12 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/ssl.html
 
-在需要安全性的环境中进行开发时，使用 SSL 可能是必要的，例如大多数 Web 开发场景。Sisk 基于 HttpListener 工作，而 HttpListener 不支持原生 HTTPS，只支持 HTTP。不过，有一些变通方法可以让你在 Sisk 中使用 SSL。见下文：
+在开发中使用 SSL 可能是必要的，尤其是在需要安全性的环境下，例如大多数 Web 开发场景。Sisk 基于 HttpListener 实现，而 HttpListener 本身不支持原生 HTTPS，只支持 HTTP。不过，仍有一些变通办法可以让你在 Sisk 中使用 SSL。下面介绍几种方式：
 
 ## 通过 Sisk.Cadente.CoreEngine
 
 - 可用平台：Linux、macOS、Windows
-- 难度：easy
+- 工作量：容易
 
 可以在 Sisk 项目中使用实验性的 [**Cadente**](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 引擎，而无需在计算机或项目中进行额外配置。你需要在项目中安装 `Sisk.Cadente.CoreEngine` 包，才能在 Sisk 服务器中使用 Cadente 服务器。
 
@@ -296,58 +297,41 @@ using var http = HttpServer.CreateBuilder()
     .UseSsl(CertificateHelper.CreateTrustedDevelopmentCertificate("localhost"))
 ```
 
-> 注意：此包仍处于实验阶段。
+> Note: this package is still in the experimental phase.
 
 ## 通过 Windows 上的 IIS
 
 - 可用平台：Windows
-- 难度：medium
+- 工作量：中等
 
-如果你使用 Windows，可以通过 IIS 为你的 HTTP 服务器启用 SSL。为此，建议你事先阅读 [此教程](https://docs.sisk-framework.org/zh-cn/docs/registering-namespace.md)，以便在你的应用程序监听的主机不是 “localhost” 时进行相应配置。
+如果你使用 Windows，可以通过 IIS 为你的 HTTP 服务器启用 SSL。为此，建议先阅读 [此教程](https://docs.sisk-framework.org/zh-cn/docs/registering-namespace.md)，尤其是当你的应用需要监听除 “localhost” 之外的主机时。
 
-要实现此功能，需要通过 Windows 功能安装 IIS。IIS 对 Windows 和 Windows Server 用户免费提供。要在应用程序中配置 SSL，请准备好 SSL 证书，即使是自签名证书也可以。随后，你可以查看 [如何在 IIS 7 或更高版本上设置 SSL](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis)。
+要实现此功能，需要通过 Windows 功能安装 IIS。IIS 对 Windows 和 Windows Server 用户免费提供。要在应用中配置 SSL，请准备好 SSL 证书，即使是自签名证书也可以。随后，你可以参考 [在 IIS 7 或更高版本上设置 SSL 的方法](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis)。
 
 ## 通过 mitmproxy
 
 - 可用平台：Linux、macOS、Windows
-- 难度：easy
+- 工作量：容易
 
-**mitmproxy** 是一种拦截代理工具，允许开发者和安全测试人员检查、修改和记录客户端（如网页浏览器）与服务器之间的 HTTP 和 HTTPS 流量。你可以使用 **mitmdump** 实用程序在客户端和 Sisk 应用之间启动反向 SSL 代理。
+**mitmproxy** 是一种拦截代理工具，允许开发者和安全测试人员检查、修改和记录客户端（如网页浏览器）与服务器之间的 HTTP 与 HTTPS 流量。你可以使用 **mitmdump** 实用程序在客户端和 Sisk 应用之间启动一个反向 SSL 代理。
 
-1. 首先，在你的机器上安装 [mitmproxy](https://mitmproxy.org/)。
-2. 启动你的 Sisk 应用。此示例中，我们使用 8000 端口作为不安全的 HTTP 端口。
+1. 首先，在机器上安装 [mitmproxy](https://mitmproxy.org/)。
+2. 启动你的 Sisk 应用。此示例使用 8000 端口作为不安全的 HTTP 端口。
 3. 启动 mitmproxy 服务器，在安全端口 8001 上监听：
 
 ```sh
 mitmdump --mode reverse:http://localhost:8000/ -p 8001
 ```
 
-即可开始使用！你已经可以通过 `https://localhost:8001/` 访问你的应用。即使你的应用未运行，也可以启动 `mitmdump`。
+这样就可以开始使用了！你可以通过 `https://localhost:8001/` 访问你的应用。即使你的应用未运行，也可以启动 `mitmdump`。
 
-另外，你可以在项目中添加对 [mitmproxy helper](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Helpers.mitmproxy) 的引用。这仍然要求在电脑上已安装 mitmproxy。
+另外，你也可以在项目中添加对 [mitmproxy helper](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Helpers.mitmproxy) 的引用。这仍然要求在电脑上已安装 mitmproxy。
 
-## 通过 Sisk.SslProxy 包
+## Sisk.SslProxy 包（已停用）
 
-- 可用平台：Linux、macOS、Windows
-- 难度：easy
-
-> [!IMPORTANT]
-> 
-> Sisk.SslProxy 包已被 `Sisk.Cadente.CoreEngine` 包取代并不再维护。
-
-Sisk.SslProxy 包是一种在 Sisk 应用上启用 SSL 的简易方式。但它是一个 **极其实验性的** 包。使用此包可能不够稳定，但你可以成为少数为其可行性和稳定性做出贡献的人之一。要开始使用，可以通过以下方式安装 Sisk.SslProxy 包：
-
-```sh
-dotnet add package Sisk.SslProxy
-```
-
-> [!NOTE]
-> 
-> 必须在 Visual Studio 包管理器中启用 “Include prerelease” 才能安装 Sisk.SslProxy。
-
-同样，这仍是一个实验项目，切勿考虑将其投入生产环境。
-
-目前，Sisk.SslProxy 能处理大多数 HTTP/1.1 功能，包括 HTTP Continue、Chunked-Encoding、WebSockets 和 SSE。更多关于 SslProxy 的信息请参阅 [此处](https://docs.sisk-framework.org/zh-cn/docs/extensions/ssl-proxy.md)。
+> [!CAUTION]
+>
+> Sisk.SslProxy 包已在 NuGet 上停用并弃用。它已无法针对当前的 Cadente API 编译。请勿使用它：改为使用 [Cadente 引擎](#through-the-siskcadentecoreengine) 的原生 SSL 支持。
 
 ---
 
@@ -355,37 +339,39 @@ dotnet add package Sisk.SslProxy
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/cadente.html
 
-Cadente 是 Sisk 的一个实验性的托管 HTTP/1.1 监听器实现。它作为默认的 `System.Net.HttpListener` 的替代品，提供了更大的控制和灵活性，尤其是在非 Windows 平台上。
+Cadente 是为 Sisk 提供的实验性托管 HTTP/1.1 监听器实现。它作为默认的 `System.Net.HttpListener` 的替代品，提供更大的控制力和灵活性，尤其在非 Windows 平台上。
 
 ## 概述
 
-默认情况下，Sisk 使用 `HttpListener` (来自 `System.Net`) 作为其底层 HTTP 服务器引擎。虽然 `HttpListener` 在 Windows 上是稳定和高性能的（因为它使用内核模式的 HTTP.sys 驱动程序），但其在 Linux 和 macOS 上的实现是托管的，并且历史上存在一些限制，例如缺乏本地 SSL 支持（需要反向代理，如 Nginx 或 Sisk.SslProxy）和不同的性能特征。
+默认情况下，Sisk 使用 `HttpListener`（来自 `System.Net`）作为底层 HTTP 服务器引擎。虽然 `HttpListener` 在 Windows 上（使用内核模式的 HTTP.sys 驱动）稳定且性能良好，但其在 Linux 和 macOS 上的实现是托管的，历史上存在一些限制，例如缺乏原生 SSL 支持（需要使用 Nginx 等反向代理）以及性能特性各异。
 
-Cadente 的目标是通过提供一个完全托管的 HTTP/1.1 服务器（用 C# 编写）来解决这些问题。其主要目标是：
+Cadente 旨在通过提供一个用 C# 编写的完全托管的 HTTP/1.1 服务器来解决这些问题。其主要目标包括：
 
-- **本地 SSL 支持：** 在所有平台上无需外部代理或复杂配置即可工作。
-- **跨平台一致性：** 在 Windows、Linux 和 macOS 上具有相同的行为。
-- **性能：** 设计为高性能的替代品，以替代托管的 `HttpListener`。
-- **独立性：** 与 `System.Net.HttpListener` 解耦，隔离 Sisk 免受该组件在 .NET 中可能的未来弃用或缺乏维护的影响。
+- **Native SSL Support:** 在所有平台上工作，无需外部代理或复杂配置。
+- **Cross-Platform Consistency:** 在 Windows、Linux 和 macOS 上表现一致。
+- **Performance:** 旨在成为托管 `HttpListener` 的高性能替代方案。
+- **Independence:** 与 `System.Net.HttpListener` 解耦，使 Sisk 免受该组件未来可能被弃用或缺乏维护的影响。
 
 > [!WARNING]
 > **实验状态**
 > 
-> Cadente 目前处于实验阶段（Beta）。不建议在关键的生产环境中使用。API 和行为可能会改变。
+> Cadente 目前处于实验阶段（Beta）。尚不建议在关键生产环境中使用。API 和行为可能会更改。
 
 ## 安装
 
-Cadente 作为一个单独的包提供。要将其用于 Sisk，您需要 `Sisk.Cadente.CoreEngine` 包。
+Cadente 以独立的包形式提供。要在 Sisk 中使用它，需要 `Sisk.Cadente.CoreEngine` 包。
 
 ```bash
-dotnet add package Sisk.Cadente.CoreEngine --prerelease
+dotnet add package Sisk.Cadente.CoreEngine
 ```
 
-## 使用 Sisk
+`Sisk.Cadente` 和 `Sisk.Cadente.CoreEngine` 目标为 .NET 9 和 .NET 10。它们不能在目标为 .NET 8 的项目中使用，尽管 `Sisk.HttpServer` 支持 .NET 8。
 
-要将 Cadente 用作 Sisk 应用程序的 HTTP 引擎，您需要配置 `HttpServer` 以使用 `CadenteHttpServerEngine` 代替默认引擎。
+## 在 Sisk 中使用
 
-`CadenteHttpServerEngine` 将 Cadente 的 `HttpHost` 适配到 Sisk 所需的 `HttpServerEngine` 抽象。
+要将 Cadente 作为 Sisk 应用的 HTTP 引擎，需要将 `HttpServer` 配置为使用 `CadenteHttpServerEngine` 而非默认引擎。
+
+`CadenteHttpServerEngine` 将 Cadente 的 `HttpHost` 适配为 Sisk 所需的 `HttpServerEngine` 抽象。
 
 ```csharp
 using Sisk.Core.Http;
@@ -399,9 +385,11 @@ using var host = HttpServer.CreateBuilder()
 await host.StartAsync();
 ```
 
+当监听主机配置了 SSL 时，[HttpServer.ListeningPrefixes](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.ListeningPrefixes.md) 会使用 `https` 方案报告其地址。如果客户端向配置了 SSL 的端口发送普通 HTTP，Cadente 会返回 `301 Moved Permanently` 重定向到同一主机和路径的 `https` 地址。
+
 ### 高级配置
 
-您可以通过将设置操作传递给 `CadenteHttpServerEngine` 构造函数来自定义底层的 `HttpHost` 实例。这对于配置超时或其他低级设置很有用。
+可以通过向 `CadenteHttpServerEngine` 构造函数传递设置操作来自定义底层的 `HttpHost` 实例。这对于配置超时或其他底层设置非常有用。
 
 ```csharp
 using var engine = new CadenteHttpServerEngine(host =>
@@ -414,7 +402,7 @@ using var engine = new CadenteHttpServerEngine(host =>
 
 ## 独立使用
 
-虽然 Cadente 主要设计用于 Sisk，但也可以将其用作独立的 HTTP 服务器（类似于 `HttpListener`）。
+虽然主要为 Sisk 设计，Cadente 也可以作为独立的 HTTP 服务器使用（类似于 `HttpListener`）。
 
 ```csharp
 using Sisk.Cadente;
@@ -432,11 +420,34 @@ class MyHostHandler : HttpHostHandler
     public override async Task OnContextCreatedAsync(HttpHost host, HttpHostContext context)
     {
         context.Response.StatusCode = 200;
-        using var writer = new StreamWriter(context.Response.GetResponseStream());
+
+        using var stream = await context.Response.GetResponseStreamAsync(chunked: true);
+        using var writer = new StreamWriter(stream);
         await writer.WriteLineAsync("Hello, world!");
     }
 }
 ```
+
+当响应体较小且已在内存中时，`WriteInlineContent` 和 `WriteInlineContentAsync` 会在一次操作中写入头部和主体。响应必须包含 `Content-Length` 头部：
+
+```csharp
+byte[] body = "Hello, world!"u8.ToArray();
+
+context.Response.StatusCode = 200;
+context.Response.Headers.Set(new HttpHeader("Content-Length", body.Length.ToString()));
+await context.Response.WriteInlineContentAsync(body);
+```
+
+## 请求验证
+
+Cadente 在请求到达处理程序之前会验证请求的框架。自 1.7 版本起，它：
+
+- 支持在 keep-alive 连接上的流水线请求；
+- 拒绝不是有效 HTTP 令牌的请求方法以及包含可见 ASCII 范围之外字节（`%x21-7E`）的请求目标；
+- 拒绝 `Transfer-Encoding` 不是单一 `chunked` 值的请求，以及具有冲突 `Content-Length` 头的请求；
+- 当请求行和头部超过 8 KB 时，返回 `431 Request Header Fields Too Large` 并关闭连接。
+
+无效请求会返回错误并关闭连接，且不会调用处理程序。
 
 ---
 
@@ -496,11 +507,72 @@ class Program
 
 ---
 
-# Changelogs
+# 更新日志
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/changelogs.html
 
-每对 Sisk 进行的更改都会通过更改日志记录。你可以在 [这里](https://github.com/sisk-http/archive/tree/master/changelogs) 查看所有 Sisk 版本的更改日志。
+每一次对 Sisk 的更改都记录在更新日志中。您可以在[此处](https://github.com/sisk-http/archive/tree/master/changelogs)查看所有 Sisk 版本的更新日志。
+
+## 从 1.6 迁移到 1.7
+
+Sisk 1.7.0 包含 `Sisk.HttpServer`、`Sisk.Cadente`、`Sisk.Cadente.CoreEngine` 和 `Sisk.IniConfiguration` 1.7.0。`Sisk.Documenting`、`Sisk.Documenting.Html` 和 `Sisk.Monitoring` 以 1.7.0-rc3 发行，`Sisk.ModelContextProtocol` 为 1.7.0-rc1。请阅读[完整的 1.7.0 更新日志](https://github.com/sisk-http/archive/blob/master/changelogs/core/v1.7/v1.7.0.md)了解所有更改。
+
+### 破坏性更改
+
+- **`Route.UseRegex` 不能再被设置。** 此属性已废弃，仅用于报告路由是否为 `RegexRoute`。请改为创建一个 [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)。带有 `UseRegex = true` 的路由属性和 `[RegexRoute]` 特性仍然可用。参见[正则路由](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#regex-routes)。
+
+    ```cs
+    // 之前
+    router.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+    // 之后
+    router.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+    ```
+
+- **请求体默认限制为 100 MB。** [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) 的默认值已从 `0`（无限制）改为 100 MB。此限制同样适用于请求流和 WebSocket 消息。将其设为 `0` 可恢复之前的行为。参见[获取请求体](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/requests.md#getting-the-request-body)。
+
+    ```cs
+    using var app = HttpServer.CreateBuilder()
+        .UseConfiguration(config => config.MaximumContentLength = 0)
+        .Build();
+    ```
+
+- **静态路由在动态路由之前进行匹配。** 正则路由、前缀路由（包括文件服务器）以及自定义匹配路由会在每个静态路由之后进行测试，且不受注册顺序影响。参见[匹配优先级](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#matching-precedence)。
+
+- **重复的路由名称将在启动时抛出异常。** 当服务器启动时，如果有两个或以上具有相同 `Name` 的路由，将触发 `ArgumentException`，前提是已启用 [Router.CheckForRouteCollisions](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CheckForRouteCollisions.md)（默认开启）。
+
+- **文件服务器路由是前缀路由。** `Router.MapFileSystem` 和 `HttpFileServer.CreateServingRoute` 会创建一个 [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) 而非正则路由，并且不再受 `ForceTrailingSlash` 的影响。
+
+- **`RouteMethod.Any` 包含 `QUERY`。** 使用 `MapAny` 映射的路由同样会响应 `QUERY` 请求。`RouteMethod.Any` 的数值已更改，请重新编译使用或比较该值的代码。
+
+- **CORS 预检遵循 `UseCors`。** 自动的 `OPTIONS` 响应不再为 `UseCors = false` 的路由发送 CORS 头部，而显式映射的 `OPTIONS` 路由会自行处理该请求。参见[预检请求](https://docs.sisk-framework.org/zh-cn/docs/features/cors.md#preflight-requests)。
+
+- **Cadente 拒绝格式错误的请求。** 无效的请求方法和目标、不受支持的 `Transfer-Encoding` 值以及冲突的 `Content-Length` 头部都会被拒绝，且大于 8 KB 的头部块会返回 `431 Request Header Fields Too Large`。参见[Cadente 请求验证](https://docs.sisk-framework.org/zh-cn/docs/cadente.md#request-validation)。
+
+### 已停止维护的包
+
+`Sisk.BasicAuth`、`Sisk.SslProxy` 和 `Sisk.ServiceProvider` 已不再维护，并在 NuGet 上标记为已弃用，且没有替代包。请从项目中移除它们：
+
+- 用您自己的[请求处理程序](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/request-handlers.md)替代 `Sisk.BasicAuth`，自行验证 `Authorization` 头部。
+- 用 [Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 的原生 SSL 支持替代 `Sisk.SslProxy`。
+- 用 `Sisk.HttpServer` 通过 `UsePortableConfiguration` 内置的[可移植配置](https://docs.sisk-framework.org/zh-cn/docs/extensions/service-providers.md)替代 `Sisk.ServiceProvider`。
+
+### 新特性
+
+- 通过 `Route.Match`、`RouteMatch`、`Route.IsStatic` 和 `Route.AllowRewrites` 实现[自定义路由匹配](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#custom-route-matching)，以及新的[前缀路由](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#prefix-routes)。
+- 支持 HTTP [QUERY 方法](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#query-method-routes)，使用 `MapQuery`、`Route.Query`、`[RouteQuery]` 和 `Accept-Query` 头部。
+- 通过 `HttpContext.Interlocked` 实现[原子上下文值](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/requests.md#atomic-context-values)。
+- `%{$key}` [访问日志项](https://docs.sisk-framework.org/zh-cn/docs/features/logging.md#access-log-formatting)，用于打印请求包的值；以及[安全文件写入帮助方法](https://docs.sisk-framework.org/zh-cn/docs/features/logging.md#writing-files-safely) `LogStream.SafeWriteToFile` 和 `LogStream.SafeAppendToFile`。
+- 在 Cadente 中：管道化的 keep-alive 请求、`WriteInlineContent` 与 `WriteInlineContentAsync`，以及对在 SSL 端口上收到的普通 HTTP 请求进行 HTTPS 重定向。
+- 在扩展中：参数示例和 `LlmsApiExporter.FooterText`（位于 [Sisk.Documenting](https://docs.sisk-framework.org/zh-cn/docs/extensions/api-documentation.md)），技能以及 `2026-07-28` 协议修订（位于 [Sisk.ModelContextProtocol](https://docs.sisk-framework.org/zh-cn/docs/extensions/mcp.md)），以及在 Sisk.Monitoring 仪表盘中的 HTTP 流量、延迟、路由和异常遥测。
+
+### 其他行为更改
+
+- `HttpListener` 引擎会将每个请求分派到线程池，因此慢请求不再阻塞下一个接受的连接。其 `ContextAbortedToken` 现在返回 `CancellationToken.None` 而不是抛出异常。
+- 在请求结束时以及写入日志时，由服务器处理程序抛出的异常会写入错误日志，而不是逃逸到 HTTP 引擎。参见[处理程序抛出的异常](https://docs.sisk-framework.org/zh-cn/docs/advanced/http-server-handlers.md#exceptions-thrown-by-handlers)。
+- 当允许的来源取决于请求时，CORS 响应会发送 `Vary: Origin`。
+- `%ri` 访问日志项使用请求开始时解析的客户端地址。
+- `Sisk.HttpServer` 目标为 .NET 8、.NET 9 和 .NET 10。`Sisk.Cadente` 与 `Sisk.Cadente.CoreEngine` 目标为 .NET 9 和 .NET 10，并将其调试符号以 `.snupkg` 包形式发布。
 
 ---
 
@@ -565,39 +637,72 @@ Sisk是在 MIT 许可下创建的，这意味着您可以在任何商业项目�
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.html
 
-The [Router](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.md) 是构建服务器的第一步。它负责保存 [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) 对象，这些对象是将 URL 及其方法映射到服务器执行的操作的端点。每个操作负责接收请求并向客户端返回响应。
+The [Router](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.md) 是构建服务器的第一步。它负责容纳 [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) 对象，这些对象是将 URL 及其方法映射到服务器执行的操作的端点。每个操作负责接收请求并向客户端返回响应。
 
-路由是路径表达式（“路径模式”）与它们可以监听的 HTTP 方法的配对。当向服务器发出请求时，服务器会尝试找到匹配该请求的路由，然后调用该路由的操作并将产生的响应返回给客户端。
+路由是路径表达式（“路径模式”）与其可监听的 HTTP 方法的配对。当向服务器发出请求时，服务器会尝试找到匹配该请求的路由，然后调用该路由的操作并将产生的响应返回给客户端。
 
-在 Sisk 中定义路由有多种方式：可以是静态的、动态的或自动扫描的，使用属性定义，或直接在 Router 对象中定义。
+在 Sisk 中定义路由有多种方式：可以是静态的、动态的或自动扫描的，亦可通过属性定义，或直接在 Router 对象中定义。
 
 ```cs
 Router mainRouter = new Router();
 
-// 将 GET / 路由映射到以下操作
+// maps the GET / route into the following action
 mainRouter.MapGet("/", request => {
     return new HttpResponse("Hello, world!");
 });
 ```
 
-要了解路由能够做什么，需要先了解请求能够做什么。一个 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 包含了你所需的一切。Sisk 还提供了一些额外功能，以加快整体开发。
+要了解路由能够做什么，需要先了解请求能够做什么。一个 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 将包含你所需的一切。Sisk 还提供了一些额外特性，以加快整体开发速度。
 
-对于服务器接收到的每个操作，都会调用类型为 [RouteAction](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAction.md) 的委托。该委托包含一个参数，持有一个包含所有关于服务器接收的请求的必要信息的 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md)。该委托返回的对象必须是 [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) 或通过 [implicit response types](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/responses.md#implicit-response-types) 映射到它的对象。
+对于服务器接收到的每个操作，都会调用类型为 [RouteAction](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAction.md) 的委托。该委托包含一个参数，持有一个 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md)，其中包含关于服务器收到的请求的所有必要信息。该委托返回的对象必须是 [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md) 或通过 [implicit response types](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/responses.md#implicit-response-types) 映射到它的对象。
 
-## 匹配路由
+## Matching routes
 
 当 HTTP 服务器收到请求时，Sisk 会搜索满足请求路径表达式的路由。该表达式始终在路由和请求路径之间进行测试，不考虑查询字符串。
 
-此测试没有优先级，并且仅针对单一路由。当没有路由与该请求匹配时，返回 [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) 响应给客户端。当路径模式匹配但 HTTP 方法不匹配时，返回 [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) 响应给客户端。
+第一个路径和方法匹配请求的路由会处理该请求。当没有路由匹配该请求时，返回 [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) 的响应给客户端。当路径模式匹配但 HTTP 方法不匹配时，返回 [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) 的响应给客户端。路由的测试顺序在 [matching precedence](#matching-precedence) 中描述。
 
-Sisk 会检查路由冲突的可能性以避免这些问题。定义路由时，Sisk 会查找可能与正在定义的路由冲突的路由。此测试包括检查路径和路由设置接受的方法。
+Sisk 会检查静态路由之间是否可能出现冲突。当服务器启动时，Sisk 会查找路径模式和方法重叠的静态路由，若发现则抛出异常。在同一次检查中，若有两个或更多路由共享相同的 [Route.Name](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Name.md)，Sisk 也会抛出 `ArgumentException`。这两项检查受 [Router.CheckForRouteCollisions](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CheckForRouteCollisions.md) 控制，默认启用。
 
-### 使用路径模式创建路由
+### Matching precedence
 
-对于新应用，优先使用 `Map*` 方法。它们在调用点保持 HTTP 方法可见，并匹配当前的 `Router` API。较旧的 `SetRoute` 方法仍作为兼容包装存在，但新示例应使用 `Map`、`MapGet`、`MapPost`、`MapPut`、`MapDelete`、`MapPatch`、`MapAny`、`MapOptions` 或 `MapHead`。
+每个路由要么是 **静态** 要么是 **动态**，由 [Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) 指示：
+
+- **Static routes** 严格遵循其路径模式，例如 `/users/<id>`。使用 `Map*` 方法、`Route` 实例和路由属性创建的路由都是静态的。
+- **Dynamic routes** 以自己的方式解释路径，可能匹配无法用路径模式描述的路径。[RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)、[PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)（用于 [file servers](https://docs.sisk-framework.org/zh-cn/docs/features/file-server.md)）以及 [custom matching routes](#custom-route-matching) 属于动态路由。
+
+当服务器启动时，路由器会重新排序其路由，使所有静态路由在所有动态路由之前进行测试。每个组内部保持注册顺序。这意味着静态路由始终优先于动态路由，无论它们的定义顺序如何：
 
 ```cs
-// Map* 方法是定义特定 HTTP 方法路由的常用方式。
+// dynamic: serves any GET path from the "wwwroot" directory
+mainRouter.MapFileSystem("/", "wwwroot");
+
+// static: handles GET /api/status, even though it was defined after the file server
+mainRouter.MapGet("/api/status", request => new HttpResponse("ok"));
+```
+
+在上面的示例中，文件服务器充当了所有未被静态路由处理的 GET 请求的回退。
+
+两个组在验证和转换方式上也有所不同：
+
+| | 静态路由 | 动态路由 |
+|---|---|---|
+| 匹配顺序 | 首先，按注册顺序 | 在所有静态路由之后，按注册顺序 |
+| 路由冲突检查 | 是 | 否 |
+| [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md) 是否应用 | 是 | 否 |
+
+> [!WARNING]
+> 动态路由不会进行冲突检查，因为 Sisk 无法知道它们匹配哪些路径。当两个动态路由可以匹配同一请求时，先定义的路由获胜。例如，先映射到 `/` 的文件服务器会使随后映射到 `/static` 的文件服务器不可达。
+
+> [!IMPORTANT]
+> 在 1.7 之前的版本中，路由仅按注册顺序测试，正则路由可能会优先于之后定义的静态路由。如果你的应用依赖正则路由处理同样被静态路由匹配的路径，请将该逻辑移至静态路由或缩小静态路径模式的范围。
+
+### Creating routes using path patterns
+
+对于新应用，推荐使用 `Map*` 方法。它们在调用位置即可看到 HTTP 方法，并且符合当前的 `Router` API。旧的 `SetRoute` 方法仍作为兼容包装存在，但新示例应使用 `Map`、`MapGet`、`MapPost`、`MapPut`、`MapDelete`、`MapPatch`、`MapAny`、`MapOptions` 或 `MapHead`。
+
+```cs
+// Map* methods are the usual way to define method-specific routes.
 mainRouter.MapGet("/hey/<name>", (request) =>
 {
     string name = request.RouteParameters["name"].GetString();
@@ -607,24 +712,24 @@ mainRouter.MapGet("/hey/<name>", (request) =>
 mainRouter.MapPost("/form", (request) =>
 {
     var formData = request.GetFormContent();
-    return new HttpResponse(); // 空的 200 OK
+    return new HttpResponse(); // empty 200 ok
 });
 
-// 当需要路由选项时，Map 也可以接收 Route 实例。
+// Map can also receive a Route instance when you need route options.
 mainRouter.Map(Route.Get("/image.png", (request) =>
 {
     var imageStream = File.OpenRead("image.png");
     
     return new HttpResponse()
     {
-        // StreamContent 内部
-        // 流在发送后会被释放
-        // 响应。
+        // the StreamContent inner
+        // stream is disposed after sending
+        // the response.
         Content = new StreamContent(imageStream)
     };
 }));
 
-// 多个参数
+// multiple parameters
 mainRouter.MapGet("/hey/<name>/surname/<surname>", (request) =>
 {
     string name = request.RouteParameters["name"].GetString();
@@ -636,14 +741,14 @@ mainRouter.MapGet("/hey/<name>/surname/<surname>", (request) =>
 
 [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) 属性包含了收到请求的路径变量的所有信息。
 
-服务器接收到的每个路径在执行路径模式测试之前都会被规范化，遵循以下规则：
+服务器接收到的每个路径在执行路径模式测试之前都会被规范化，规则如下：
 
-- 所有空的路径段都会被移除，例如：`////foo//bar` 会变成 `/foo/bar`。
-- 路径匹配是**区分大小写**的，除非 [Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) 被设置为 `true`。
+- 所有空段都会从路径中移除，例如：`////foo//bar` 会变为 `/foo/bar`。
+- 路径匹配 **区分大小写**，除非将 [Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md) 设置为 `true`。
 
-[Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) 和 [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) 属性返回一个 [StringValueCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValueCollection.md) 对象，其中每个索引属性返回一个非空的 [StringValue](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValue.md)，可用作 option/monad 将其原始值转换为受管理的对象。
+[Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) 和 [RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) 属性返回一个 [StringValueCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValueCollection.md) 对象，其中每个索引属性返回一个非空的 [StringValue](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringValue.md)，可用作选项/单子，将其原始值转换为受管理的对象。
 
-下面的示例读取路由参数 “id” 并从中获取一个 `Guid`。如果参数不是有效的 Guid，则会抛出异常；如果服务器未处理 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md)，则会向客户端返回 500 错误。
+下面的示例读取路由参数 “id”，并从中获取一个 `Guid`。如果参数不是有效的 Guid，会抛出异常；如果服务器未处理 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md)，则返回 500 错误给客户端。
 
 ```cs
 mainRouter.MapGet("/user/<id>", (request) =>
@@ -654,20 +759,20 @@ mainRouter.MapGet("/user/<id>", (request) =>
 ```
 
 > [!NOTE]
-> 路径的尾部 `/` 在请求和路由路径中都会被忽略，也就是说，如果你尝试访问定义为 `/index/page` 的路由，也可以使用 `/index/page/` 进行访问。
+> 路径的尾部 `/` 在请求路径和路由路径中都会被忽略，也就是说，如果你尝试访问定义为 `/index/page` 的路由，同样可以使用 `/index/page/` 进行访问。
 >
-> 你也可以通过启用 [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) 来强制 URL 以 `/` 结尾。
+> 你也可以通过启用 [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) 强制 URL 以 `/` 结尾。
 
-### 使用类实例创建路由
+### Creating routes using class instances
 
-你也可以使用属性 [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md) 通过反射动态定义路由。这样，类的实例中实现了该属性的方法将在目标路由器中定义其路由。
+你也可以使用属性 [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md) 通过反射动态定义路由。这样，类的实例中实现了该属性的方法将在目标路由器中定义路由。
 
-要将方法定义为路由，必须使用 [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md) 标记，例如该属性本身或 [RouteGetAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteGetAttribute.md)。方法可以是 static、实例、public 或 private。需要从对象映射实例和静态路由方法时使用 `MapInstance`。只想从类型映射静态路由方法时使用 `MapType`。
+要将方法定义为路由，必须使用 [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md) 标记，例如该属性本身或 [RouteGetAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteGetAttribute.md)。方法可以是 static、实例、public 或 private。希望从对象映射实例和静态路由方法时使用 `MapInstance`。希望仅从类型映射静态路由方法时使用 `MapType`。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
 {
-    // 将匹配 GET /
+    // will match GET /
     [RouteGet]
     HttpResponse Index(HttpRequest request)
     {
@@ -676,7 +781,7 @@ public class MyController
         return res;
     }
     
-    // 静态方法也适用
+    // static methods works too
     [RouteGet("/hello")]
     static HttpResponse Hello(HttpRequest request)
     {
@@ -687,37 +792,30 @@ public class MyController
 }
 ```
 
-下面的代码会将 `MyController` 的 `Index` 和 `Hello` 方法都定义为路由，因为两者都被标记为路由，并且提供了类的实例而不是类型。如果提供的是类型，则只会定义静态方法。
+下面的代码会将 `MyController` 的 `Index` 与 `Hello` 方法都定义为路由，因为两者都被标记为路由，并且提供了类的实例，而不是类型。如果提供的是类型，则仅会定义静态方法。
 
 ```cs
 var myController = new MyController();
 mainRouter.MapInstance(myController);
 ```
 
-若只想映射类型的静态路由方法，使用：
+若只想映射类型中的静态路由方法，使用：
 
 ```cs
 mainRouter.MapType<MyController>();
 ```
 
-自 Sisk 0.16 版本起，可以启用 AutoScan，自动搜索实现 `RouterModule` 的用户自定义类并将其自动关联到路由器。AOT 编译不支持此功能。
+自 Sisk 0.16 版本起，可启用 AutoScan，自动搜索实现了 `RouterModule` 的用户自定义类并将其自动关联到路由器。AOT 编译不支持此功能。
 
 ```cs
 mainRouter.AutoScanModules<ApiController>();
 ```
 
-上述指令会搜索所有实现 `ApiController` 的类型，但**不包括该类型本身**。两个可选参数指示该方法如何搜索这些类型。第一个参数表示搜索这些类型的程序集，第二个参数指示这些类型的定义方式。
+上述指令会搜索所有实现了 `ApiController` 的类型，但 **不包括该类型本身**。两个可选参数指示方法搜索这些类型的方式。第一个参数暗示搜索的程序集，第二个参数指示类型的定义方式。
 
-## 正则路由
+## Regex routes
 
-如果不想使用默认的 HTTP 路径匹配方法，可以将路由标记为使用正则表达式解释。
-
-```cs
-Route indexRoute = new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", IndexPage);
-mainRouter.Map(indexRoute);
-```
-
-或使用 [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) 类：
+如果不想使用默认的 HTTP 路径匹配方式，可以使用 [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) 类将路径解释为正则表达式来定义路由。正则路由属于 [dynamic routes](#matching-precedence)。
 
 ```cs
 mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
@@ -726,7 +824,7 @@ mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
 }));
 ```
 
-你还可以将正则模式中的捕获组写入 [HttpRequest.RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md) 内容：
+你还可以将正则模式中的捕获组写入 [HttpRequest.RouteParameters](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RouteParameters.md)：
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -740,11 +838,93 @@ public class MyController
 }
 ```
 
-## 前缀路由
+> [!NOTE]
+> 正则表达式不会自动锚定：例如 `/uploads` 也会匹配 `/files/uploads/a`。使用 `^` 和 `$` 可匹配完整路径。
 
-你可以使用 [RoutePrefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RoutePrefixAttribute.md) 属性为类或模块中的所有路由添加前缀，并将前缀设为字符串。
+> [!IMPORTANT]
+> 自 Sisk 1.7 起，`Route.UseRegex` 属性不再可设置。该属性已废弃，仅用于报告路由是否为 [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md)。路由属性中的 `UseRegex`（如 `[Route(RouteMethod.Get, "...", UseRegex = true)]`）以及 `[RegexRoute]` 属性仍然有效。
 
-下面的示例使用 BREAD 架构（Browse、Read、Edit、Add 和 Delete）：
+要迁移使用 `Route.UseRegex` 创建的正则路由，请改为使用 `RegexRoute`：
+
+```cs
+// before 1.7
+mainRouter.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+// 1.7 and later
+mainRouter.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+```
+
+## Prefix routes
+
+[PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) 匹配其路径以及其下的所有嵌套路径，比较完整的路径段。它是 [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md) 使用的路由。前缀路由属于 [dynamic routes](#matching-precedence)。
+
+```cs
+// matches /docs, /docs/ and /docs/any/nested/path, but not /docsfoo
+mainRouter.Map(new PrefixRoute(RouteMethod.Get, "/docs", null, request =>
+{
+    return new HttpResponse($"Requested {request.Path}");
+}, null));
+```
+
+## Custom route matching
+
+通过继承 [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) 并重写 [Route.Match](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Match.md) 可以创建自定义匹配规则。该方法接收请求路径和正在匹配该路由的路由器，并返回一个包含结果以及可选捕获路由参数的 [RouteMatch](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.md)。
+
+路由器仅在 `Match` 成功后才会验证 HTTP 方法，因此 `Match` 应仅测试路径。这保证了 [405 Method Not Allowed](#method-not-allowed-405-callback-handler) 和 `OPTIONS` 响应在自定义路由中仍然有效。
+
+```cs {title="Routing/ExtensionRoute.cs"}
+// matches any path ending with the given file extension, such as /reports/2024.csv
+public sealed class ExtensionRoute : Route
+{
+    public ExtensionRoute(string extension, RouteAction action)
+        : base(RouteMethod.Get, extension, action)
+    {
+    }
+
+    // this route does not follow a path pattern
+    public override bool IsStatic => false;
+
+    // the path is not a path pattern, so it cannot be redirected to its trailing-slash form
+    public override bool AllowRewrites => false;
+
+    public override RouteMatch Match(string requestPath, Router router)
+    {
+        StringComparison comparison = router.MatchRoutesIgnoreCase
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!requestPath.EndsWith(Path, comparison))
+            return RouteMatch.NotMatched;
+
+        var parameters = new NameValueCollection
+        {
+            ["file"] = requestPath[..^Path.Length]
+        };
+        return new RouteMatch(true, parameters);
+    }
+}
+```
+
+```cs
+mainRouter.Map(new ExtensionRoute(".csv", request =>
+{
+    string file = request.RouteParameters["file"].GetString();
+    return new HttpResponse($"Exporting {file} as CSV");
+}));
+```
+
+在重写 `Match` 时，请注意：
+
+- 当路由不严格遵循路径模式时，覆盖 [Route.IsStatic](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.IsStatic.md) 并返回 `false`。否则，路由器在检查冲突和应用 [Router.Prefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.Prefix.md) 时会将其 `Path` 当作路径模式，可能导致错误的冲突或无效路径。
+- 当路由路径无法通过 [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) 重定向到其尾部斜杠形式时，覆盖 [Route.AllowRewrites](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AllowRewrites.md) 并返回 `false`。
+- `Match` 会在每个到达该路由的请求上被调用，可能会被多个线程并发调用。路由不匹配时应避免分配，并确保任何缓存状态是线程安全的。对不成功的匹配返回 [RouteMatch.NotMatched](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMatch.NotMatched.md)。
+- 通过 `router` 参数遵循 [Router.MatchRoutesIgnoreCase](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase.md)。
+
+## Prefixing routes
+
+可以使用 [RoutePrefix](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RoutePrefixAttribute.md) 属性为类或模块中的所有路由添加前缀，并将前缀设为字符串。
+
+下面的示例展示了 BREAD 架构（Browse, Read, Edit, Add and Delete）：
 
 ```cs {title="Controller/Api/UsersController.cs"}
 [RoutePrefix("/api/users")]
@@ -787,24 +967,25 @@ public class UsersController
 }
 ```
 
-在上述示例中，省略了 HttpResponse 参数，转而通过全局上下文 [HttpContext.Current](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Current.md) 使用。更多内容请参见下节。
+在上述示例中，省略了 HttpResponse 参数，转而通过全局上下文 [HttpContext.Current](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Current.md) 使用。后续章节将进一步说明。
 
-## 没有请求参数的路由
+## Routes without request parameter
 
-路由可以在没有 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 参数的情况下定义，并仍然能够在请求上下文中获取请求及其组件。这里考虑一个抽象类 `ControllerBase`，它作为 API 所有控制器的基础，并提供 `Request` 属性以获取当前的 [HttpRequest]。
+路由可以在没有 [HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 参数的情况下定义，并仍然能够在请求上下文中获取请求及其组件。下面考虑一个抽象类 `ControllerBase`，它作为 API 所有控制器的基础，并提供 `Request` 属性以获取当前的 [HttpRequest]。
 
 ```cs {title="Controller/ControllerBase.cs"}
 public abstract class ControllerBase
 {
-    // 从当前线程获取请求
+    // gets the request from the current thread
     public HttpRequest Request { get => HttpContext.Current.Request; }
     
-    // 以下代码在调用时，从当前 HTTP 会话获取数据库，若不存在则创建一个新的
+    // the line below, when called, gets the database from the current HTTP session,
+    // or creates a new one if it doesn't exist
     public DbContext Database { get => HttpContext.Current.RequestBag.GetOrAdd<DbContext>(); }
 }
 ```
 
-并让所有子类能够在不传入请求参数的情况下使用路由语法：
+所有子类均可在不使用请求参数的情况下使用路由语法：
 
 ```cs {title="Controller/UsersController.cs"}
 [RoutePrefix("/api/users")]
@@ -813,7 +994,7 @@ public class UsersController : ControllerBase
     [RoutePost]
     public async Task<HttpResponse> Create()
     {
-        // 从当前请求读取 JSON 数据
+        // reads the JSON data from the current request
         UserCreationDto? user = await Request.GetJsonContentAsync<UserCreationDto>();
         ...
         Database.Users.Add(user);
@@ -823,56 +1004,83 @@ public class UsersController : ControllerBase
 }
 ```
 
-更多关于当前上下文和依赖注入的细节，请参见 [dependency injection](https://docs.sisk-framework.org/zh-cn/docs/features/instancing.md) 教程。
+更多关于当前上下文和依赖注入的细节，请参阅 [dependency injection](https://docs.sisk-framework.org/zh-cn/docs/features/instancing.md) 教程。
 
-## 任意方法路由
+## Any method routes
 
-你可以定义仅通过路径匹配而跳过 HTTP 方法的路由。这在路由回调内部进行方法验证时非常有用。
+你可以定义仅通过路径匹配而忽略 HTTP 方法的路由。这在需要在路由回调内部进行方法验证时非常有用。
 
 ```cs
-// 将匹配任意 HTTP 方法的 /
+// will match / on any HTTP method
 mainRouter.MapAny("/", callbackFunction);
 ```
 
-## 任意路径路由
+[RouteMethod.Any](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) 包含 `GET`、`POST`、`PUT`、`PATCH`、`DELETE`、`QUERY`、`HEAD` 和 `OPTIONS`。
 
-任意路径路由会测试 HTTP 服务器收到的任何路径，前提是路由方法也被测试。如果路由方法是 `RouteMethod.Any` 且路由在路径表达式中使用了 [Route.AnyPath](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AnyPath.md)，则该路由将监听 HTTP 服务器的所有请求，且不能再定义其他路由。
+## QUERY method routes
+
+Sisk 支持 HTTP `QUERY` 方法，这是一种安全且幂等的方式，将查询放在请求体中。使用 [Router.MapQuery](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapQuery.md)、[Route.Query](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.Query.md)、[RouteMethod.Query](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) 或 [RouteQuery](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteQueryAttribute.md) 属性来定义这些路由：
 
 ```cs
-// 以下路由将匹配所有 POST 请求
+mainRouter.MapQuery("/search", request =>
+{
+    string filter = request.Body;
+    return new HttpResponse($"Searching for {filter}");
+});
+```
+
+```cs {title="Controller/SearchController.cs"}
+public class SearchController
+{
+    [RouteQuery("/products")]
+    static HttpResponse SearchProducts(HttpRequest request)
+    {
+        return new HttpResponse($"Searching for {request.Body}");
+    }
+}
+```
+
+`Accept-Query` 头部用于声明在 `QUERY` 请求中接受的媒体类型，可通过 [HttpHeaderCollection.AcceptQuery](https://docs.sisk-framework.org/api/Sisk.Core.Entity.HttpHeaderCollection.AcceptQuery.md) 和 [HttpKnownHeaderNames.AcceptQuery](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpKnownHeaderNames.AcceptQuery.md) 访问。
+
+## Any path routes
+
+任意路径路由会测试 HTTP 服务器收到的任何路径，前提是路由方法也被测试。如果路由方法是 `RouteMethod.Any` 且路由在路径表达式中使用了 [Route.AnyPath](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.AnyPath.md)，则该路由会监听所有来自 HTTP 服务器的请求，且不能再定义其他路由。
+
+```cs
+// the following route will match all POST requests
 mainRouter.Map(RouteMethod.Post, Route.AnyPath, callbackFunction);
 ```
 
-## 忽略大小写的路由匹配
+## Ignore case route matching
 
-默认情况下，路由与请求的解释是区分大小写的。要使其忽略大小写，请启用此选项：
+默认情况下，路由与请求的匹配是区分大小写的。若要忽略大小写，请启用此选项：
 
 ```cs
 mainRouter.MatchRoutesIgnoreCase = true;
 ```
 
-这也会为使用正则匹配的路由启用 `RegexOptions.IgnoreCase` 选项。
+这同样会为正则路由启用 `RegexOptions.IgnoreCase`，并为前缀路由启用不区分大小写的比较。
 
-## 未找到 (404) 回调处理程序
+## Not Found (404) callback handler
 
-你可以为请求未匹配到任何已知路由时创建自定义回调。
+你可以为未匹配到任何已知路由的请求创建自定义回调。
 
 ```cs
 mainRouter.NotFoundErrorHandler = () =>
 {
     return new HttpResponse(404)
     {
-        // 自 v0.14 起
+        // Since v0.14
         Content = new HtmlContent("<h1>Not found</h1>")
-        // 旧版本
+        // older versions
         Content = new StringContent("<h1>Not found</h1>", Encoding.UTF8, "text/html")
     };
 };
 ```
 
-## 方法不允许 (405) 回调处理程序
+## Method not allowed (405) callback handler
 
-你也可以为请求匹配路径但不匹配方法时创建自定义回调。
+你也可以为路径匹配但方法不匹配的请求创建自定义回调。
 
 ```cs
 mainRouter.MethodNotAllowedErrorHandler = (context) =>
@@ -884,23 +1092,23 @@ mainRouter.MethodNotAllowedErrorHandler = (context) =>
 };
 ```
 
-## 错误处理
+## Error Handling
 
-在请求生命周期内（从前置执行请求处理程序、通过路由操作、到后置执行请求处理程序和数值处理程序）可能会抛出异常。这些异常由以下机制管理：
+在请求生命周期内（从预执行请求处理程序、通过路由操作、到后执行请求处理程序和数值处理程序）可能会抛出异常。这些异常由以下机制管理：
 
-- 如果 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 为 `true`，异常会正常抛出且不会被 Sisk 捕获，如果异常未被捕获，HTTP 服务器可能会中断。
-- 如果 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 为 `false`，异常会被 Sisk 捕获并处理。随后，如果已定义 `Router.CallbackErrorHandler`，它将使用捕获的异常和请求上下文被调用，并且**不会**转发到标准错误输出。如果未定义 `Router.CallbackErrorHandler`，异常将转发到标准错误输出，客户端将收到 HTTP 500 错误响应。如果未定义标准错误输出，错误将被静默忽略。
+- 如果 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 为 `true`，异常会正常抛出，Sisk 不会捕获，且如果未捕获异常，HTTP 服务器可能会中断。
+- 如果 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 为 `false`，异常会被 Sisk 捕获并处理。随后，如果已定义 `Router.CallbackErrorHandler`，它会使用捕获的异常和请求上下文被调用，并且 **不会** 转发到标准错误输出。如果未定义 `Router.CallbackErrorHandler`，异常会转发到标准错误输出，客户端将收到 HTTP 500 错误响应。如果未定义标准错误输出，错误将被静默忽略。
 
-注意：在 `Router.CallbackErrorHandler` 中，你可以设置错误日志、访问日志、两者或都不记录的日志模式，并修改默认的日志写入行为：
+注意：在 `Router.CallbackErrorHandler` 中，你可以设置错误日志、访问日志、两者或都不记录的模式，并修改默认的日志写入行为：
 
 ```csharp
 router.CallbackErrorHandler = (ex, ctx) =>
 {
-    ctx.LogMode = LogOutput.Both; // 覆盖日志模式，使错误同时记录在访问日志和错误日志中
+    ctx.LogMode = LogOutput.Both; // override log mode to log the error in both access and error logs
 }
 ```
 
-## 内部错误处理程序
+## Internal error handler
 
 路由回调在服务器执行期间可能抛出错误。如果未正确处理，HTTP 服务器的整体功能可能会被终止。路由器提供了一个回调，用于在路由回调失败时防止服务中断。
 
@@ -922,20 +1130,20 @@ mainRouter.CallbackErrorHandler = (ex, context) =>
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/fundamentals/request-handlers.html
 
-请求处理程序，也称为“中间件”，是在路由器上执行请求之前或之后运行的函数。它们可以在每个路由或每个路由器上定义。
+请求处理程序，也称为“中间件”，是会在路由器执行请求之前或之后运行的函数。它们可以在每个路由或每个路由器上定义。
 
 请求处理程序有两种类型：
 
-- **BeforeResponse**：定义请求处理程序将在调用路由器操作之前执行。
-- **AfterResponse**：定义请求处理程序将在调用路由器操作之后执行。在此上下文中发送 HTTP 响应将覆盖路由器的操作响应。
+- **BeforeResponse**：表示请求处理程序将在调用路由器操作之前执行。
+- **AfterResponse**：表示请求处理程序将在调用路由器操作之后执行。在此上下文中发送 HTTP 响应将覆盖路由器的操作响应。
 
-两种请求处理程序都可以覆盖实际的路由器回调函数响应。顺便说一下，请求处理程序可用于验证请求，例如身份验证、内容或任何其他信息，如存储信息、日志或其他可在响应前后执行的步骤。
+两种请求处理程序都可以覆盖实际的路由回调函数的响应。顺便说一下，请求处理程序可用于验证请求，例如身份验证、内容或其他信息，也可以用于存储信息、日志或在响应前后执行的其他步骤。
 
 ![](https://docs.sisk-framework.org/assets/img/requesthandlers1.png)
 
-通过这种方式，请求处理程序可以中断所有执行并在完成循环之前返回响应，丢弃过程中的其他所有内容。
+通过这种方式，请求处理程序可以中断所有执行，并在完成循环之前返回响应，从而在过程中丢弃其他所有内容。
 
-示例：假设用户身份验证请求处理程序未对其进行身份验证。它将阻止请求生命周期继续并导致挂起。如果这种情况发生在第二个位置的请求处理程序中，则第三个及之后的处理程序将不会被评估。
+示例：假设用户身份验证请求处理程序未能对其进行身份验证。它将阻止请求生命周期继续，并导致挂起。如果这种情况发生在第二个位置的请求处理程序中，则第三个及之后的处理程序将不会被评估。
 
 ![](https://docs.sisk-framework.org/assets/img/requesthandlers2.png)
 
@@ -964,11 +1172,23 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-在上面的示例中，我们指出如果请求中存在 `Authorization` 头部，则应继续执行，下一个请求处理程序或路由器回调将被调用，以后者为准。如果请求处理程序通过其属性 [ExecutionMode](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode.md) 在响应之后执行并返回非 null 值，它将覆盖路由器的响应。
+在上面的示例中，我们指出如果请求中存在 `Authorization` 头部，则应继续执行，调用下一个请求处理程序或路由器回调，取决于哪个在后面。如果请求处理程序通过其属性 [ExecutionMode](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode.md) 在响应之后执行并返回非 null 值，它将覆盖路由器的响应。
 
-每当请求处理程序返回 `null` 时，表示请求必须继续，调用下一个对象，或循环以路由器的响应结束。
+每当请求处理程序返回 `null` 时，表示请求必须继续，调用下一个对象，或者循环以路由器的响应结束。
 
-如果你继承内置的 [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md) 类，可以返回 `Next()` 来明确表达此意图：
+> [!WARNING]
+> 请求处理程序实例只会创建一次，并在它处理的所有请求之间共享，包括并发请求。**绝不要在请求处理程序类本身中存储单个请求的状态**（如当前用户、已解析的令牌或计时器等字段或属性），因为这些值会泄漏到其他请求中。应改为将每个请求的值存储在 `HttpContext` 的 [RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 中：
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // 错误：this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
+
+如果你继承自内置的 [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md) 类，可以返回 `Next()` 来明确表达此意图：
 
 ```cs
 public class AuthenticateUserRequestHandler : RequestHandler
@@ -983,7 +1203,7 @@ public class AuthenticateUserRequestHandler : RequestHandler
 }
 ```
 
-对于需要 I/O 的处理程序，继承自 [AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md)：
+对于需要 I/O 的处理程序，请继承自 [AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md)：
 
 ```cs
 public class LoadUserRequestHandler : AsyncRequestHandler
@@ -1014,15 +1234,15 @@ var requireJson = RequestHandler.Create((request, context) =>
 
 ## 将请求处理程序关联到单个路由
 
-你可以为路由定义一个或多个请求处理程序。
+你可以为一个路由定义一个或多个请求处理程序。
 
 ```cs {title="Router.cs"}
 mainRouter.Map(RouteMethod.Get, "/", IndexPage, new IRequestHandler[]
 {
-    new AuthenticateUserRequestHandler(),     // before request handler
-    new ValidateJsonContentRequestHandler(),  // before request handler
-    //                                        -- method IndexPage will be executed here
-    new WriteToLogRequestHandler()            // after request handler
+    new AuthenticateUserRequestHandler(),     // 前置请求处理程序
+    new ValidateJsonContentRequestHandler(),  // 前置请求处理程序
+    //                                        -- 方法 IndexPage 将在此执行
+    new WriteToLogRequestHandler()            // 后置请求处理程序
 });
 ```
 
@@ -1066,7 +1286,7 @@ public class MyController
 }
 ```
 
-请注意，需要传递所需的请求处理程序类型，而不是对象实例。这样，请求处理程序将由路由器解析器实例化。你可以使用 [ConstructorArguments](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments.md) 属性在类构造函数中传递参数。
+请注意，需要传递所需的请求处理程序类型，而不是对象实例。这样，请求处理程序将由路由解析器实例化。你可以使用 [ConstructorArguments](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments.md) 属性在类构造函数中传递参数。
 
 示例：
 
@@ -1080,7 +1300,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-你也可以创建实现 RequestHandler 的自定义属性：
+你也可以创建自己的实现 RequestHandler 的属性：
 
 ```cs {title="Middleware/Attributes/AuthenticateAttribute.cs"}
 public class AuthenticateAttribute : RequestHandlerAttribute
@@ -1092,7 +1312,7 @@ public class AuthenticateAttribute : RequestHandlerAttribute
 }
 ```
 
-并像下面这样使用：
+并这样使用：
 
 ```cs {title="Controller/MyController.cs"}
 [Authenticate]
@@ -1106,7 +1326,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## 绕过全局请求处理程序
 
-在路由上定义全局请求处理程序后，你可以在特定路由上忽略此请求处理程序。
+在路由上定义全局请求处理程序后，你可以在特定路由上忽略该请求处理程序。
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -1119,8 +1339,8 @@ Route publicRoute = Route.Get("/", IndexPage);
 publicRoute.Name = "My route";
 publicRoute.BypassGlobalRequestHandlers = new IRequestHandler[]
 {
-    myRequestHandler,                    // ok: the same instance of what is in the global request handlers
-    new AuthenticateUserRequestHandler() // wrong: will not skip the global request handler
+    myRequestHandler,                    // ok：与全局请求处理程序中相同的实例
+    new AuthenticateUserRequestHandler() // 错误：不会跳过全局请求处理程序
 };
 
 mainRouter.Map(publicRoute);
@@ -1135,15 +1355,15 @@ mainRouter.Map(publicRoute);
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/fundamentals/requests.html
 
-请求是表示 HTTP 请求消息的结构体。[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 对象包含了在整个应用程序中处理 HTTP 消息的实用函数。
+请求是表示 HTTP 请求消息的结构体。[HttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.md) 对象包含在整个应用程序中处理 HTTP 消息的实用函数。
 
-一个 HTTP 请求由方法、路径、版本、头部和正文组成。
+HTTP 请求由方法、路径、版本、头部和正文组成。
 
 在本文档中，我们将教您如何获取这些元素。
 
 ## 获取请求方法
 
-要获取收到的请求的方法，可以使用 Method 属性：
+要获取收到的请求的方法，可以使用 `Method` 属性：
 
 ```cs
 static HttpResponse Index(HttpRequest request)
@@ -1160,7 +1380,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## 获取请求 URL 组件
 
-您可以通过请求的某些属性获取 URL 的各种组件。以下示例使用的 URL 为：
+您可以通过请求的某些属性从 URL 中获取各种组件。以下示例使用的 URL 为：
 
 ```
 http://localhost:5000/user/login?email=foo@bar.com
@@ -1173,15 +1393,15 @@ http://localhost:5000/user/login?email=foo@bar.com
 | [FullUrl](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.FullUrl.md) | 获取完整的 URL 请求字符串。 | `http://localhost:5000/user/login?email=foo@bar.com` |
 | [Host](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Host.md) | 获取请求主机。 | `localhost` |
 | [Authority](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Authority.md) | 获取请求主机和端口。 | `localhost:5000` |
-| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | 获取请求查询字符串。 | `?email=foo@bar.com` |
+| [QueryString](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.QueryString.md) | 获取请求查询。 | `?email=foo@bar.com` |
 | [Query](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Query.md) | 以命名值集合的形式获取请求查询。 | `{StringValueCollection object}` |
-| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | 判断请求是否使用 SSL（true）或未使用（false）。 | `false` |
+| [IsSecure](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsSecure.md) | 确定请求是否使用 SSL（true）或未使用（false）。 | `false` |
 
-您也可以使用 [HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) 属性，它将上述所有信息合并在一个对象中。
+您也可以使用 [HttpRequest.Uri](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Uri.md) 属性，它将上述所有信息包含在一个对象中。
 
 ## 请求元数据和取消
 
-Sisk 还会为每个请求附加操作元数据。这些属性对日志、追踪、本地化、诊断以及长时间运行的操作非常有用：
+Sisk 还会为每个请求附加运行时元数据。这些属性对日志、追踪、本地化、诊断以及长时间运行的操作非常有用：
 
 | 属性或方法 | 用途 |
 | --- | --- |
@@ -1189,42 +1409,56 @@ Sisk 还会为每个请求附加操作元数据。这些属性对日志、追踪
 | [RequestedAt](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestedAt.md) | Sisk 创建请求对象的时间点。 |
 | [RemoteAddress](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RemoteAddress.md) | 从连接解析得到的客户端地址，或来自您的 [ForwardingResolver](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md)。 |
 | [Culture](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Culture.md) | 从 `Accept-Language` 解析得到的最佳语言区域，若未匹配则回退到当前语言区域。 |
-| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | 当客户端断开连接时（如果配置的 HTTP 引擎支持）发出的取消令牌。 |
-| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | 在请求处理程序和路由操作之间共享的键/值存储。 |
+| [DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) | 当客户端断开连接时（若配置的 HTTP 引擎支持）发出信号的取消令牌。 |
+| [Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) | 在请求处理程序和路由操作之间共享的类型化键/值存储。 |
 | [GetRawHttpRequest](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRawHttpRequest.md) | 用于诊断的请求文本表示。 |
 
 ## 获取请求正文
 
-某些请求包含正文，例如表单、文件或 API 事务。您可以通过以下属性获取请求正文：
+某些请求包含正文，例如表单、文件或 API 事务。您可以通过以下属性获取请求的正文：
 
 ```cs
-// 将请求正文作为字符串获取，使用请求的编码作为解码器
+// 将请求正文获取为字符串，使用请求的编码作为解码器
 string body = request.Body;
 
-// 或者获取字节数组
+// 或以字节数组获取
 byte[] bodyBytes = request.RawBody;
 
-// 或者直接流式读取
+// 或者，你可以以流的方式获取。
 Stream requestStream = request.GetRequestStream();
 
-// 或者异步读取正文
+// 或异步读取正文
 Memory<byte> bodyMemory = await request.GetBodyContentsAsync();
 ```
 
-也可以通过属性 [HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md) 判断请求是否有正文，以及通过 [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md) 判断 HTTP 服务器是否已完整接收远端的内容。
+也可以使用属性 [HasContents](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.HasContents.md) 判断请求是否包含正文，以及使用 [IsContentAvailable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.IsContentAvailable.md) 判断 HTTP 服务器是否已完整接收来自远端的内容。
 
-`GetRequestStream` 只能读取一次。如果使用此方法读取，`RawBody` 和 `Body` 的值也将不可用。请求流在请求上下文结束时会自动释放，无需手动 `Dispose`。此外，您可以使用 [HttpRequest.RequestEncoding](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestEncoding.md) 属性获取用于手动解码请求的最佳编码。
+不能多次通过 `GetRequestStream` 读取请求内容。若使用此方法读取，`RawBody` 和 `Body` 的值也将不可用。无需在请求上下文中手动释放请求流，因为它会在创建它的 HTTP 会话结束时被释放。同时，你可以使用 [HttpRequest.RequestEncoding](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RequestEncoding.md) 属性获取最佳编码，以手动解码请求。
 
-服务器对读取请求内容有大小限制，这同样适用于 [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) 和 [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md)。这些属性会将整个输入流复制到本地缓冲区，大小等同于 [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md)。
+服务器对读取请求内容有大小限制，适用于 [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) 和 [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md)。这些属性会将整个输入流复制到与 [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md) 相同大小的本地缓冲区。
 
-如果发送的内容超过用户配置的 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md)，服务器会返回 413 Content Too Large 响应。若未配置限制或限制过大，当客户端发送的内容超过 [Int32.MaxValue](https://learn.microsoft.com/en-us/dotnet/api/system.int32.maxvalue)（约 2 GB）且尝试通过上述属性访问时，服务器会抛出 [OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception?view=net-8.0)。此时仍可通过流式方式处理内容。
+请求内容受 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) 限制，自 Sisk 1.7 起默认 100 MB（早期版本为 `0`，即无限制）。限制的适用方式如下：
+
+- 如果请求声明的 `Content-Length` 超过限制，服务器将在路由调用前返回 `413 Content Too Large` 响应。
+- 对于未声明长度的分块或流式正文，在读取时会进行检查。通过 [RawBody]、[Body] 或 [GetRequestStream] 返回的流读取超出限制时会抛出 [InsufficientMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.insufficientmemoryexception)，导致返回 `500 Internal Server Error`，除非你的代码或 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 处理该异常。
+- 同一限制也是接收的 [WebSocket](https://docs.sisk-framework.org/zh-cn/docs/features/websockets.md) 消息的最大大小。
+
+将属性设为 `0` 可移除限制：
+
+```cs
+using var app = HttpServer.CreateBuilder()
+    .UseConfiguration(config => config.MaximumContentLength = 0)
+    .Build();
+```
+
+即使未配置限制，`Body` 和 `RawBody` 也无法缓冲超过 [Array.MaxLength](https://learn.microsoft.com/en-us/dotnet/api/system.array.maxlength)（约 2 GB）的内容，访问时会抛出异常。仍可通过流式处理更大的内容。
 
 > [!NOTE]
-> 虽然 Sisk 允许这样做，但始终建议遵循 HTTP 语义，在不允许的请求方法中不要获取或提供内容。请阅读 [RFC 9110 “HTTP Semantics”](https://httpwg.org/spec/rfc9110.html)。
+> 虽然 Sisk 允许这样做，但始终建议遵循 HTTP 语义来构建应用程序，避免在不允许的请求方法中获取或提供内容。阅读 [RFC 9110 “HTTP Semantics”](https://httpwg.org/spec/rfc9110.html)。
 
 ## 读取 JSON 请求
 
-对于 JSON API，建议使用内置的 JSON 辅助方法，而不是手动读取 `Body` 并反序列化。它们使用 [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) 并默认使用 [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md)。
+对于 JSON API，建议使用内置的 JSON 辅助方法，而不是读取 `Body` 并手动反序列化。它们使用 [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) ，默认使用 [HttpRequest.DefaultJsonSerializerOptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions.md)。
 
 ```cs
 public record CreateUserRequest(string Name, string Email);
@@ -1239,7 +1473,7 @@ router.MapPost("/users", (HttpRequest request) =>
 });
 ```
 
-在已经是异步路由或希望在取消时停止反序列化的情况下，使用异步重载：
+在已经是异步路由或希望请求取消能够停止反序列化时，请使用异步重载：
 
 ```cs
 router.MapPost("/users", async (HttpRequest request) =>
@@ -1254,7 +1488,7 @@ router.MapPost("/users", async (HttpRequest request) =>
 });
 ```
 
-您可以为特定端点传入自定义的 [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions)：
+可以为特定端点传入自定义的 [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions)：
 
 ```cs
 var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -1279,13 +1513,13 @@ CreateUserRequest? body =
         request.DisconnectToken);
 ```
 
-JSON 辅助方法同样遵循“一次读取”规则：在 Sisk 通过 `GetJsonContent`、`GetJsonContentAsync`、`Body` 或 `RawBody` 读取请求流后，您不能再通过 `GetRequestStream()` 读取相同的正文。
+相同的“一次读取”规则适用于 JSON 辅助方法：在 Sisk 通过 `GetJsonContent`、`GetJsonContentAsync`、`Body` 或 `RawBody` 读取请求流后，之后不能再通过 `GetRequestStream()` 读取相同的正文。
 
 ## 获取请求上下文
 
-HTTP Context 是 Sisk 专有的对象，用于存储 HTTP 服务器、路由、路由器和请求处理程序的信息。它可以帮助您在对象难以组织的环境中保持清晰。
+HTTP Context 是 Sisk 专有的对象，用于存储 HTTP 服务器、路由、路由器和请求处理程序的信息。你可以使用它在这些对象难以组织的环境中进行管理。
 
-您可以使用静态方法 `HttpContext.GetCurrentContext()` 获取当前正在执行的 [HttpContext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.md)。该方法返回当前线程正在处理的请求的上下文。
+可以使用静态方法 `HttpContext.GetCurrentContext()` 获取当前正在执行的 [HttpContext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.md)。该方法返回当前线程中正在处理的请求的上下文。
 
 ```cs
 HttpContext context = HttpContext.GetCurrentContext();
@@ -1293,19 +1527,19 @@ HttpContext context = HttpContext.GetCurrentContext();
 
 ### 日志模式
 
-[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) 属性允许您控制当前请求的日志行为。您可以为特定请求启用或禁用日志，覆盖默认的服务器配置。
+[HttpContext.LogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.LogMode.md) 属性允许你控制当前请求的日志行为。可以为特定请求启用或禁用日志，覆盖默认的服务器配置。
 
 ```cs
-// 为此请求禁用日志
+// Disable logging for this request
 context.LogMode = LogOutputMode.None;
 ```
 
 ### 请求包
 
-[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 对象保存了从一个请求处理程序传递到另一个点的信息，并可在最终目的地消费。该对象也可被在路由回调之后运行的请求处理程序使用。
+[RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 对象包含在请求处理程序之间传递的存储信息，可在最终目标处使用。该对象也可被路由回调之后运行的请求处理程序使用。
 
 > [!TIP]
-> 此属性也可以通过 [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) 访问。
+> 此属性也可以通过 [HttpRequest.Bag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Bag.md) 属性访问。
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -1346,9 +1580,9 @@ public class MyController
 }
 ```
 
-您也可以使用 `Bag.Set()` 与 `Bag.Get()` 辅助方法按类型单例获取或设置对象。
+你也可以使用 `Bag.Set()` 和 `Bag.Get()` 辅助方法按类型单例获取或设置对象。
 
-`TypedValueDictionary` 类同样提供 `GetValue` 与 `SetValue` 方法以获得更细粒度的控制。
+`TypedValueDictionary` 类还提供 `GetValue` 和 `SetValue` 方法，以获得更细粒度的控制。
 
 ```cs {title="Middleware/Authenticate.cs"}
 public class Authenticate : RequestHandler
@@ -1370,9 +1604,41 @@ public static HttpResponse GetUser(HttpRequest request)
 }
 ```
 
+### 原子上下文值
+
+请求包不是线程安全的。当包中的数值可能在同一请求的并发代码（例如路由启动的并行任务）中被修改时，请使用 [HttpContext.Interlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Interlocked.md)。它返回一个 [HttpContextInterlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.HttpContextInterlocked.md) 对象，可对请求包中命名值进行原子操作：
+
+| 方法 | 描述 |
+| --- | --- |
+| `Add(name, value)` | 将 `value` 加到已存储的值上；如果 `name` 未设置，则存储 `value`。 |
+| `Exchange(name, value)` | 替换已存储的值并返回之前的值；如果 `name` 未设置，则返回 `value`。 |
+| `CompareExchange(name, value, comparand, notFound = -1)` | 仅当已存储的值等于 `comparand` 时才用 `value` 替换，并返回原始值；如果 `name` 未设置，则返回 `notFound`。 |
+| `Inspect(name)` | 返回已存储的值；如果 `name` 未设置，则返回 `null`。 |
+
+值在请求包中以 `double` 存储。接受 `int` 或 `long` 参数的重载会将其转换为 `double`。
+
+```cs
+router.MapPost("/import", async (HttpRequest request) =>
+{
+    string[] lines = request.Body.Split('\n');
+
+    await Parallel.ForEachAsync(lines, async (line, cancellation) =>
+    {
+        if (await TryImportAsync(line, cancellation))
+            request.Context.Interlocked.Add("imported", 1);
+    });
+
+    double imported = request.Context.Interlocked.Inspect("imported") ?? 0;
+    return new HttpResponse($"{imported} line(s) imported");
+});
+```
+
+> [!NOTE]
+> 这些操作仅在相互之间的 `Interlocked` 调用中保持原子性。直接通过 `RequestBag` 读取或写入同一键并未与它们同步。
+
 ## 获取表单数据
 
-您可以使用下面的示例将表单数据获取为 [StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md)：
+您可以使用下面的示例在 [StringKeyStoreCollection](https://docs.sisk-framework.org/api/Sisk.Core.Entity.StringKeyStoreCollection.md) 中获取表单数据值：
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/auth")]
@@ -1390,7 +1656,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-当请求正文可能较大或需要取消支持时，使用异步版本：
+当请求正文可能较大或需要取消支持时，异步版本非常有用：
 
 ```cs
 var form = await request.GetFormContentAsync(request.DisconnectToken);
@@ -1398,20 +1664,20 @@ var form = await request.GetFormContentAsync(request.DisconnectToken);
 
 ## 获取 multipart 表单数据
 
-Sisk 的 HTTP 请求允许您获取上传的 multipart 内容，例如文件、表单字段或任何二进制内容。
+Sisk 的 HTTP 请求允许获取上传的 multipart 内容，例如文件、表单字段或任何二进制内容。
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/upload-contents")]
 public HttpResponse Index(HttpRequest request)
 {
-    // 以下方法将整个请求输入读取为
+    // 以下方法将整个请求输入读取为一个
     // MultipartObject 数组
     var multipartFormDataObjects = request.GetMultipartFormContent();
     
     foreach (MultipartObject uploadedObject in multipartFormDataObjects)
     {
         // Multipart 表单数据提供的文件名。
-        // 若对象不是文件则返回 null。
+        // 如果对象不是文件，则返回 null。
         Console.WriteLine("File name       : " + uploadedObject.Filename);
 
         // multipart 表单数据对象的字段名。
@@ -1420,31 +1686,31 @@ public HttpResponse Index(HttpRequest request)
         // multipart 表单数据的内容长度。
         Console.WriteLine("Content length  : " + uploadedObject.ContentLength);
 
-        // 根据文件头部判断图像格式（针对已知的内容类型）。
-        // 若内容不是已识别的常见文件格式，则此方法返回
-        // MultipartObjectCommonFormat.Unknown
+        // 根据文件头确定每个已知内容类型的图像格式
+        // 如果内容不是已识别的常见文件
+        // 格式，此方法将返回 MultipartObjectCommonFormat.Unknown
         Console.WriteLine("Common format   : " + uploadedObject.GetCommonFileFormat());
     }
 }
 ```
 
-在异步路由中使用 [GetMultipartFormContentAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync.md)：
+在路由为异步时使用 [GetMultipartFormContentAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync.md)：
 
 ```cs
 var multipartFormDataObjects =
     await request.GetMultipartFormContentAsync(request.DisconnectToken);
 ```
 
-您可以进一步阅读 Sisk 的 [Multipart form objects](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) 以及其方法、属性和功能。
+您可以进一步了解 Sisk 的 [Multipart 表单对象](https://docs.sisk-framework.org/api/Sisk.Core.Entity.MultipartObject.md) 及其方法、属性和功能。
 
-## 检测客户端断开
+## 检测客户端断开连接
 
-自 Sisk v1.15 起，框架通过 [HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) 提供取消令牌。当配置的 HTTP 引擎支持断开检测时，若客户端在响应完成前关闭连接，该令牌会被取消。这对于在客户端不再等待结果时停止长时间运行的操作非常有用。
+自 Sisk v1.15 起，框架通过 [HttpRequest.DisconnectToken](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.DisconnectToken.md) 提供取消令牌。当配置的 HTTP 引擎支持断开检测时，如果客户端在响应完成前关闭连接，该令牌会被取消。这对于在客户端不再等待结果时停止长时间运行的操作非常有用。
 
 ```csharp
 router.MapGet("/connect", async (HttpRequest req) =>
 {
-    // 从请求获取断开令牌
+    // 从请求获取断开连接令牌
     var dc = req.DisconnectToken;
 
     await LongOperationAsync(dc);
@@ -1453,27 +1719,27 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-该令牌并非所有 HTTP 引擎都兼容，每个引擎都需要相应实现。
+此令牌并非所有 HTTP 引擎都兼容，每个引擎都需要相应实现。
 
-默认的基于 `System.Net.HttpListener` 的 Sisk 引擎不支持客户端断开检测。使用默认引擎时，`DisconnectToken` 为 `CancellationToken.None`；实际上它是一个不可取消的令牌，应视为不可用。
+默认的 Sisk 引擎基于 `System.Net.HttpListener`，不支持客户端断开检测。当使用默认引擎时，`DisconnectToken` 为 `CancellationToken.None`；实际上它是一个不产生取消的令牌，应视为不可用。
 
-[Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 支持 `DisconnectToken`。如果您的路由依赖断开感知的取消，请使用 Cadente 或其他明确实现此行为的引擎。即使使用支持的引擎，取消也是协作式的：将令牌传递给异步 API 并在自己的长时间运行工作中检查它。
+[Cadente 引擎](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 支持 `DisconnectToken`。如果您的路由依赖于断开感知的取消，请使用 Cadente 或其他明确实现此行为的引擎。即使使用了支持的引擎，取消也是协作式的：将令牌传递给异步 API 并在自己的长时间工作中检查它。
 
-## Server‑sent events 支持
+## Server-sent events 支持
 
-Sisk 支持 [Server‑sent events](https://developer.mozilla.org/en-US/docs/cn/Web/API/Server-sent_events)，允许以流的方式发送块并保持服务器与客户端之间的连接。
+Sisk 支持 [Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)，它允许以流的方式发送块并保持服务器与客户端之间的连接存活。
 
-调用 [HttpRequest.GetEventSource](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetEventSource.md) 方法会将 HttpRequest 置于监听状态。此时该 HTTP 请求的上下文不再期待 HttpResponse，因为它会与服务器端事件发送的包交叉。
+调用 [HttpRequest.GetEventSource](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetEventSource.md) 方法会将 HttpRequest 置于监听状态。此时，该 HTTP 请求的上下文不再期待 HttpResponse，因为它会与服务器端事件发送的包重叠。
 
-发送完所有包后，回调必须返回 [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) 方法，以向服务器发送最终响应并指示流已结束。
+在发送完所有包后，回调必须返回 [Close](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequestEventSource.Close.md) 方法，它会向服务器发送最终响应并指示流已结束。
 
-无法预知所有将要发送的包的总长度，因此无法使用 `Content‑Length` 头部来确定连接结束。
+无法预测将要发送的所有包的总长度，因此无法使用 `Content-Length` 头部来确定连接的结束。
 
-大多数浏览器默认情况下，服务器端事件不支持发送除 GET 方法之外的 HTTP 头或方法。因此，在使用需要特定请求头的 event‑source 请求时需格外小心，因为它们可能不会携带这些头。
+大多数浏览器默认情况下，服务器端事件不支持发送除 GET 方法之外的 HTTP 头或方法。因此，在使用需要特定请求头的 event-source 请求处理程序时需谨慎，因为它们可能不会包含这些头。
 
-此外，大多数浏览器在客户端未调用 [EventSource.close](https://developer.mozilla.org/en-US/docs/cn/Web/API/EventSource/close) 方法时会重新启动流，这会导致服务器端产生无限的额外处理。为避免此类问题，通常会发送一个最终包，指示事件源已完成所有包的发送。
+此外，大多数浏览器在客户端收到所有包后若未调用 [EventSource.close](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/close) 方法会重新启动流，导致服务器端无限额外处理。为避免此类问题，通常会发送一个最终包，指示事件源已完成所有包的发送。
 
-下面的示例展示了浏览器如何与支持 Server‑side events 的服务器通信。
+下面的示例展示了浏览器如何与支持服务器端事件的服务器通信。
 
 ```html {title="sse-example.html"}
 <html>
@@ -1499,7 +1765,7 @@ Sisk 支持 [Server‑sent events](https://developer.mozilla.org/en-US/docs/cn/W
 </html>
 ```
 
-随后逐步向客户端发送消息：
+并逐步向客户端发送消息：
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -1522,21 +1788,21 @@ public class MyController
 }
 ```
 
-运行此代码时，预期得到类似下图的结果：
+运行此代码时，我们期望得到类似以下的结果：
 
 <img src="/assets/img/server side events demo.gif" />
 
-## 解析代理的 IP 与主机
+## 解析代理的 IP 和主机
 
-Sisk 可与代理一起使用，因此在客户端到代理的事务中，IP 地址可能会被代理端点替换。
+Sisk 可以与代理一起使用，因此在客户端到代理的事务中，IP 地址可能会被代理端点替代。
 
-您可以在 Sisk 中使用 [forwarding resolvers](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 定义自己的解析器。
+您可以使用 [forwarding resolvers](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md) 在 Sisk 中定义自己的解析器。
 
 ## 头部编码
 
-某些实现的头部编码可能会出现问题。在 Windows 上不支持 UTF‑8 头部，因而使用 ASCII。Sisk 内置了编码转换器，可用于解码错误编码的头部。
+头部编码在某些实现中可能会出现问题。在 Windows 上不支持 UTF-8 头部，因此使用 ASCII。Sisk 内置了编码转换器，可用于解码错误编码的头部。
 
-此操作成本较高，默认情况下已禁用，可通过 [HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) 启用。
+此操作成本较高，默认已禁用，但可以通过 [HttpServerConfiguration.NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) 启用。
 
 ---
 
@@ -1864,19 +2130,19 @@ using var host = HttpServer.CreateBuilder(12300)
 
 ---
 
-# 日志
+# 日志记录
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/features/logging.html
 
-您可以配置 Sisk 自动写入访问日志和错误日志。可以定义日志轮转、扩展名和频率。
+您可以配置 Sisk 自动写入访问日志和错误日志。可以定义日志轮转、扩展名和轮转频率。
 
-[LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) 类提供了一种异步写入日志并将其保存在可等待写入队列中的方式。`LogStream` 类实现了 `IAsyncDisposable`，确保在流关闭之前写入所有未完成的日志。
+The [LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) 类提供了一种异步写入日志并将其保存在可等待写入队列中的方式。`LogStream` 类实现了 `IAsyncDisposable`，确保在流关闭前写入所有未完成的日志。
 
 本文将向您展示如何为应用程序配置日志记录。
 
 ## 基于文件的访问日志
 
-将日志写入文件时，会打开文件、写入行文本，然后在每行写入后关闭文件。采用此过程是为了保持日志写入的响应性。
+写入文件的日志会在每写入一行时打开文件、写入文本，然后关闭文件。采用此方式是为了保持日志写入的响应性。
 
 ```cs {title="Program.cs"}
 class Program
@@ -1896,11 +2162,11 @@ class Program
 }
 ```
 
-上述代码会将所有传入请求写入 `logs/access.log` 文件。请注意，如果文件不存在会自动创建，但其所在的文件夹不会自动创建。无需手动创建 `logs/` 目录，因为 LogStream 类会自动创建它。
+上述代码会将所有传入的请求写入 `logs/access.log` 文件。请注意，如果文件不存在会自动创建，但其上级文件夹不会自动创建。无需手动创建 `logs/` 目录，因为 LogStream 类会自动创建它。
 
 ## 基于流的日志记录
 
-您可以通过在构造函数中传入 `TextWriter` 对象，将日志写入 `TextWriter` 实例，例如 `Console.Out`：
+您可以通过在构造函数中传入 `TextWriter` 对象（例如 `Console.Out`），将日志写入到 `TextWriter` 实例中：
 
 ```cs {title="Program.cs"}
 using var app = HttpServer.CreateBuilder()
@@ -1910,59 +2176,72 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-对于基于流的日志写入的每条消息，都会调用 `TextWriter.Flush()` 方法。
+对于流式日志写入的每条消息，都会调用 `TextWriter.Flush()` 方法。
 
 ## 访问日志格式化
 
-您可以通过预定义变量自定义访问日志格式。考虑下面这行代码：
+您可以通过预定义变量自定义访问日志的格式。请参考以下示例行：
 
 ```cs
 config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %tz %ls %ri %rs://%ra%rz%rq [%sc %sd] %lin -> %lou in %lmsms [%{user-agent}]";
 ```
 
-它会写出类似如下的消息：
+它将生成类似如下的日志信息：
 
     29/mar./2023 15:21:47 -0300 Executed ::1 http://localhost:5555/ [200 OK] 689B -> 707B in 84ms [Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/111.0.0.0 Safari/537.36]
 
 您可以按照下表所述的格式来定义日志文件：
 
-| 值                | 表示含义                                             | 示例                                 |
-|-------------------|------------------------------------------------------|--------------------------------------|
-| %dd               | 月份的日期（两位数字）                               | 05                                   |
-| %dmmm             | 月份的全称                                           | July                                 |
-| %dmm              | 月份的缩写（三个字母）                               | Jul                                  |
-| %dm               | 月份数字（两位数字）                                 | 07                                   |
-| %dy               | 年份（四位数字）                                     | 2023                                 |
-| %th               | 12 小时制的小时                                      | 03                                   |
-| %tH               | 24 小时制的小时（HH）                                | 15                                   |
-| %ti               | 分钟（两位数字）                                     | 30                                   |
-| %ts               | 秒（两位数字）                                       | 45                                   |
-| %tm               | 毫秒（三位数字）                                     | 123                                  |
-| %tz               | 时区偏移（UTC 总小时）                               | +03:00                               |
-| %ri               | 客户端的远程 IP 地址                                 | 192.168.1.100                        |
-| %rm               | HTTP 方法（大写）                                    | GET                                  |
-| %rs               | URI 方案（http/https）                               | https                                |
-| %ra               | URI 权威（域名）                                     | example.com                          |
-| %rh               | 请求的主机                                           | www.example.com                     |
-| %rp               | 请求的端口                                           | 443                                  |
-| %rz               | 请求的路径                                           | /path/to/resource                    |
-| %rq               | 查询字符串                                           | ?key=value&another=123               |
-| %sc               | HTTP 响应状态码                                      | 200                                  |
-| %sd               | HTTP 响应状态描述                                    | OK                                   |
-| %lin              | 请求的可读大小                                       | 1.2 KB                               |
-| %linr             | 请求的原始大小（字节）                               | 1234                                 |
-| %lou              | 响应的可读大小                                       | 2.5 KB                               |
-| %lour             | 响应的原始大小（字节）                               | 2560                                 |
-| %lms              | 以毫秒为单位的耗时                                   | 120                                  |
-| %ls               | 执行状态                                             | Executed                             |
-| %{header-name}   | 表示请求的 `header-name` 头部。                      | `Mozilla/5.0 (platform; rv:gecko [...]` |
-| %{:header-name}  | 表示响应的 `header-name` 头部。                      | `application/json`                  |
+| 值 | 含义 | 示例 |
+|--------|-----------------------------------------------------------------------------------|---------------------------------------|
+| %dd | 月份中的日期（两位数字） | 05 |
+| %dmmm | 月份的全称 | July |
+| %dmm | 月份的缩写（三个字母） | Jul |
+| %dm | 月份数字（两位） | 07 |
+| %dy | 年份（四位数字） | 2023 |
+| %th | 12 小时制的小时 | 03 |
+| %tH | 24 小时制的小时（HH） | 15 |
+| %ti | 分钟（两位数字） | 30 |
+| %ts | 秒数（两位数字） | 45 |
+| %tm | 毫秒（三位数字） | 123 |
+| %tz | 时区偏移（UTC 总小时） | +03:00 |
+| %ri | 客户端的远程 IP 地址（在请求开始时解析） | 192.168.1.100 |
+| %rm | HTTP 方法（大写） | GET |
+| %rs | URI 协议（http/https） | https |
+| %ra | URI 权限部分（域名） | example.com |
+| %rh | 请求的主机名 | www.example.com |
+| %rp | 请求的端口号 | 443 |
+| %rz | 请求的路径 | /path/to/resource |
+| %rq | 查询字符串 | ?key=value&another=123 |
+| %sc | HTTP 响应状态码 | 200 |
+| %sd | HTTP 响应状态描述 | OK |
+| %lin | 请求的可读大小 | 1.2 KB |
+| %linr | 请求的原始大小（字节） | 1234 |
+| %lou | 响应的可读大小 | 2.5 KB |
+| %lour | 响应的原始大小（字节） | 2560 |
+| %lms | 耗时（毫秒） | 120 |
+| %ls | 执行状态 | Executed |
+| %{header-name} | 表示请求中的 `header-name` 头部。 | `Mozilla/5.0 (platform; rv:gecko [...]` |
+| %{:header-name} | 表示响应中的 `header-name` 头部。 | `application/json` |
+| %{$key} | 表示存放在 [HttpContext.RequestBag](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.RequestBag.md) 中 `key` 键的值，使用 `ToString()` 转换。如果键未设置则为空。 | `42` |
 
 您也可以使用 `HttpServerConfiguration.DefaultAccessLogFormat` 来使用默认的访问日志格式。
 
-## 轮转日志
+`%{$key}` 语法允许请求处理程序和路由向访问日志中添加自定义值：
 
-您可以配置 HTTP 服务器在日志文件达到一定大小时将其轮转为压缩的 .gz 文件。大小会按照您定义的阈值定期检查。
+```cs
+config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %rm %rz [%sc] user=%{$UserId}";
+
+router.MapGet("/profile", request =>
+{
+    request.Bag["UserId"] = "42";
+    return new HttpResponse("ok");
+});
+```
+
+## 日志轮转
+
+您可以配置 HTTP 服务器在日志文件达到一定大小时将其轮转为压缩的 .gz 文件。大小会按照您定义的间隔定期检查。
 
 ```cs
 LogStream errorLog = new LogStream("logs/error.log")
@@ -1971,7 +2250,7 @@ LogStream errorLog = new LogStream("logs/error.log")
         dueTime: TimeSpan.FromHours(6));
 ```
 
-上述代码会每六小时检查一次 LogStream 的文件是否已达到 64 MB 限制。如果已达到，则会将文件压缩为 .gz 文件，并随后清理 `access.log`。
+上述代码会每六小时检查一次 LogStream 的文件是否已达到 64 MB 限制。如果达到，则将文件压缩为 .gz 并随后清理 `access.log`。
 
 在此过程中，文件写入会被锁定，直至文件压缩并清理完成。此期间产生的所有写入行都会进入队列，等待压缩结束后再写入。
 
@@ -1979,29 +2258,49 @@ LogStream errorLog = new LogStream("logs/error.log")
 
 ## 错误日志记录
 
-当服务器不将错误抛给调试器时，会在有错误时将其转发到日志写入。您可以通过以下方式配置错误写入：
+当服务器不将错误抛给调试器时，会在出现错误时将其转发到日志写入。您可以通过以下方式配置错误日志写入：
 
 ```cs
 config.ThrowExceptions = false;
 config.ErrorsLogsStream = new LogStream("error.log");
 ```
 
-只有当错误未被回调或 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性捕获时，此属性才会向日志写入内容。
+仅当错误未被回调或 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性捕获时，此属性才会向日志写入内容。
 
-服务器写入的错误日志始终包含日期时间、请求头（不包括正文）、错误堆栈以及内部异常堆栈（如果有的话）。
+服务器写入的错误日志始终包含日期时间、请求头（不包括请求体）、错误堆栈以及内部异常堆栈（如果存在）。
 
 ## 其他日志实例
 
-您的应用程序可以拥有零个或多个 LogStream，日志通道数量没有限制。因此，您可以将应用程序的日志定向到除默认 AccessLog 或 ErrorLog 之外的其他文件。
+您的应用程序可以拥有零个或多个 LogStream，日志通道数量没有限制。因此，您可以将应用程序的日志写入除默认 AccessLog 或 ErrorLog 之外的其他文件。
 
 ```cs
 LogStream appMessages = new LogStream("messages.log");
 appMessages.WriteLine("Application started at {0}", DateTime.Now);
 ```
 
+## 安全写入文件
+
+对于非日志流的文件（如报告或状态转储），[LogStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.md) 提供了静态辅助方法，可创建缺失的父目录、在进程内序列化对同一文件的并发写入，并在操作失败时返回 `false` 而不是抛异常：
+
+- [LogStream.SafeWriteToFile](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeWriteToFile.md) 和 [LogStream.SafeWriteToFileAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeWriteToFileAsync.md) 替换文件内容。
+- [LogStream.SafeAppendToFile](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeAppendToFile.md) 和 [LogStream.SafeAppendToFileAsync](https://docs.sisk-framework.org/api/Sisk.Core.Http.LogStream.SafeAppendToFileAsync.md) 追加到文件。
+
+每个方法接受字符串或字符串数组，并提供接受 `Encoding` 的重载。
+
+```cs
+bool written = await LogStream.SafeAppendToFileAsync("logs/audit.log", $"{DateTime.Now:s} user signed in\n");
+
+if (!written)
+{
+    Console.WriteLine("Could not write the audit entry.");
+}
+```
+
+锁定是进程级的：来自其他进程对同一文件的写入不会被协调。如果仅需确保目录存在，可使用 [PathHelper.EnsureDirectoryExistance](https://docs.sisk-framework.org/api/Sisk.Core.Helpers.PathHelper.EnsureDirectoryExistance.md) 或 [PathHelper.EnsureFileDirectoryExistance](https://docs.sisk-framework.org/api/Sisk.Core.Helpers.PathHelper.EnsureFileDirectoryExistance.md)，它们在目录已存在时返回 `true`，在创建时返回 `false`。
+
 ## 扩展 LogStream
 
-您可以扩展 `LogStream` 类以写入自定义格式，兼容当前的 Sisk 日志引擎。下面的示例演示如何通过 Spectre.Console 库将彩色消息写入控制台：
+您可以扩展 `LogStream` 类以写入自定义格式，兼容当前的 Sisk 日志引擎。下面的示例演示如何通过 Spectre.Console 库向控制台写入彩色消息：
 
 ```cs {title="CustomLogStream.cs"}
 public class CustomLogStream : LogStream
@@ -2013,7 +2312,7 @@ public class CustomLogStream : LogStream
 }
 ```
 
-另一种为每个请求/响应自动写入自定义日志的方式是创建一个 [HttpServerHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md)。下面的示例更为完整。它将请求和响应的主体以 JSON 形式写入控制台，可用于一般的请求调试。此示例使用了 ContextBag 和 HttpServerHandler。
+另一种为每个请求/响应自动写入自定义日志的方式是创建一个 [HttpServerHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md)。下面的示例更为完整。它将请求和响应的 JSON 正文写入控制台，可用于一般的请求调试。该示例使用了 ContextBag 和 HttpServerHandler。
 
 ```cs {title="Program.cs"}
 class Program
@@ -2049,9 +2348,11 @@ class JsonMessageHandler : HttpServerHandler
     {
         if (request.Method != HttpMethod.Get && request.Headers["Content-Type"]?.Contains("json", StringComparison.InvariantCultureIgnoreCase) == true)
         {
-            // 此时连接已打开，客户端已发送声明内容为 JSON 的头部。下面的代码读取内容并将其保存在请求中。
+            // 此时连接已打开，客户端已发送指定内容为 JSON 的头部
+            // 内容为 JSON。下面的代码读取内容并将其保存在请求中。
             //
-            // 如果在请求处理阶段未读取内容，GC 可能会在向客户端发送响应后回收该内容，导致响应关闭后内容不可用。
+            // 如果在请求处理阶段未读取内容，GC 可能会回收该内容
+            // 在向客户端发送响应后，内容可能已不可用。
             //
             _ = request.RawBody;
 
@@ -2105,7 +2406,7 @@ class JsonMessageHandler : HttpServerHandler
 
         outputMessage.AppendLine($"<<< {responseMessage}");
 
-        if (responseJson is not null)
+        if (responseJson != null)
             outputMessage.AppendLine(responseJson);
 
         outputMessage.AppendLine("-----");
@@ -2257,13 +2558,15 @@ Source: https://docs.sisk-framework.org/zh-cn/docs/features/websockets.html
 
 Sisk 也支持 Web 套接字，例如接收和发送消息给客户端。
 
-此功能在大多数浏览器中运行良好，但在 Sisk 中仍属实验性。若您发现任何错误，请在 GitHub 上报告。
+此功能在大多数浏览器中运行良好，但在 Sisk 中仍属实验性。若发现任何错误，请在 GitHub 上报告。
 
 ## 接收消息
 
 WebSocket 消息按顺序接收，排队等待 `ReceiveMessageAsync` 处理。超时、操作被取消或客户端断开时，此方法不返回消息。
 
-一次只能进行一次读或写操作，因此在使用 `ReceiveMessageAsync` 等待消息时，无法向已连接的客户端写入数据。
+接收消息的最大大小为 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md)，自 Sisk 1.7 起默认 100 MB。当客户端发送更大的消息时，连接会以 `MessageTooBig` 状态关闭，`ReceiveMessageAsync` 不返回消息。
+
+一次只能进行一次读写操作，因此在使用 `ReceiveMessageAsync` 等待消息时，无法向已连接的客户端写入数据。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -2328,7 +2631,7 @@ askAge:
 
 ## Ping 策略
 
-类似于 Server Side Events 中的 ping 策略，您也可以配置 ping 策略，以在连接空闲时保持 TCP 连接打开。
+类似于 Server Side Events 中的 ping 策略，你也可以配置 ping 策略，以在连接空闲时保持 TCP 连接打开。
 
 ```cs
 ws.PingPolicy.Start(
@@ -2338,7 +2641,7 @@ ws.PingPolicy.Start(
 
 ## 托管连接
 
-接受 WebSocket 时，您可以提供标识符。已标识的套接字会注册到 [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md)，从而使服务器能够在接受它们的路由之外查找活动连接。
+接受 WebSocket 时，你可以提供一个标识符。带标识的套接字会注册到 [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md)，从而使服务器能够在接受它们的路由之外查找活动连接。
 
 ```cs
 router.MapGet("/connect/<userId>", async (HttpRequest req) =>
@@ -2361,7 +2664,7 @@ router.MapGet("/connect/<userId>", async (HttpRequest req) =>
 });
 ```
 
-在应用程序的其他部分，可通过标识符或谓词查询该集合：
+在应用的其他部分，可以通过标识符或谓词查询该集合：
 
 ```cs
 HttpWebSocket? socket = server.WebSockets.GetByIdentifier("user:42");
@@ -2700,15 +3003,15 @@ public HttpResponse UploadDocument ( HttpRequest request ) {
 
 ---
 
-# 启用 CORS（跨源资源共享）在 Sisk
+# 在 Sisk 中启用 CORS（跨域资源共享）
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/features/cors.html
 
-Sisk 有一个工具，可以用于处理 [跨源资源共享 (CORS)](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Guides/CORS) 当公开服务时。这一功能不是 HTTP 协议的一部分，而是由 W3C 定义的 Web 浏览器的特定功能。这种安全机制可以防止 Web 页面向不同于提供 Web 页面的域发送请求。服务提供者可以允许某些域访问其资源，或者只允许一个域。
+Sisk 提供了一个工具，可在公开服务时处理[跨域资源共享 (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)。该功能并非 HTTP 协议的一部分，而是由 W3C 定义的浏览器特性。此安全机制阻止网页向提供该网页的域之外的域发起请求。服务提供者可以允许特定域或单个域访问其资源。
 
-## 同源
+## Same Origin
 
-要识别为“同源”，请求必须在其请求中标识 [Origin](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Reference/Headers/Origin) 标头：
+要将资源标识为“同源”，请求必须在其请求中包含 [Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin) 头部：
 
 ```http
 GET /api/users HTTP/1.1
@@ -2717,7 +3020,7 @@ Origin: http://example.com
 ...
 ```
 
-并且远程服务器必须用具有与请求的源相同值的 [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Headers/Access-Control-Allow-Origin) 标头响应：
+远程服务器必须在响应中返回一个与请求的 Origin 值相同的 [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin) 头部：
 
 ```http
 HTTP/1.1 200 OK
@@ -2725,15 +3028,15 @@ Access-Control-Allow-Origin: http://example.com
 ...
 ```
 
-此验证是 **显式** 的：主机、端口和协议必须与请求的相同。检查示例：
+此验证是**显式**的：主机、端口和协议必须与请求的完全一致。请查看下面的示例：
 
-- 服务器响应其 `Access-Control-Allow-Origin` 为 `https://example.com`：
-  - `https://example.net` - 域不同。
-  - `http://example.com` - 方案不同。
-  - `http://example.com:5555` - 端口不同。
-  - `https://www.example.com` - 主机不同。
+- 服务器返回其 `Access-Control-Allow-Origin` 为 `https://example.com`：
+    - `https://example.net` - 域名不同。
+    - `http://example.com` - 协议不同。
+    - `http://example.com:5555` - 端口不同。
+    - `https://www.example.com` - 主机不同。
 
-在规范中，只允许对请求和响应的标头进行语法检查。URL 路径被忽略。默认端口（HTTP 的 80 和 HTTPS 的 443）被省略。
+在规范中，两种头部仅允许使用语法形式，无论是请求还是响应。URL 路径会被忽略。默认端口（HTTP 为 80，HTTPS 为 443）也会被省略。
 
 ```http
 Origin: null
@@ -2741,11 +3044,11 @@ Origin: <scheme>://<hostname>
 Origin: <scheme>://<hostname>:<port>
 ```
 
-## 启用 CORS
+## Enabling CORS
 
-本地，您在 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 中有 [CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) 对象。
+在原生环境中，你可以在 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 中使用 [CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) 对象。
 
-您可以在初始化服务器时配置 CORS：
+可以在初始化服务器时配置 CORS：
 
 ```csharp
 static async Task Main(string[] args)
@@ -2761,7 +3064,7 @@ static async Task Main(string[] args)
 }
 ```
 
-上面的代码将为 **所有响应** 发送以下标头：
+上述代码会为**所有响应**发送以下头部：
 
 ```http
 HTTP/1.1 200 OK
@@ -2770,32 +3073,34 @@ Access-Control-Allow-Headers: Authorization
 Access-Control-Expose-Headers: Content-Type
 ```
 
-这些标头需要发送给所有 Web 客户端的响应，包括错误和重定向。
+这些头部必须在对 Web 客户端的所有响应中发送，包括错误和重定向。
 
-您可能会注意到 [CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) 类有两个类似的属性：[AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) 和 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md)。注意，其中一个是复数，另一个是单数。
+你可能注意到 [CrossOriginResourceSharingHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.md) 类有两个相似的属性： [AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) 和 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md)。请注意，一个是复数形式，另一个是单数形式。
 
-- **AllowOrigin** 属性是静态的：只会发送您指定的源的标头给所有响应。
-- **AllowOrigins** 属性是动态的：服务器检查请求的源是否包含在此列表中。如果找到，则会为该源的响应发送标头。
+- **AllowOrigin** 属性是静态的：仅会发送你指定的单一来源，适用于所有响应。
+- **AllowOrigins** 属性是动态的：服务器会检查请求的来源是否在此列表中。如果匹配，则在该来源的响应中发送对应的头部。
 
-### 通配符和自动标头
+当允许的来源取决于请求时（即使用 **AllowOrigins** 或下面描述的 [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) 值），Sisk 还会发送 `Vary: Origin` 头部，以防缓存将响应复用于不同的来源。
 
-或者，您可以在响应的源中使用通配符 (`*`) 指定任何源都可以访问资源。但是，此值不允许用于具有凭据（授权标头）的请求，并且此操作 [将导致错误](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)。
+### Wildcards and automatic headers
 
-您可以通过显式列出将允许通过 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) 属性的源，或者使用 [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) 常量作为 [AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) 的值来解决这个问题。此魔术属性将为请求的 `Origin` 标头的相同值定义 `Access-Control-Allow-Origin` 标头。
+或者，你可以在响应的来源中使用通配符 (`*`) 来表示允许任何来源访问资源。但该值不适用于带有凭证（授权头部）的请求，此操作会[导致错误](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)。
 
-您还可以使用 [AutoFromRequestMethod](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod.md) 和 [AutoFromRequestHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders.md) 实现类似于 `AllowOrigin` 的行为，自动根据标头响应。
+可以通过显式列出允许的来源（使用 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) 属性），或在 [AllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin.md) 的值中使用 [AutoAllowOrigin](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin.md) 常量来规避此问题。该魔法属性会将 `Access-Control-Allow-Origin` 头部设置为请求的 `Origin` 头部的相同值。
+
+你还可以使用 [AutoFromRequestMethod](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod.md) 和 [AutoFromRequestHeaders](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders.md) 实现类似 `AllowOrigin` 的行为，自动根据发送的头部作出响应。
 
 ```csharp
 using var host = HttpServer.CreateBuilder()
     .UseCors(new CrossOriginResourceSharingHeaders(
         
-        // 根据请求的 Origin 标头响应
+        // 根据请求的 Origin 头部作出响应
         allowOrigin: CrossOriginResourceSharingHeaders.AutoAllowOrigin,
         
-        // 根据 Access-Control-Request-Method 标头或请求方法响应
+        // 根据 Access-Control-Request-Method 头部或请求方法作出响应
         allowMethods: [CrossOriginResourceSharingHeaders.AutoFromRequestMethod],
 
-        // 根据 Access-Control-Request-Headers 标头或发送的标头响应
+        // 根据 Access-Control-Request-Headers 头部或发送的头部作出响应
         allowHeaders: [CrossOriginResourceSharingHeaders.AutoFromRequestHeaders],
 
         exposeHeaders: [HttpKnownHeaderNames.ContentType, "X-Authenticated-Account-Id"],
@@ -2803,9 +3108,9 @@ using var host = HttpServer.CreateBuilder()
     .Build();
 ```
 
-## 其他应用 CORS 的方法
+## Other Ways to Apply CORS
 
-如果您处理 [服务提供者](https://docs.sisk-framework.org/zh-cn/docs/extensions/service-providers.md)，您可以覆盖配置文件中定义的值：
+如果你在使用[服务提供者](https://docs.sisk-framework.org/zh-cn/docs/extensions/service-providers.md)，可以覆盖配置文件中定义的值：
 
 ```csharp
 static async Task Main(string[] args)
@@ -2813,7 +3118,8 @@ static async Task Main(string[] args)
     using var app = HttpServer.CreateBuilder()
         .UsePortableConfiguration(...)
         .UseCors(cors => {
-            // 将覆盖配置文件中定义的源。
+            // 将覆盖配置文件中定义的来源
+            // 文件。
             cors.AllowOrigin = "http://example.com";
         })
         .Build();
@@ -2822,9 +3128,9 @@ static async Task Main(string[] args)
 }
 ```
 
-## 在特定路由上禁用 CORS
+## Disabling CORS on Specific Routes
 
-`UseCors` 属性可用于路由和所有路由属性，并且可以使用以下示例禁用：
+`UseCors` 属性可用于路由及所有路由属性，并可通过以下示例禁用：
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -2838,9 +3144,9 @@ public class WidgetController : Controller {
 }
 ```
 
-## 替换响应中的值
+## Replacing Values in the Response
 
-您可以在路由器操作中显式替换或删除值：
+可以在路由操作中显式替换或移除头部值：
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -2848,7 +3154,7 @@ public class WidgetController : Controller {
 
     public IEnumerable<string> GetWidgets(HttpRequest request) {
 
-        // 删除 Access-Control-Allow-Credentials 标头
+        // 移除 Access-Control-Allow-Credentials 头部
         request.Context.OverrideHeaders.AccessControlAllowCredentials = string.Empty;
         
         // 替换 Access-Control-Allow-Origin
@@ -2859,15 +3165,21 @@ public class WidgetController : Controller {
 }
 ```
 
-## 预检请求
+## Preflight Requests
 
-预检请求是客户端在实际请求之前发送的 [OPTIONS](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Reference/Methods/OPTIONS) 方法请求。
+预检请求是客户端在实际请求之前发送的[OPTIONS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/OPTIONS) 方法请求。
 
-Sisk 服务器将始终用 `200 OK` 和适用的 CORS 标头响应请求，然后客户端可以继续实际请求。这种情况仅在路由存在并且 [RouteMethod](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) 显式配置为 `Options` 时不适用。
+当 `OPTIONS` 方法的请求匹配某条路由的路径，但该路径没有显式配置 `OPTIONS` 路由时，Sisk 服务器会返回 `200 OK` 并附带相应的 CORS 头部，随后客户端即可继续发送实际请求。
 
-## 全局禁用 CORS
+- 如果路由使用 [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md) 显式映射，例如使用 `MapOptions`，则该路由处理请求，而不是自动响应。
+- 如果匹配路径的路由设置了 `UseCors = false`，仍会发送自动响应，但不包含 CORS 头部。
 
-不可能这样做。要不使用 CORS，请不要配置它。
+> [!NOTE]
+> 在 Sisk 1.7 之前，自动预检响应始终携带 CORS 头部，即使路由设置了 `UseCors = false`。
+
+## Disabling CORS Globally
+
+这在技术上不可行。若不想使用 CORS，只需不要进行配置。
 
 ---
 
@@ -2875,17 +3187,17 @@ Sisk 服务器将始终用 `200 OK` 和适用的 CORS 标头响应请求，然�
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/features/file-server.html
 
-Sisk 提供 `Sisk.Http.FileSystem` 命名空间，其中包含用于提供静态文件、目录列表和文件转换的工具。此功能允许您从本地目录提供文件，支持范围请求（音频/视频流）和自定义文件处理。
+Sisk 提供 `Sisk.Http.FileSystem` 命名空间，其中包含用于提供静态文件、目录列出和文件转换的工具。此功能允许您从本地目录提供文件，支持范围请求（音频/视频流）和自定义文件处理。
 
 ## 提供静态文件
 
-提供静态文件的最简方式是使用 [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md)。此方法将 URL 前缀映射到磁盘上的目录。
+提供静态文件的最简单方法是 [Router.MapFileSystem](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MapFileSystem.md)。此方法将 URL 前缀映射到磁盘上的目录。
 
 ```cs
 using Sisk.Core.Http;
 using Sisk.Core.Http.FileSystem;
 
-// 将服务器根目录映射到当前目录
+// 将服务器根映射到当前目录
 mainRouter.MapFileSystem("/", Directory.GetCurrentDirectory());
 
 // 将 /assets 映射到 "public/assets" 文件夹
@@ -2894,21 +3206,23 @@ mainRouter.MapFileSystem(
     Path.Combine(Directory.GetCurrentDirectory(), "public", "assets"));
 ```
 
-当请求匹配路由前缀时，`HttpFileServerHandler` 会在指定目录中查找文件。若找到，则提供该文件；否则返回 404 响应（若访问被拒绝则返回 403）。
+当请求匹配路由前缀时，`HttpFileServerHandler` 将在指定目录中查找文件。如果找到，它将提供该文件；否则，将返回 404 响应（如果访问被拒绝则返回 403）。
 
-在需要显式创建 `Route` 对象时，仍可使用 `HttpFileServer.CreateServingRoute`，但对应用代码而言，`MapFileSystem` 是最直接的选项。
+`HttpFileServer.CreateServingRoute` 在需要显式创建 `Route` 对象时仍然可用，但 `MapFileSystem` 是应用代码中最直接的选项。
+
+这两种方法都会创建一个 [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md)（Sisk 1.7 之前的正则路由），它是一个 [dynamic route](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/routing.md#matching-precedence)。静态路由始终在其之前进行测试，因此映射到 `/` 的文件服务器可作为其他路由未处理路径的回退。文件服务器路由不受 [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) 的影响。
 
 ## HttpFileServerHandler
 
-若需更细粒度地控制文件的提供方式，可以手动实例化并配置 `HttpFileServerHandler`。
+若需更细致地控制文件的提供方式，您可以手动实例化并配置 `HttpFileServerHandler`。
 
 ```cs
 var fileHandler = new HttpFileServerHandler("/var/www/html");
 
-// 启用目录列表（默认禁用）
+// 启用目录列出（默认禁用）
 fileHandler.AllowDirectoryListing = true;
 
-// 设置自定义路由前缀（此前缀将在请求路径中被裁剪）
+// 设置自定义路由前缀（此前缀将在请求路径中被去除）
 fileHandler.RoutePrefix = "/public";
 
 // 在 /public 下注册处理器
@@ -2917,35 +3231,35 @@ mainRouter.MapFileSystem("/public", fileHandler);
 
 ### 配置
 
-| Property | Description |
+| 属性 | 描述 |
 |---|---|
-| `RootDirectoryPath` | 用于提供文件的根目录的绝对路径或相对路径。 |
-| `RoutePrefix` | 解析文件时会从请求路径中裁剪的路由前缀。默认是 `/`。 |
-| `AllowDirectoryListing` | 若设为 `true`，在请求目录且未找到索引文件时启用目录列表。默认是 `false`。 |
-| `FileConverters` | 用于在提供文件前转换文件的 `HttpFileServerFileConverter` 列表。 |
+| `RootDirectoryPath` | 提供文件的根目录的绝对或相对路径。 |
+| `RoutePrefix` | 在解析文件时将从请求路径中去除的路由前缀。默认是 `/`。 |
+| `AllowDirectoryListing` | 如果设置为 `true`，当请求目录且未找到索引文件时启用目录列出。默认是 `false`。 |
+| `FileConverters` | 用于在提供文件之前转换文件的 `HttpFileServerFileConverter` 列表。 |
 
-## 目录列表
+## 目录列出
 
-当 `AllowDirectoryListing` 启用且用户请求目录路径时，Sisk 将生成一个 HTML 页面列出该目录的内容。
+当启用 `AllowDirectoryListing` 且用户请求目录路径时，Sisk 将生成一个 HTML 页面列出该目录的内容。
 
-目录列表包括：
+目录列出包括：
 - 指向父目录的导航（`..`）。
 - 子目录列表。
-- 带有大小和最后修改日期的文件列表。
+- 文件列表，显示大小和最后修改日期。
 
 ## 文件转换器
 
-文件转换器允许拦截特定文件类型并以不同方式处理。例如，您可能想对图像进行转码、即时压缩文件，或使用部分内容（Range 请求）提供文件。
+文件转换器允许您拦截特定文件类型并以不同方式处理。例如，您可能希望对图像进行转码、即时压缩文件，或使用部分内容（Range 请求）提供文件。
 
 Sisk 包含两个用于媒体流的内置转换器：
 - `HttpFileAudioConverter`：处理 `.mp3`、`.ogg`、`.wav`、`.flac`、`.ogv`。
 - `HttpFileVideoConverter`：处理 `.webm`、`.avi`、`.mkv`、`.mpg`、`.mpeg`、`.wmv`、`.mov`、`.mp4`。
 
-这些转换器支持 **HTTP Range Requests**，允许客户端在音频和视频文件中进行定位播放。
+这些转换器支持 **HTTP Range Requests**，允许客户端在音频和视频文件中进行定位。
 
 ### 创建自定义转换器
 
-要创建自定义文件转换器，继承 `HttpFileServerFileConverter` 并实现 `CanConvert` 与 `Convert`。
+要创建自定义文件转换器，请继承 `HttpFileServerFileConverter` 并实现 `CanConvert` 和 `Convert`。
 
 ```cs
 using Sisk.Core.Http;
@@ -2963,7 +3277,7 @@ public class MyTextConverter : HttpFileServerFileConverter
     {
         string content = File.ReadAllText(file.FullName);
         
-        // 将所有文本内容转为大写
+        // 将所有文本内容转换为大写
         return new HttpResponse(200)
         {
             Content = new StringContent(content.ToUpper())
@@ -2972,7 +3286,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 }
 ```
 
-然后，将其添加到处理器中：
+然后，将其添加到您的处理器：
 
 ```cs
 var handler = new HttpFileServerHandler("./files");
@@ -2987,19 +3301,17 @@ Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/mcp.html
 
 可以使用 [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) 包构建为使用大型语言模型（LLM）的代理模型提供上下文的应用程序：
 
-```bash
-dotnet add package Sisk.ModelContextProtocol
-```
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-该包公开了用于构建在 [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) 上运行的 MCP 服务器的实用类和方法。当前实现支持协议版本 `2025-06-18` 的工具。
+此包提供有用的类和方法，用于构建在 [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 上运行的 MCP 服务器，支持单请求/响应消息。自 1.7.0-rc1 版本起，它支持协议版本 `2026-07-28` 的无状态请求，并保留对使用 `2025-11-25`、`2025-06-18` 和 `2025-03-26` 版本的客户端的传统初始化流程。它支持工具和技能。
 
 > [!NOTE]
 >
-> 在开始之前，请注意此包仍在开发中，可能会出现不符合规范的行为。阅读 [package details](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) 以了解正在开发的内容以及哪些功能尚未实现。
+> 在开始之前，请注意此包仍在开发中，可能出现不符合规范的行为。阅读 [package details](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) 了解正在开发的内容以及哪些功能尚未实现。
 
-## 快速开始使用 MCP
+## 开始使用 MCP
 
-[McpProvider](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.md) 类是定义 MCP 服务器的入口点。它是一个密封的提供者对象，可在启动时进行配置。你的 Sisk 应用程序可以拥有一个或多个 MCP 提供者。
+[McpProvider](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.md) 类是定义 MCP 服务器的入口点。它是一个密封的提供程序对象，可在启动时进行配置。你的 Sisk 应用程序可以拥有一个或多个 MCP 提供程序。
 
 ```csharp
 McpProvider mcp = new McpProvider(
@@ -3029,7 +3341,7 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-如果你的应用程序只提供一个 MCP 提供者，可以使用构建器的单例：
+如果你的应用程序只提供一个 MCP 提供程序，可以使用构建器的单例：
 
 ```csharp
 static void Main(string[] args)
@@ -3074,7 +3386,7 @@ static void Main(string[] args)
 }
 ```
 
-该端点必须同时接受 `GET` 和 `POST` 请求，因此 `MapAny` 是最简洁的路由映射方式。`HandleMcpRequestAsync` 返回一个 [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md)，你的路由必须返回它。如果在同一个应用中需要多个提供者，请跳过单例，直接在每个路由中调用 [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md)：
+端点必须同时接受 `GET` 和 `POST` 请求，因此 `MapAny` 是最简单的路由映射。`HandleMcpRequestAsync` 返回一个 [HttpResponse](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpResponse.md)，你的路由必须返回它。如果在同一个应用中需要多个提供程序，请跳过单例，直接在每个路由中调用 [McpProvider.HandleRequestAsync](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync.md)。
 
 ```csharp
 var mathProvider = new McpProvider("math-server", "Mathematics server", new Version(1, 0));
@@ -3085,9 +3397,9 @@ router.MapAny("/mcp/math", async request =>
 });
 ```
 
-## 为函数创建 JSON 架构
+## 为函数创建 JSON Schema
 
-[Sisk.ModelContextProtocol] 库使用了 [LightJson](https://github.com/CypherPotato/LightJson) 的分支来处理 JSON 和 JSON 架构。此实现为各种对象提供了流式的 JSON Schema 构建器：
+[Sisk.ModelContextProtocol] 库使用了 [LightJson](https://github.com/CypherPotato/LightJson) 的分支来处理 JSON 和 JSON Schema。此实现为各种对象提供了流式的 JSON Schema 构建器：
 
 - JsonSchema.CreateObjectSchema
 - JsonSchema.CreateArraySchema
@@ -3112,7 +3424,7 @@ JsonSchema.CreateObjectSchema(
     requiredProperties: ["numbers"]);
 ```
 
-生成以下架构：
+生成以下 schema：
 
 ```json
 {
@@ -3155,36 +3467,36 @@ mcp.Tools.Add(new McpTool(
         requiredProperties: ["action_name"]),
     executionHandler: async (McpToolContext context) =>
     {
-        // read action name. will throw if null or not a explicit string
+        // 读取操作名称。如果为 null 或不是显式字符串则会抛出异常
         string actionName = context.Arguments["action_name"].GetString();
         
-        // action_data is defined as non-required, so it may be null here
+        // action_data 被定义为非必需，因此此处可能为 null
         string? actionData = context.Arguments["action_data"].MaybeNull()?.GetString();
         
-        // Handle the browser action based on the actionName
+        // 根据 actionName 处理浏览器操作
         return await Task.FromResult(
             McpToolResult.CreateText($"Performed browser action: {actionName}"));
     }));
 ```
 
-工具参数会在你的处理程序运行之前根据架构进行验证。如果验证失败，提供者会向 MCP 客户端返回错误结果，并且不会调用工具处理程序。
+工具参数会在处理程序运行之前根据 schema 进行验证。如果验证失败，提供程序会向 MCP 客户端返回错误结果，并且不会调用工具处理程序。
 
 ## 函数结果
 
 [McpToolResult](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.md) 对象提供了三种方法来创建工具响应的内容：
 
-- [CreateAudio(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateAudio.md)：为 MCP 客户端创建基于音频的响应。
-- [CreateImage(ReadOnlySpan<byte>, string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateImage.md)：为 MCP 客户端创建基于图像的响应。
-- [CreateText(string)](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpToolResult.CreateText.md)：为 MCP 客户端创建基于文本的响应（默认）。
+- [CreateAudio(ReadOnlySpan<byte>, string)](...): 为 MCP 客户端创建基于音频的响应。
+- [CreateImage(ReadOnlySpan<byte>, string)](...): 为 MCP 客户端创建基于图像的响应。
+- [CreateText(string)](...): 为 MCP 客户端创建基于文本的响应（默认）。
 
-此外，还可以将多种不同的内容组合成单个 JSON 工具响应：
+此外，还可以将多种不同的内容合并为单个 JSON 工具响应：
 
 ```csharp
 mcp.Tools.Add(new McpTool(
     ...
     executionHandler: async (McpToolContext context) =>
     {
-        // simulate real work
+        // 模拟真实工作
 
         byte[] browserScreenshot = await browser.ScreenshotAsync();
         
@@ -3195,15 +3507,36 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-当前提供者处理初始化、`tools/list`、`tools/call`、`ping` 和 `notifications/*`。不支持的 JSON-RPC 方法会返回 JSON-RPC 错误响应。
+提供程序当前支持 `server/discover`、传统的 `initialize` 和 `ping` 方法、`tools/list`、`tools/call`、`skills/list`、`skills/get`、`resources/list`、`resources/read` 以及通知。不支持的 JSON-RPC 方法会返回 JSON-RPC 错误响应。
+
+## 发布技能
+
+MCP 提供程序还可以通过 `io.modelcontextprotocol/skills` 扩展发布 [Agent Skills](https://github.com/modelcontextprotocol/ext-skills)。在提供程序开始处理请求之前，将 [McpSkill](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpSkill.md) 对象添加到 [McpProvider.Skills](https://docs.sisk-framework.org/api/Sisk.ModelContextProtocol.McpProvider.Skills.md)：
+
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
+
+`McpSkill` 会根据 frontmatter 和 Markdown 正文生成 `SKILL.md` 文件。`path` 的最后一段必须等于 frontmatter 中的 `name` 字段。技能文件在创建时会被复制，提供程序永不从磁盘读取它们。客户端使用 `skills/list`、`skills/get` 和 `resources/read` 列出和读取技能，使用 `2026-07-28` 协议版本。有关限制和验证规则，请参阅 [package details](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol)。
 
 ## 持续工作
 
-模型上下文协议是一种用于代理模型和向其提供内容的应用程序的通信协议。它是一个新协议，因此其规范经常会因废弃、添加新特性或破坏性更改而更新。
+模型上下文协议是一种用于代理模型及向其提供内容的应用程序的通信协议。它是一个新协议，因此其规范经常会因废弃、添加新功能或出现破坏性更改而不断更新。
 
-在开始构建代理应用之前，务必了解 [Model Context Protocol](https://modelcontextprotocol.io/docs/cn/getting-started/intro) 所解决的问题。
+在开始构建代理应用程序之前，了解 [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) 所解决的问题至关重要。
 
-同时阅读 [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) 包的规范，以了解其进展、状态以及可以实现的功能。
+还请阅读 [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) 包的规范，以了解其进展、状态以及可以实现的功能。
 
 ---
 
@@ -3358,154 +3691,13 @@ host.Start ( );
 
 ---
 
-# SSL 代理
-
-Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/ssl-proxy.html
-
-> [!WARNING]
-> 此功能是实验性的，不应在生产环境中使用。如果您想让 Sisk 与 SSL 协作，请参阅 [此文档](https://docs.sisk-framework.org/zh-cn/docs/deploying.md#proxying-your-application)。
-
-Sisk SSL 代理是一个模块，提供了 Sisk 中 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 的 HTTPS 连接，并将 HTTPS 消息路由到不安全的 HTTP 上下文。该模块是为使用 [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) 运行的服务提供 SSL 连接而构建的，因为它不支持 SSL。
-
-代理在同一应用程序中运行，并侦听 HTTP/1.1 消息，将其以相同的协议转发给 Sisk。目前，此功能是高度实验性的，可能不稳定到不能在生产环境中使用。
-
-目前，SslProxy 支持几乎所有 HTTP/1.1 功能，例如 keep-alive、分块编码、WebSockets 等。对于打开到 SSL 代理的连接，会创建一个到目标服务器的 TCP 连接，并将代理转发到已建立的连接。
-
-SslProxy 可以与 HttpServer.CreateBuilder 一起使用，如下所示：
-
-```csharp
-using var app = HttpServer.CreateBuilder(port: 5555)
-    .UseRouter(r =>
-    {
-        r.MapGet("/", request =>
-        {
-            return new HttpResponse("Hello, world!");
-        });
-    })
-    // 添加 SSL 到项目
-    .UseSsl(
-        sslListeningPort: 5567,
-        new X509Certificate2(@".\ssl.pfx", password: "12345")
-    )
-    .Build();
-
-app.Start();
-```
-
-您必须为代理提供有效的 SSL 证书。为了确保证书被浏览器接受，请记得将其导入到操作系统中，以便正确功能。
-
----
-
-# 基本身份验证
-
-Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/basic-auth.html
-
-Basic Auth 包添加了一个请求处理程序，能够处理基本身份验证方案，并且只需进行很少的配置和努力，即可在 Sisk 应用程序中使用。
-基本 HTTP 身份验证是一种最小的输入形式，通过用户 ID 和密码对请求进行身份验证，会话由客户端完全控制，并且没有身份验证或访问令牌。
-
-![Basic Auth](https://docs.sisk-framework.org/assets/img/basic-auth.svg)
-
-有关基本身份验证方案的更多信息，请参阅 [MDN 规范](https://developer.mozilla.org/pt-BR/docs/cn/Web/HTTP/Authentication)。
-
-## 安装
-
-要开始使用，请在您的项目中安装 Sisk.BasicAuth 包：
-
-    > dotnet add package Sisk.BasicAuth
-
-您可以在 [Nuget 存储库](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0) 中查看更多有关如何在项目中安装它的信息。
-
-## 创建身份验证处理程序
-
-您可以控制整个模块或个别路由的身份验证方案。为此，让我们首先编写第一个基本身份验证处理程序。
-
-在以下示例中，连接到数据库，检查用户是否存在以及密码是否有效，然后将用户存储在上下文包中。
-
-```cs
-public class UserAuthHandler : BasicAuthenticateRequestHandler
-{
-    public UserAuthHandler() : base()
-    {
-        Realm = "要进入此页面，请提供您的凭据。";
-    }
-
-    public override HttpResponse? OnValidating(BasicAuthenticationCredentials credentials, HttpContext context)
-    {
-        DbContext db = new DbContext();
-
-        // 在这种情况下，我们使用电子邮件作为用户 ID 字段，因此我们将使用电子邮件查找用户。
-        User? user = db.Users.FirstOrDefault(u => u.Email == credentials.UserId);
-        if (user == null)
-        {
-            return base.CreateUnauthorizedResponse("抱歉！没有找到此电子邮件的用户。");
-        }
-
-        // 验证此用户的凭据密码是否有效。
-        if (!user.ValidatePassword(credentials.Password))
-        {
-            return base.CreateUnauthorizedResponse("无效的凭据。");
-        }
-
-        // 将已登录的用户添加到 HTTP 上下文中
-        // 并继续执行
-        context.Bag.Add("loggedUser", user);
-        return null;
-    }
-}
-```
-
-因此，只需将此请求处理程序与我们的路由或类关联即可。
-
-```cs
-public class UsersController
-{
-    [RouteGet("/")]
-    [RequestHandler(typeof(UserAuthHandler))]
-    public string Index(HttpRequest request)
-    {
-        User loggedUser = request.Bag.Get<User>();
-        return $"您好，{loggedUser.Name}！";
-    }
-}
-```
-
-或使用 [RouterModule](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouterModule.md) 类：
-
-```cs
-public class UsersController : RouterModule
-{
-    public ClientModule()
-    {
-        // 此类中的所有路由都将由 UserAuthHandler 处理。
-        base.HasRequestHandler(new UserAuthHandler());
-    }
-    
-    [RouteGet("/")]
-    public string Index(HttpRequest request)
-    {
-        User loggedUser = request.Bag.Get<User>();
-        return $"您好，{loggedUser.Name}！";
-    }
-}
-```
-
-## 备注
-
-基本身份验证的主要责任由客户端承担。存储、缓存控制和加密都在客户端本地处理。服务器只接收凭据并验证是否允许访问。
-
-请注意，此方法不是最安全的，因为它将大量责任放在客户端上，客户端可能很难跟踪和维护其凭据的安全性。另外，密码必须在安全连接上下文（SSL）中传输，因为它们没有内置加密。请求头的简短拦截可能会暴露用户的访问凭据。
-
-对于生产环境中的应用程序，请选择更强大的身份验证解决方案，并避免使用太多现成的组件，因为它们可能无法适应项目的需求，并最终将其暴露在安全风险之中。
-
----
-
 # 服务提供者
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/service-providers.html
 
-服务提供者是一种将 Sisk 应用程序移植到不同环境的方式，使用可移植的配置文件。该功能允许您在不修改应用程序代码的情况下更改服务器端口、参数和其他选项。该模块依赖于 Sisk 构造语法，可以通过 `UsePortableConfiguration` 方法进行配置。
+Service Providers 是一种将你的 Sisk 应用程序迁移到不同环境的方式，使用可移植的配置文件。此功能允许你在不修改每个环境的应用代码的情况下，更改服务器端口、参数以及其他选项。该模块依赖于 Sisk 的构建语法，可通过 `UsePortableConfiguration` 方法进行配置。
 
-一个配置提供者是通过 `IConfigurationProvider` 实现的，它提供了一个配置读取器，可以接收任何实现。默认情况下，Sisk 提供了一个 JSON 配置读取器，但也有一个用于 INI 文件的包。您也可以创建自己的配置提供者并注册它：
+配置提供程序通过 `IConfigurationProvider` 实现，提供配置读取器并可接受任意实现。默认情况下，Sisk 提供 JSON 配置读取器，同时也有用于 INI 文件的包。你也可以创建自己的配置提供程序并使用以下方式注册：
 
 ```csharp
 using var app = HttpServer.CreateBuilder()
@@ -3516,9 +3708,9 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-如前所述，默认提供者是一个 JSON 文件。默认情况下，文件名为 `service-config.json`，它在运行进程的当前目录中搜索，而不是可执行文件目录。
+如前所述，默认提供程序是 JSON 文件。默认搜索的文件名为 `service-config.json`，并在运行进程的当前目录中查找，而不是可执行文件所在目录。
 
-您可以选择更改文件名，以及 Sisk 应该在哪里查找配置文件：
+你可以通过以下方式更改文件名以及 Sisk 查找配置文件的路径：
 
 ```csharp
 using Sisk.Core.Http;
@@ -3536,15 +3728,15 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-上面的代码将在运行进程的当前目录中查找 `config.toml` 文件。如果找不到，它将在可执行文件所在的目录中查找。如果文件不存在，`createIfDontExists` 参数将被尊重，创建一个空文件，在最后测试的路径中（基于 `lookupDirectories`），并在控制台中抛出一个错误，防止应用程序初始化。
+上述代码将在运行进程的当前目录中查找 `config.toml` 文件。如果未找到，它会继续在可执行文件所在目录中搜索。如果文件不存在，`createIfDontExists` 参数将被遵守，在最后一次测试的路径（基于 `lookupDirectories`）创建一个空文件，并在控制台抛出错误，阻止应用程序初始化。
 
 > [!TIP]
 > 
-> 您可以查看 INI 配置读取器和 JSON 配置读取器的源代码，以了解如何实现 `IConfigurationProvider`。
+> 你可以查看 INI 配置读取器和 JSON 配置读取器的源代码，以了解 `IConfigurationProvider` 是如何实现的。
 
 ## 从 JSON 文件读取配置
 
-默认情况下，Sisk 提供了一个配置提供者，用于从 JSON 文件读取配置。该文件遵循一个固定的结构，包含以下参数：
+默认情况下，Sisk 提供一个从 JSON 文件读取配置的提供程序。该文件遵循固定结构，由以下参数组成：
 
 ```json
 {
@@ -3557,11 +3749,11 @@ using var app = HttpServer.CreateBuilder()
         "Label": "My sisk application",
         "Ports": [
             "http://localhost:80/",
-            "https://localhost:443/",  // 配置文件也支持注释
+            "https://localhost:443/",  // Configuration files also support comments
         ],
         "CrossOriginResourceSharingPolicy": {
             "AllowOrigin": "*",
-            "AllowOrigins": [ "*" ],   // 新增于 0.14
+            "AllowOrigins": [ "*" ],   // new on 0.14
             "AllowMethods": [ "*" ],
             "AllowHeaders": [ "*" ],
             "MaxAge": 3600
@@ -3587,7 +3779,7 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-每个配置读取器提供了一种读取服务器初始化参数的方式。一些属性指示应在进程环境中设置，而不是在配置文件中定义，例如敏感的 API 数据、API 密钥等。
+每个配置读取器都提供读取服务器初始化参数的方式。某些属性建议在进程环境中设置，而不是在配置文件中定义，例如敏感的 API 数据、API 密钥等。
 
 ## 配置文件结构
 
@@ -3605,87 +3797,87 @@ JSON 配置文件由以下属性组成：
         <tr>
             <td>Server</td>
             <td>必需</td>
-            <td>代表服务器本身及其设置。</td>
+            <td>表示服务器本身及其设置。</td>
         </tr>
         <tr>
             <td>Server.AccessLogsStream</td>
             <td>可选</td>
-            <td>默认为 <code>console</code>。指定访问日志输出流。可以是文件名、<code>null</code> 或 <code>console</code>。</td>
+            <td>默认值为 <code>console</code>。指定访问日志的输出流。可以是文件名、<code>null</code> 或 <code>console</code>。</td>
         </tr>
         <tr>
             <td>Server.ErrorsLogsStream</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。指定错误日志输出流。可以是文件名、<code>null</code> 或 <code>console</code>。</td>
+            <td>默认值为 <code>null</code>。指定错误日志的输出流。可以是文件名、<code>null</code> 或 <code>console</code>。</td>
         </tr>
         <tr>
             <td>Server.MaximumContentLength</td>
             <td>可选</td>
-            <td>默认为 <code>0</code>。指定最大内容长度（以字节为单位）。零表示无限。</td>
+            <td>指定最大内容长度（字节）。0 表示无限。当 <code>Server</code> 对象存在且未设置此属性时，值为 <code>0</code>（无限），这会覆盖 <a href="/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength">HttpServerConfiguration.MaximumContentLength</a> 的 100 MB 默认值。</td>
         </tr>
         <tr>
             <td>Server.IncludeRequestIdHeader</td>
             <td>可选</td>
-            <td>默认为 <code>false</code>。指定是否应发送 <code>X-Request-Id</code> 标头。</td>
+            <td>默认值为 <code>false</code>。指定 HTTP 服务器是否应发送 <code>X-Request-Id</code> 头。</td>
         </tr>
         <tr>
             <td>Server.ThrowExceptions</td>
             <td>可选</td>
-            <td>默认为 <code>true</code>。指定是否应抛出未处理的异常。设置为 <code>false</code> 时为生产环境，设置为 <code>true</code> 时为调试环境。</td>
+            <td>默认值为 <code>true</code>。指定是否抛出未处理的异常。生产环境设为 <code>false</code>，调试时设为 <code>true</code>。</td>
         </tr>
         <tr>
             <td>ListeningHost</td>
             <td>必需</td>
-            <td>代表服务器监听主机。</td>
+            <td>表示服务器的监听主机。</td>
         </tr>
         <tr>
             <td>ListeningHost.Label</td>
             <td>可选</td>
-            <td>代表应用程序标签。</td>
+            <td>表示应用程序标签。</td>
         </tr>
         <tr>
             <td>ListeningHost.Ports</td>
             <td>必需</td>
-            <td>代表一个字符串数组，匹配 <a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> 语法。</td>
+            <td>表示字符串数组，符合 <a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> 语法。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy</td>
             <td>可选</td>
-            <td>设置应用程序的 CORS 标头。</td>
+            <td>为应用程序设置 CORS 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowCredentials</td>
             <td>可选</td>
-            <td>默认为 <code>false</code>。指定 <code>Allow-Credentials</code> 标头。</td>
+            <td>默认值为 <code>false</code>。指定 <code>Allow-Credentials</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.ExposeHeaders</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Expose-Headers</code> 标头。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Expose-Headers</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigin</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个字符串。指定 <code>Allow-Origin</code> 标头。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个字符串。指定 <code>Allow-Origin</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigins</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个字符串数组。指定多个 <code>Allow-Origin</code> 标头。请参阅 <a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a> 以获取更多信息。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个字符串数组。指定多个 <code>Allow-Origin</code> 头。更多信息请参见 <a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a>。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowMethods</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Allow-Methods</code> 标头。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Allow-Methods</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowHeaders</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Allow-Headers</code> 标头。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个字符串数组。指定 <code>Allow-Headers</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.MaxAge</td>
             <td>可选</td>
-            <td>默认为 <code>null</code>。此属性期望一个整数。指定 <code>Max-Age</code> 标头（以秒为单位）。</td>
+            <td>默认值为 <code>null</code>。此属性期望一个整数。指定以秒为单位的 <code>Max-Age</code> 头。</td>
         </tr>
         <tr>
             <td>ListeningHost.Parameters</td>
@@ -3701,25 +3893,25 @@ JSON 配置文件由以下属性组成：
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/ini-configuration.html
 
-Sisk 有一种除了 JSON 之外的获取启动配置的方法。实际上，任何实现 [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) 的管道都可以与 [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md)一起使用，读取服务器配置从任何文件类型。
+Sisk 提供了一种获取除 JSON 之外的启动配置的方法。实际上，任何实现了 [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) 的管道都可以与 [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) 一起使用，从任意文件类型读取服务器配置。
 
-[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) 包提供了一个基于流的 INI 文件读取器，不会为常见的语法错误抛出异常，并且具有简单的配置语法。该包可以在 Sisk 框架之外使用，为需要高效 INI 文档读取器的项目提供灵活性。
+[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) 包提供了基于流的 INI 文件读取器，能够对常见语法错误不抛出异常，并且拥有简洁的配置语法。该包可在 Sisk 框架之外使用，为需要高效 INI 文档读取器的项目提供灵活性。
 
 ## 安装
 
-要安装包，可以从以下开始：
+要安装该包，可以使用以下命令：
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration
 ```
 
-您也可以安装核心包，它不包括 INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader)，也不包括 Sisk 依赖项，只包括 INI 序列化器：
+你也可以安装核心包，该包不包含 INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader)，也不依赖 Sisk，仅提供 INI 序列化器：
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration.Core
 ```
 
-使用主包，您可以在代码中使用它，如下面的示例所示：
+使用主包时，你可以在代码中按下面示例使用：
 
 ```cs
 class Program
@@ -3753,7 +3945,7 @@ class Program
 }
 ```
 
-上面的代码将在进程的当前目录（CurrentDirectory）中查找 app.ini 文件。INI 文件如下所示：
+上述代码会在进程的当前目录（CurrentDirectory）查找 app.ini 文件。INI 文件示例如下：
 
 ```ini
 [Server]
@@ -3772,39 +3964,40 @@ AllowOrigin = *
 Name = "Kanye West"
 ```
 
-## INI 风格和语法
+## INI 风格与语法
 
-当前实现风格：
+当前实现的风格：
 
-- 属性和节名称是 **大小写不敏感** 的。
-- 属性名称和值是 **修剪** 的，除非值被引号括起来。
-- 值可以用单引号或双引号括起来。引号内可以有换行符。
-- 支持使用 `#` 和 `;` 的注释。**尾部注释也是允许的**。
-- 属性可以有多个值。
+- 属性和节名称 **不区分大小写**。
+- 属性名和属性值会 **去除首尾空白**，除非值被引号包裹。
+- 值可以使用单引号或双引号括起来。引号内部可以包含换行。
+- 支持使用 `#` 和 `;` 进行注释。同时，**允许行尾注释**。
+- 属性可以拥有多个值。
 
-详细来说，Sisk 中使用的 INI 解析器的“风格”文档 [可在此文档中找到](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md)。
+详细说明 Sisk 使用的 INI 解析器 “风格” 文档请参见[此文档](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md)。
 
-使用以下 INI 代码作为示例：
+以下 ini 代码示例：
 
 ```ini
 One = 1
-Value = 这是一个值
-Another value = "这个值
-    有一个换行符"
-; 下面的代码有一些颜色
+Value = this is an value
+Another value = "this value
+    has an line break on it"
+
+; 以下代码包含一些颜色
 [some section]
 Color = Red
 Color = Blue
 Color = Yellow ; 不要使用黄色
 ```
 
-解析它：
+使用以下方式解析：
 
 ```csharp
-// 从字符串解析 INI 文本
+// 从字符串解析 ini 文本
 IniDocument doc = IniDocument.FromString(iniText);
 
-// 获取一个值
+// 获取单个值
 string? one = doc.Global.GetOne("one");
 string? anotherValue = doc.Global.GetOne("another value");
 
@@ -3814,22 +4007,22 @@ string[]? colors = doc.GetSection("some section")?.GetMany("color");
 
 ## 配置参数
 
-| 节和名称 | 允许多个值 | 描述 |
+| 节和名称 | 是否允许多个值 | 描述 |
 | ---------------- | --------------------- | ----------- |
 | `Server.Listen` | Yes | 服务器监听地址/端口。 |
 | `Server.Encoding` | No | 服务器默认编码。 |
-| `Server.MaximumContentLength` | No | 服务器最大内容长度（以字节为单位）。 |
-| `Server.IncludeRequestIdHeader` | No | 指定 HTTP 服务器是否应发送 X-Request-Id 标头。 |
+| `Server.MaximumContentLength` | No | 服务器最大 content-length 大小（字节）。如果省略，则保持服务器默认值（自 Sisk 1.7 起为 100 MB）。使用 `0` 表示无限制。 |
+| `Server.IncludeRequestIdHeader` | No | 指定 HTTP 服务器是否应发送 X-Request-Id 头。 |
 | `Server.ThrowExceptions` | No | 指定是否应抛出未处理的异常。 |
 | `Server.AccessLogsStream` | No | 指定访问日志输出流。 |
 | `Server.ErrorsLogsStream` | No | 指定错误日志输出流。 |
-| `Cors.AllowMethods` | No | 指定 CORS Allow-Methods 标头值。 |
-| `Cors.AllowHeaders` | No | 指定 CORS Allow-Headers 标头值。 |
-| `Cors.AllowOrigins` | No | 指定多个 Allow-Origin 标头，逗号分隔。 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) 有更多信息。 |
-| `Cors.AllowOrigin` | No | 指定一个 Allow-Origin 标头。 |
-| `Cors.ExposeHeaders` | No | 指定 CORS Expose-Headers 标头值。 |
-| `Cors.AllowCredentials` | No | 指定 CORS Allow-Credentials 标头值。 |
-| `Cors.MaxAge` | No | 指定 CORS Max-Age 标头值。
+| `Cors.AllowMethods` | No | 指定 CORS Allow-Methods 头的值。 |
+| `Cors.AllowHeaders` | No | 指定 CORS Allow-Headers 头的值。 |
+| `Cors.AllowOrigins` | No | 指定多个 Allow-Origin 头，使用逗号分隔。更多信息请参见 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md)。 |
+| `Cors.AllowOrigin` | No | 指定单个 Allow-Origin 头。 |
+| `Cors.ExposeHeaders` | No | 指定 CORS Expose-Headers 头的值。 |
+| `Cors.AllowCredentials` | No | 指定 CORS Allow-Credentials 头的值。 |
+| `Cors.MaxAge` | No | 指定 CORS Max-Age 头的值。 |
 
 ---
 
@@ -3837,18 +4030,25 @@ string[]? colors = doc.GetSection("some section")?.GetMany("color");
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/api-documentation.html
 
-`Sisk.Documenting` 扩展允许您自动为 Sisk 应用程序生成 API 文档。它利用您的代码结构和特性来创建一个完整的文档站点，支持导出为 Open API（Swagger）格式。
+`Sisk.Documenting` 扩展允许您自动为 Sisk 应用程序生成 API 文档。它利用您的代码结构和特性创建一个完整的文档站点，支持导出为 Open API（Swagger）格式。
 
 > [!WARNING]
-> 此软件包目前仍在开发中，尚未发布。其行为和 API 可能会在未来的更新中发生更改。
+> This package is published as a prerelease (1.7.0-rc3). Its behavior and API may be subject to change in future updates.
 
-由于此软件包尚未在 NuGet 上提供，您必须将源代码直接合并到项目中或将其作为项目依赖引用。您可以在[此处](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting)访问源代码。
+安装来自 NuGet 的 [Sisk.Documenting] 包。若要将文档作为 HTML 页面提供，还需安装 [Sisk.Documenting.Html]：
+
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+源代码可在[here]获取。
 
 要使用 `Sisk.Documenting`，您需要在应用程序构建器中注册它，并在路由处理程序上使用文档特性进行装饰。
 
 ### 注册文档生成
 
-在您的 `HttpServerHostContextBuilder` 上使用 `UseApiDocumentation` 扩展方法，以从提供应用程序的同一路由器公开生成的 API 文档。
+在 `HttpServerHostContextBuilder` 上使用 `UseApiDocumentation` 扩展方法，以便从提供应用程序的同一路由器公开生成的 API 文档。
 
 ```csharp
 using Sisk.Documenting;
@@ -3873,7 +4073,7 @@ host.UseApiDocumentation(
 
 ### 为端点编写文档
 
-您可以在路由处理方法上使用 `[ApiEndpoint]` 和 `[ApiQueryParameter]` 特性来描述端点。
+您可以使用 `[ApiEndpoint]` 和 `[ApiQueryParameter]` 特性在路由处理方法上描述端点。
 
 ### `ApiEndpoint`
 
@@ -3896,7 +4096,7 @@ public HttpResponse Index(HttpRequest request) { ... }
 - **name**：查询参数的名称。
 - **IsRequired**：指定该参数是否为必需。
 - **Description**：参数的人类可读描述。
-- **Type**：预期的数据类型（例如 "string", "int"）。
+- **Type**：期望的数据类型（例如 "string", "int"）。
 
 ### `ApiEndpoint`
 
@@ -3904,12 +4104,12 @@ public HttpResponse Index(HttpRequest request) { ... }
 
 *   **Name** (string, required in constructor)：API 端点的名称。
 *   **Description** (string)：对端点功能的简要描述。
-*   **Group** (string)：允许对端点进行分组（例如按控制器或模块）。
+*   **Group** (string)：用于对端点进行分组（例如按控制器或模块）。
 *   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`)：如果为 `true`，且未设置 `Description`，则尝试使用方法的 XML 文档摘要。
 
 ### `ApiHeader`
 
-记录端点期望或使用的特定 HTTP 头部。
+记录端点期望或使用的特定 HTTP 头。
 
 *   **HeaderName** (string, required in constructor)：头部的键（例如 "Authorization"）。
 *   **Description** (string)：描述该头部的用途。
@@ -3917,12 +4117,28 @@ public HttpResponse Index(HttpRequest request) { ... }
 
 ### `ApiParameter`
 
-为端点定义通用参数，常用于表单字段或未被其他特性覆盖的请求体参数。
+为端点定义通用参数，通常用于表单字段或未被其他特性覆盖的请求体参数。
 
 *   **Name** (string, required in constructor)：参数的名称。
 *   **TypeName** (string, required in constructor)：参数的数据类型（例如 "string", "int"）。
 *   **Description** (string)：参数的描述。
 *   **IsRequired** (bool)：指示该参数是否为必需。
+
+### `ApiParameterExample`
+
+为特定情境下的已记录参数添加示例值。该特性可以多次应用于同一方法。
+
+*   **ParameterName** (string, required in constructor)：示例适用的参数名称。
+*   **Title** (string, required in constructor)：标识示例所示情境的标题。
+*   **Description** (string)：示例适用的时间或原因。
+*   **Example** (string)：示例值。
+*   **ExampleLanguage** (string)：示例值的格式语言（如适用）。
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
@@ -3936,7 +4152,7 @@ public HttpResponse Index(HttpRequest request) { ... }
 
 *   **Name** (string, required in constructor)：路径参数的名称。
 *   **Description** (string)：描述该参数代表的含义。
-*   **Type** (string)：预期的数据类型。
+*   **Type** (string)：期望的数据类型。
 
 ### `ApiQueryParameter`
 
@@ -3944,7 +4160,7 @@ public HttpResponse Index(HttpRequest request) { ... }
 
 *   **Name** (string, required in constructor)：查询参数的键。
 *   **Description** (string)：描述该参数。
-*   **Type** (string)：预期的数据类型。
+*   **Type** (string)：期望的数据类型。
 *   **IsRequired** (bool)：指示该查询参数是否必须存在。
 
 ### `ApiRequest`
@@ -3954,23 +4170,23 @@ public HttpResponse Index(HttpRequest request) { ... }
 *   **Description** (string, required in constructor)：请求体的描述。
 *   **Example** (string)：包含请求体示例的原始字符串。
 *   **ExampleLanguage** (string)：示例的语言（例如 "json", "xml"）。
-*   **PayloadType** (Type)：如果设置，示例和模式将根据此类型自动生成（前提是已配置的上下文处理程序支持）。
+*   **PayloadType** (Type)：如果设置，示例和模式将根据此类型自动生成（前提是已配置的上下文处理器支持）。
 
 ### `ApiResponse`
 
 描述端点可能的响应。
 
 *   **StatusCode** (HttpStatusCode, required in constructor)：返回的 HTTP 状态码（例如 `HttpStatusCode.OK`）。
-*   **Description** (string)：描述此响应的情况。
+*   **Description** (string)：描述此响应的条件。
 *   **Example** (string)：包含响应体示例的原始字符串。
 *   **ExampleLanguage** (string)：示例的语言。
-*   **PayloadType** (Type)：如果设置，示例和模式将根据此类型自动生成（前提是已配置的上下文处理程序支持）。
+*   **PayloadType** (Type)：如果设置，示例和模式将根据此类型自动生成（前提是已配置的上下文处理器支持）。
 
-## 类型处理程序
+## 类型处理器
 
-类型处理程序负责将您的 .NET 类型（类、枚举等）转换为文档示例。这对于基于数据模型自动生成请求和响应体示例特别有用。
+类型处理器负责将您的 .NET 类型（类、枚举等）转换为文档示例。这对于基于数据模型自动生成请求和响应体示例特别有用。
 
-这些处理程序在 `ApiGenerationContext` 中进行配置。
+这些处理器在 `ApiGenerationContext` 中进行配置。
 
 ```csharp
 using Sisk.Documenting.Content;
@@ -3986,7 +4202,7 @@ var context = new ApiGenerationContext()
 
 ### JsonContentTypeHandler
 
-`JsonContentTypeHandler` 是内置处理程序，可生成 JSON 示例、参数示例和 JSON 模式。它实现了 `IExampleBodyTypeHandler`、`IExampleParameterTypeHandler` 和 `IContentSchemaTypeHandler`。
+`JsonContentTypeHandler` 是内置处理器，可生成 JSON 示例、参数示例和 JSON 模式。它实现了 `IExampleBodyTypeHandler`、`IExampleParameterTypeHandler` 和 `IContentSchemaTypeHandler`。
 
 它可以使用特定的 `JsonSerializerOptions` 或 `IJsonTypeInfoResolver` 进行自定义，以匹配您应用程序的序列化逻辑。
 
@@ -4002,9 +4218,9 @@ context.ParameterExampleTypeHandler = jsonHandler;
 context.ContentSchemaTypeHandler = jsonHandler;
 ```
 
-### 自定义类型处理程序
+### 自定义类型处理器
 
-您可以实现自己的处理程序以支持其他格式（如 XML）或自定义示例生成方式。
+您可以实现自己的处理器，以支持其他格式（如 XML）或自定义示例生成方式。
 
 #### IExampleBodyTypeHandler
 
@@ -4056,7 +4272,7 @@ public class CustomParameterHandler : IExampleParameterTypeHandler
 
 ### OpenApiExporter
 
-默认提供的导出器是 `OpenApiExporter`，它生成符合 [OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) 的 JSON 文件。
+默认提供的导出器是 `OpenApiExporter`，它会生成符合 [OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) 的 JSON 文件。
 
 ```csharp
 new OpenApiExporter()
@@ -4078,11 +4294,22 @@ new OpenApiExporter()
 }
 ```
 
+### LlmsApiExporter
+
+`LlmsApiExporter` 生成符合 [llms.txt](https://llmstxt.org/) 风格的纯文本文档，旨在供语言模型读取。您可以设置示例中使用的 `Hostname`，以及在文档开头和结尾写入的 `HeaderText` 和 `FooterText`：
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
+```
+
 ### 创建自定义导出器
 
-您可以通过实现 `IApiDocumentationExporter` 接口来创建自己的导出器。这使您能够以 Markdown、HTML、Postman Collection 或任何其他自定义格式输出文档。
+通过实现 `IApiDocumentationExporter` 接口，您可以创建自己的导出器。这使您能够以 Markdown、HTML、Postman Collection 或任何其他自定义格式输出文档。
 
-该接口要求实现一个方法：`ExportDocumentationContent`。
+该接口要求实现单一方法：`ExportDocumentationContent`。
 
 ```csharp
 using Sisk.Core.Http;
@@ -4160,7 +4387,152 @@ class MyController
 }
 ```
 
-在此示例中，访问 `/api/docs` 将提供 “My application” API 的生成文档，描述 `GET /` 端点及其 `name` 参数。
+在此示例中，访问 `/api/docs` 将提供针对 “My application” API 的生成文档，描述 `GET /` 端点及其 `name` 参数。
+
+---
+
+# 基本认证（已停用）
+
+Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/basic-auth.html
+
+> [!CAUTION]
+> **已停用，请勿使用。** Sisk.BasicAuth 包不再维护，并已在 NuGet 上标记为已弃用，且没有替代包。其 `BasicAuthenticateRequestHandler` 不会解码标准 HTTP 客户端发送的 Base64 凭证，导致已认证的请求被拒绝。请使用您自己的[请求处理程序](https://docs.sisk-framework.org/zh-cn/docs/fundamentals/request-handlers.md)实现 Basic 认证，读取 [HttpHeaderCollection.Authorization](https://docs.sisk-framework.org/api/Sisk.Core.Entity.HttpHeaderCollection.Authorization.md) 即可。此页面仅作历史参考保留。
+
+Basic Auth 包添加了一个请求处理程序，能够在您的 Sisk 应用中以极少的配置和工作量处理 Basic 认证方案。Basic HTTP 认证是一种通过用户 ID 和密码对请求进行最小化输入的认证方式，会话完全由客户端控制，且不存在认证或访问令牌。
+
+![基本认证](https://docs.sisk-framework.org/assets/img/basic-auth.svg)
+
+在 [MDN 规范](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Authentication) 中了解更多关于 Basic 认证方案的信息。
+
+## 安装
+
+要开始使用，请在项目中安装 Sisk.BasicAuth 包：
+
+    > dotnet add package Sisk.BasicAuth
+
+您可以在 [Nuget 仓库](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0) 中查看更多安装方式。
+
+## 创建您的认证处理程序
+
+您可以为整个模块或单独路由控制认证方案。为此，让我们先编写第一个 Basic 认证处理程序。
+
+在下面的示例中，会连接数据库，检查用户是否存在以及密码是否有效，随后将用户存入上下文包中。
+
+```cs
+public class UserAuthHandler : BasicAuthenticateRequestHandler
+{
+    public UserAuthHandler() : base()
+    {
+        Realm = "To enter this page, please, inform your credentials.";
+    }
+
+    public override HttpResponse? OnValidating(BasicAuthenticationCredentials credentials, HttpContext context)
+    {
+        DbContext db = new DbContext();
+
+        // 在此情况下，我们使用电子邮件作为用户 ID 字段，
+        // 因此将通过电子邮件搜索用户。
+        User? user = db.Users.FirstOrDefault(u => u.Email == credentials.UserId);
+        if (user == null)
+        {
+            return base.CreateUnauthorizedResponse("Sorry! No user was found by this email.");
+        }
+
+        // 验证凭证密码对该用户是否有效。
+        if (!user.ValidatePassword(credentials.Password))
+        {
+            return base.CreateUnauthorizedResponse("Invalid credentials.");
+        }
+
+        // 将已登录的用户添加到 http 上下文
+        // 并继续执行
+        context.Bag.Add("loggedUser", user);
+        return null;
+    }
+}
+```
+
+所以，只需将此请求处理程序关联到我们的路由或类。
+
+```cs
+public class UsersController
+{
+    [RouteGet("/")]
+    [RequestHandler(typeof(UserAuthHandler))]
+    public string Index(HttpRequest request)
+    {
+        User loggedUser = request.Bag.Get<User>();
+        return $"Hello, {loggedUser.Name}!";
+    }
+}
+```
+
+或使用 [RouterModule](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouterModule.md) 类：
+
+```cs
+public class UsersController : RouterModule
+{
+    public ClientModule()
+    {
+        // 此类中的所有路由都将由
+        // UserAuthHandler 处理。
+        base.HasRequestHandler(new UserAuthHandler());
+    }
+    
+    [RouteGet("/")]
+    public string Index(HttpRequest request)
+    {
+        User loggedUser = request.Bag.Get<User>();
+        return $"Hello, {loggedUser.Name}!";
+    }
+}
+```
+
+## 备注
+
+Basic 认证的主要职责在客户端完成。存储、缓存控制和加密均在客户端本地处理。服务器仅接收凭证并验证是否允许访问。
+
+请注意，此方法并非最安全的方案，因为它将大量责任放在客户端，难以追踪并维护凭证的安全性。此外，密码必须在安全连接（SSL）环境下传输，因为它们本身没有加密。请求头的短暂拦截就可能泄露用户的访问凭证。
+
+在生产环境的应用中应选择更强大的认证方案，并避免使用过多现成组件，因为它们可能不适配项目需求，进而导致安全风险。
+
+---
+
+# SSL 代理（已停用）
+
+Source: https://docs.sisk-framework.org/zh-cn/docs/extensions/ssl-proxy.html
+
+> [!CAUTION]
+> **已停用，请勿使用。** Sisk.SslProxy 包不再维护，在 NuGet 上已被标记为已弃用，且没有替代包。它已无法针对当前的 Cadente API 编译。若要提供 HTTPS，请使用 [Cadente engine](https://docs.sisk-framework.org/zh-cn/docs/cadente.md) 的原生 SSL 支持或在 [Working with SSL](https://docs.sisk-framework.org/zh-cn/docs/ssl.md) 中的选项之一。此页面仅作历史参考保留。
+
+Sisk SSL 代理是一个模块，为 Sisk 中的 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 提供 HTTPS 连接，并将 HTTPS 消息路由到不安全的 HTTP 上下文。该模块旨在为使用 [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) 运行的服务提供 SSL 连接，而 HttpListener 不支持 SSL。
+
+代理在同一应用程序内部运行，监听 HTTP/1.1 消息，并以相同的协议转发给 Sisk。目前，此功能仍属高度实验性，可能不够稳定，不能在生产环境中使用。
+
+目前，SslProxy 支持几乎所有 HTTP/1.1 特性，如 keep-alive、分块编码、WebSocket 等。要打开到 SSL 代理的连接，会创建到目标服务器的 TCP 连接，并将代理转发到已建立的连接上。
+
+SslProxy 可以通过 `HttpServer.CreateBuilder` 使用，如下所示：
+
+```csharp
+using var app = HttpServer.CreateBuilder(port: 5555)
+    .UseRouter(r =>
+    {
+        r.MapGet("/", request =>
+        {
+            return new HttpResponse("Hello, world!");
+        });
+    })
+    // add SSL to the project
+    .UseSsl(
+        sslListeningPort: 5567,
+        new X509Certificate2(@".\ssl.pfx", password: "12345")
+    )
+    .Build();
+
+app.Start();
+```
+
+必须为代理提供有效的 SSL 证书。为确保浏览器接受该证书，请记得将其导入操作系统，以便正常工作。
 
 ---
 
@@ -4168,7 +4540,7 @@ class MyController
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/advanced/manual-setup.html
 
-当您需要自行组装服务器组件时使用手动设置，例如一个进程必须暴露多个主机、端口、路由器或自定义服务器配置。对于大多数应用程序，构建器 API 更简洁，应该优先使用。手动设置在您想直接控制四个核心部件时非常有用：`Router`、一个或多个 `ListeningHost` 对象、`HttpServerConfiguration`，以及最终的 `HttpServer`。
+当需要自行组装服务器各部件时（例如一个进程必须暴露多个主机、端口、路由器或自定义服务器配置），请使用手动设置。对于大多数应用，构建器 API 更简洁且应当优先使用。手动设置在需要直接控制四个核心部件时非常有用：`Router`、一个或多个 `ListeningHost` 对象、`HttpServerConfiguration`，以及最终的 `HttpServer`。
 
 首先，我们需要了解请求/响应的概念。它非常简单：每个请求必须有一个响应。Sisk 也遵循这一原则。让我们创建一个方法，以 HTML 返回 “Hello, World!” 消息，并指定状态码和头部。
 
@@ -4201,7 +4573,7 @@ static HttpResponse IndexPage(HttpRequest request)
 
 路由器是请求路由的抽象，充当请求与响应之间的桥梁。路由器管理服务路由、函数和错误。
 
-一个路由器可以拥有多个路由，每个路由可以在该路径上执行不同的操作，例如执行函数、提供页面或返回服务器资源。
+一个路由器可以拥有多条路由，每条路由可以在该路径上执行不同的操作，例如调用函数、提供页面或返回服务器资源。
 
 让我们创建第一个路由器，并将 `IndexPage` 方法关联到根路径。
 
@@ -4211,7 +4583,7 @@ Router mainRouter = new Router();
 mainRouter.MapGet("/", IndexPage);
 ```
 
-现在我们的路由器可以接收请求并发送响应。然而，`mainRouter` 并未绑定到主机或服务器，单独使用是无效的。下一步是创建我们的 ListeningHost。
+现在我们的路由器可以接收请求并发送响应。但 `mainRouter` 并未绑定到主机或服务器，单独使用时不会工作。接下来创建我们的 ListeningHost。
 
 ## 监听主机和端口
 
@@ -4230,7 +4602,7 @@ ListeningHost myHost = new ListeningHost
 };
 ```
 
-现在我们的 HTTP 服务器将监听指定的端点，并将请求转发到我们的路由器。
+现在我们的 HTTP 服务器将监听指定的端点，并将请求转发给我们的路由器。
 
 ## 服务器配置
 
@@ -4238,26 +4610,26 @@ ListeningHost myHost = new ListeningHost
 
 ```csharp
 HttpServerConfiguration config = new HttpServerConfiguration();
-config.ListeningHosts.Add(myHost); // 将我们的 ListeningHost 添加到此服务器配置中
+config.ListeningHosts.Add(myHost); // 将我们的 ListeningHost 添加到此服务器配置
 ```
 
 常用服务器配置选项：
 
-| Property | Default | 使用场景 | 备注 |
+| 属性 | 默认值 | 使用场景 | 备注 |
 | --- | --- | --- | --- |
-| [RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) | `RequestListenAction.Accept` | 服务应拒绝非本地请求，除非它们通过受信任的反向代理进入。 | 仅在部署拓扑明确时将其设为 `Drop`。 |
-| [IncludeRequestIdHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader.md) | `false` | 客户端或代理需要在 `X-Request-Id` 响应头中看到 Sisk 请求 ID。 | 与包含 `HttpRequest.RequestId` 的日志配合使用。 |
-| [IdleConnectionTimeout](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IdleConnectionTimeout.md) | `120` 秒 | 空闲的 Keep-Alive 连接应在适当时机关闭。 | 由 HTTP 引擎实现。 |
-| [NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) | `false` | 您收到的头部存在编码不匹配。 | 处理会有额外开销，除非必要请保持关闭。 |
-| [SendSiskHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.SendSiskHeader.md) | `true` | 您想隐藏或暴露 `X-Powered-By` Sisk 头部。 | 为更严格的生产环境头部策略请禁用。 |
-| [OptionsLogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.OptionsLogMode.md) | `LogOutput.Both` | 您想减少或重定向自动 `OPTIONS` 处理产生的日志。 | 使用与路由相同的日志模式值。 |
-| [AsyncRequestProcessing](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AsyncRequestProcessing.md) | `true` | 您需要确定性的单请求处理以便诊断。 | 禁用会限制吞吐量。 |
-| [DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) | `true` | 实现了 `IDisposable` 的请求袋值应自动释放。 | 除非在其他地方管理所有权，否则保持启用。 |
-| [ConvertIAsyncEnumerableIntoEnumerable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable.md) | `true` | 值处理器应将异步可枚举转换为阻塞的可枚举值。 | 当您自行实现异步流处理时请禁用。 |
-| [KeepAlive](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive.md) | `true` | 响应后连接应保持可复用。 | 对于不善于处理持久连接的客户端或中间件请禁用。 |
-| [ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) | `false` | GET 路由应重定向到带尾随斜杠的 URL。 | 仅适用于非正则路由。 |
-| [MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) | `0` | 请求体需要大小限制。 | `0` 表示无限制，直至框架或内存上限。 |
-| [EnableAutomaticResponseCompression](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression.md) | `false` | 当客户端支持时应自动压缩响应。 | 已经是 `CompressedContent` 的响应不会再次压缩。 |
+| [RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) | `RequestListenAction.Accept` | 服务应拒绝非本地请求，除非它们通过受信任的反向代理。 | 仅在部署拓扑明确时才将其设为 `Drop`。 |
+| [IncludeRequestIdHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader.md) | `false` | 客户端或代理需要在 `X-Request-Id` 响应头中包含 Sisk 请求 ID。 | 请配合包含 `HttpRequest.RequestId` 的日志使用。 |
+| [IdleConnectionTimeout](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.IdleConnectionTimeout.md) | `120` seconds | 空闲的 Keep-Alive 连接应在适当时机关闭。 | 此行为由 HTTP 引擎实现。 |
+| [NormalizeHeadersEncodings](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings.md) | `false` | 收到的头部存在编码不匹配。 | 此操作会增加处理开销，除非必要请保持禁用。 |
+| [SendSiskHeader](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.SendSiskHeader.md) | `true` | 您希望隐藏或显示 `X-Powered-By` Sisk 头部。 | 在更严格的生产环境头部策略下请禁用。 |
+| [OptionsLogMode](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.OptionsLogMode.md) | `LogOutput.Both` | 您希望减少或重定向自动 `OPTIONS` 处理产生的日志。 | 使用与路由相同的日志模式值。 |
+| [AsyncRequestProcessing](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AsyncRequestProcessing.md) | `true` | 您需要确定性的单请求处理以便诊断。 | 禁用后会限制吞吐量。 |
+| [DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md) | `true` | 实现 `IDisposable` 的请求袋值应自动释放。 | 除非在其他地方管理所有权，否则请保持启用。 |
+| [ConvertIAsyncEnumerableIntoEnumerable](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable.md) | `true` | 值处理程序应将异步可枚举对象作为阻塞的可枚举值接收。 | 如果您自行实现异步流处理，请禁用此功能。 |
+| [KeepAlive](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive.md) | `true` | 响应后连接应保持可复用。 | 对于不善于处理持久连接的客户端或中间件，请禁用。 |
+| [ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) | `false` | GET 路由应重定向到带尾随斜杠的 URL。 | 仅适用于非正则表达式路由。 |
+| [MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) | `100 MB` | 请求体或 WebSocket 消息需要不同的大小限制。 | 在 Sisk 1.7 之前默认是 `0`（无限制）。将其设为 `0` 可移除限制。 |
+| [EnableAutomaticResponseCompression](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression.md) | `false` | 当客户端支持时，响应应自动压缩。 | 已有的 `CompressedContent` 响应不会再次压缩。 |
 
 接下来，我们可以创建 HTTP 服务器：
 
@@ -4267,13 +4639,13 @@ server.Start();    // 启动服务器
 Console.ReadKey(); // 防止应用程序退出
 ```
 
-现在我们可以编译可执行文件并使用以下命令运行 HTTP 服务器：
+现在我们可以编译可执行文件，并使用以下命令运行 HTTP 服务器：
 
 ```bash
 dotnet watch
 ```
 
-运行时，打开浏览器并访问服务器路径，您应该会看到：
+运行时，打开浏览器并访问服务器路径，你应该会看到：
 
 <img src="/assets/img/localhost.png" >
 
@@ -4283,71 +4655,71 @@ dotnet watch
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/advanced/request-lifecycle.html
 
-下面通过一个 HTTP 请求的示例解释请求的完整生命周期。
+下面解释了请求的整个生命周期，以一个 HTTP 请求的示例为例。
 
-- **接收请求：** 每个请求在请求本身和将要发送给客户端的响应之间创建一个 HTTP 上下文。该上下文来自 Sisk 内置的监听器，可以是 [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0)、[Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) 或 [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/)。
-    - 外部请求验证：对请求进行 [HttpServerConfiguration.RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) 的验证。
-        - 如果请求是外部的且属性为 `Drop`，则在不向客户端返回响应的情况下关闭连接，`HttpServerExecutionStatus = RemoteRequestDropped`。
-    - 转发解析器配置：如果配置了 [ForwardingResolver](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md)，它将在请求的原始主机上调用 [OnResolveRequestHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost.md) 方法。
-    - DNS 匹配：在解析出主机且配置了多个 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 时，服务器会为请求查找相应的主机。
-        - 如果没有匹配的 ListeningHost，服务器返回 400 Bad Request 响应给客户端，并向 HTTP 上下文返回 `HttpServerExecutionStatus = DnsUnknownHost` 状态。
-        - 如果匹配到 ListeningHost，但其 [Router](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.Router.md) 尚未初始化，服务器返回 503 Service Unavailable 响应给客户端，并向 HTTP 上下文返回 `HttpServerExecutionStatus = ListeningHostNotReady` 状态。
-    - 路由绑定：将相应 ListeningHost 的路由器与接收到的 HTTP 服务器关联。
-        - 如果路由器已经关联到另一个 HTTP 服务器，则会抛出 `InvalidOperationException`，因为路由器会主动使用服务器的配置资源，这在 HTTP 服务器初始化期间才会发生，而不会在创建 HTTP 上下文时发生。
-    - 预定义头部：
-        - 如果已配置，则在响应中预定义 `X-Request-Id` 头部。
-        - 如果已配置，则在响应中预定义 `X-Powered-By` 头部。
-    - 内容大小验证：仅当配置值大于零时，验证请求内容是否小于 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md)。
-        - 如果请求发送的 `Content-Length` 大于配置的值，服务器返回 413 Payload Too Large 响应给客户端，并向 HTTP 上下文返回 `HttpServerExecutionStatus = ContentTooLarge` 状态。
-    - `OnHttpRequestOpen` 事件会对所有已配置的 HTTP 服务器处理程序触发。
-- **路由操作：** 服务器为接收到的请求调用路由器。
+- **Receiving the request:** 每个请求都会在请求本身和将要发送给客户端的响应之间创建一个 HTTP 上下文。该上下文来自 Sisk 内置的监听器，可以是 [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0)、[Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) 或 [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/)。
+    - External request validation: 对请求进行 [HttpServerConfiguration.RemoteRequestsAction](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction.md) 的验证。
+        - 如果请求是外部的且属性为 `Drop`，则在不向客户端返回响应的情况下关闭连接，并将 `HttpServerExecutionStatus = RemoteRequestDropped`。
+    - Forwarding Resolver configuration: 如果配置了 [ForwardingResolver](https://docs.sisk-framework.org/zh-cn/docs/advanced/forwarding-resolvers.md)，它将在请求的原始主机上调用 [OnResolveRequestHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost.md) 方法。
+    - DNS matching: 在解析出主机且配置了多个 [ListeningHost](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.md) 时，服务器会为请求查找对应的主机。
+        - 如果没有匹配的 ListeningHost，返回 400 Bad Request 响应给客户端，并在 HTTP 上下文中返回 `HttpServerExecutionStatus = DnsUnknownHost` 状态。
+        - 如果匹配到 ListeningHost，但其 [Router](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.Router.md) 尚未初始化，返回 503 Service Unavailable 响应给客户端，并在 HTTP 上下文中返回 `HttpServerExecutionStatus = ListeningHostNotReady` 状态。
+    - Router binding: 将对应 ListeningHost 的路由器关联到接收到的 HTTP 服务器。
+        - 如果路由器已经关联到另一个 HTTP 服务器（这不被允许，因为路由器会主动使用服务器的配置资源），则抛出 `InvalidOperationException`。此异常仅在 HTTP 服务器初始化期间出现，而不会在创建 HTTP 上下文时出现。
+    - Pre-definition of headers:
+        - 如果已配置，则在响应中预定义 `X-Request-Id` 头。
+        - 如果已配置，则在响应中预定义 `X-Powered-By` 头。
+    - Content size validation: 仅当请求内容长度大于零时，验证请求内容是否小于 [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md)（默认 100 MB）。
+        - 如果请求发送的 `Content-Length` 超过配置的上限，返回 413 Payload Too Large 响应给客户端，并在 HTTP 上下文中返回 `HttpServerExecutionStatus = ContentTooLarge` 状态。
+    - The `OnHttpRequestOpen` event is invoked for all configured HTTP server handlers.
+- **Routing the action:** 服务器为接收到的请求调用路由器。
     - 如果路由器未找到匹配请求的路由：
         - 如果已配置 [Router.NotFoundErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.NotFoundErrorHandler.md) 属性，则调用该操作，并将操作的响应转发给 HTTP 客户端。
         - 如果该属性为 null，则返回默认的 404 Not Found 响应给客户端。
-    - 如果路由器找到匹配的路由，但该路由的方法与请求的方法不匹配：
+    - 如果路由器找到了匹配的路由，但路由的 HTTP 方法与请求的方法不匹配：
         - 如果已配置 [Router.MethodNotAllowedErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler.md) 属性，则调用该操作，并将操作的响应转发给 HTTP 客户端。
         - 如果该属性为 null，则返回默认的 405 Method Not Allowed 响应给客户端。
     - 如果请求使用 `OPTIONS` 方法：
-        - 仅当没有路由匹配请求方法（路由的方法未显式标记为 [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md)）时，路由器才返回 200 Ok 响应给客户端。
+        - 仅当没有路由匹配请求方法（路由的方法未显式标记为 [RouteMethod.Options](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteMethod.md)）时，路由器返回 200 Ok 响应给客户端。
     - 如果启用了 [HttpServerConfiguration.ForceTrailingSlash](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash.md) 属性，且匹配的路由不是正则表达式，请求路径未以 `/` 结尾，并且请求方法为 `GET`：
-        - 服务器返回 307 Temporary Redirect HTTP 响应，`Location` 头部指向相同路径并在末尾添加 `/`，返回给客户端。
-    - `OnContextBagCreated` 事件会对所有已配置的 HTTP 服务器处理程序触发。
-    - 执行所有全局的带有 `BeforeResponse` 标记的 [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) 实例。
-        - 如果任意处理程序返回非 null 响应，则将该响应转发给 HTTP 客户端并关闭上下文。
-        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 被禁用：
+        - 返回 307 Temporary Redirect 响应，`Location` 头指向同一路径加上结尾的 `/`（包括查询字符串），发送给客户端。
+    - The `OnContextBagCreated` event is invoked for all configured HTTP server handlers.
+    - 所有全局的 [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) 实例（带有 `BeforeResponse` 标记）将被执行。
+        - 如果任意处理器返回非 null 响应，则该响应被转发给 HTTP 客户端，随后关闭上下文。
+        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 为禁用：
             - 如果已启用 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性，则调用它并将产生的响应返回给客户端。
-            - 如果未定义该属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
-    - 执行路由中定义的且带有 `BeforeResponse` 标记的所有 [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) 实例。
-        - 如果任意处理程序返回非 null 响应，则将该响应转发给 HTTP 客户端并关闭上下文。
-        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 被禁用：
-            - 如果已启用 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性，则调用它并将产生的响应返回给客户端。
-            - 如果未定义该属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
+            - 如果未定义前述属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
+    - 所有在路由中定义且带有 `BeforeResponse` 标记的 [IRequestHandler] 实例将被执行。
+        - 如果任意处理器返回非 null 响应，则该响应被转发给 HTTP 客户端，随后关闭上下文。
+        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions] 为禁用：
+            - 如果已启用 [Router.CallbackErrorHandler] 属性，则调用它并将产生的响应返回给客户端。
+            - 如果未定义前述属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
     - 调用路由器的操作并将其转换为 HTTP 响应。
-        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 被禁用：
-            - 如果已启用 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性，则调用它并将产生的响应返回给客户端。
-            - 如果未定义该属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
-    - 执行所有全局的带有 `AfterResponse` 标记的 [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) 实例。
-        - 如果任意处理程序返回非 null 响应，则该处理程序的响应替换之前的响应并立即转发给 HTTP 客户端。
-        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 被禁用：
-            - 如果已启用 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性，则调用它并将产生的响应返回给客户端。
-            - 如果未定义该属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
-    - 执行路由中定义的且带有 `AfterResponse` 标记的所有 [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) 实例。
-        - 如果任意处理程序返回非 null 响应，则该处理程序的响应替换之前的响应并立即转发给 HTTP 客户端。
-        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) 被禁用：
-            - 如果已启用 [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) 属性，则调用它并将产生的响应返回给客户端。
-            - 如果未定义该属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
-- **处理响应：** 当响应准备好后，服务器会为发送给客户端做准备。
-    - 根据当前 [ListeningHost.CrossOriginResourceSharingPolicy](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy.md) 的配置，在响应中定义跨域资源共享策略（CORS）头部。
+        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions] 为禁用：
+            - 如果已启用 [Router.CallbackErrorHandler] 属性，则调用它并将产生的响应返回给客户端。
+            - 如果未定义前述属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
+    - 所有全局的 [IRequestHandler] 实例（带有 `AfterResponse` 标记）将被执行。
+        - 如果任意处理器返回非 null 响应，则该处理器的响应替换之前的响应，并立即转发给 HTTP 客户端。
+        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions] 为禁用：
+            - 如果已启用 [Router.CallbackErrorHandler] 属性，则调用它并将产生的响应返回给客户端。
+            - 如果未定义前述属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
+    - 所有在路由中定义且带有 `AfterResponse` 标记的 [IRequestHandler] 实例将被执行。
+        - 如果任意处理器返回非 null 响应，则该处理器的响应替换之前的响应，并立即转发给 HTTP 客户端。
+        - 如果此步骤抛出错误且 [HttpServerConfiguration.ThrowExceptions] 为禁用：
+            - 如果已启用 [Router.CallbackErrorHandler] 属性，则调用它并将产生的响应返回给客户端。
+            - 如果未定义前述属性，则返回空响应给服务器，服务器会根据抛出的异常类型转发响应，通常为 500 Internal Server Error。
+- **Processing the response:** 当响应准备就绪后，服务器会准备将其发送给客户端。
+    - 根据当前 [ListeningHost.CrossOriginResourceSharingPolicy](https://docs.sisk-framework.org/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy.md) 的配置，在响应中定义跨域资源共享（CORS）头。
     - 将响应的状态码和头部发送给客户端。
     - 将响应内容发送给客户端：
         - 如果响应内容是 [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent) 的子类，则直接将响应字节复制到响应输出流。
         - 如果不满足前述条件，则将响应序列化为流并复制到响应输出流。
     - 关闭流并丢弃响应内容。
     - 如果启用了 [HttpServerConfiguration.DisposeDisposableContextValues](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues.md)，则会丢弃请求上下文中所有继承自 [IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable) 的对象。
-    - `OnHttpRequestClose` 事件会对所有已配置的 HTTP 服务器处理程序触发。
-    - 如果服务器抛出异常，则 `OnException` 事件会对所有已配置的 HTTP 服务器处理程序触发。
-    - 如果路由允许访问日志且 [HttpServerConfiguration.AccessLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream.md) 不为 null，则会向日志输出写入一行日志。
-    - 如果路由允许错误日志、出现异常且 [HttpServerConfiguration.ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md) 不为 null，则会向错误日志输出写入一行日志。
+    - The `OnHttpRequestClose` event is invoked for all configured HTTP server handlers.
+    - 如果服务器上抛出了异常，则调用 `OnException` 事件，通知所有已配置的 HTTP 服务器处理器。
+    - 如果路由允许访问日志且 [HttpServerConfiguration.AccessLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream.md) 不为 null，则向日志输出写入一行日志。
+    - 如果路由允许错误日志、出现异常且 [HttpServerConfiguration.ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md) 不为 null，则向错误日志输出写入一行日志。
     - 如果服务器正通过 [HttpServer.WaitNext](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WaitNext.md) 等待请求，则释放互斥锁并使上下文对用户可用。
 
 ---
@@ -4414,17 +4786,17 @@ class Program
 
 ---
 
-# Http server handlers
+# Http 服务器处理程序
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/advanced/http-server-handlers.html
 
-在 Sisk 0.16 版本中，我们引入了 `HttpServerHandler` 类，旨在扩展 Sisk 的整体行为并为 Sisk 提供额外的事件处理程序，例如处理 Http 请求、路由、上下文袋等。
+在 Sisk 0.16 版本中，我们引入了 `HttpServerHandler` 类，旨在扩展 Sisk 的整体行为并为 Sisk 提供额外的事件处理程序，例如处理 Http 请求、路由器、上下文包等。
 
-该类集中处理整个 HTTP 服务器以及单个请求生命周期中发生的事件。Http 协议没有会话概念，因此无法在请求之间保留信息。Sisk 目前提供了一种方式，让您实现会话、上下文、数据库连接以及其他有用的提供程序，以帮助您的工作。
+该类集中处理整个 HTTP 服务器以及单个请求生命周期中发生的事件。Http 协议本身没有会话概念，因此无法在请求之间保留信息。Sisk 目前提供了一种方式，让你实现会话、上下文、数据库连接以及其他有用的提供程序，以帮助你的工作。
 
-请参阅 [此页面](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) 了解每个事件的触发时机及其目的。您也可以查看 [HTTP 请求的生命周期](https://docs.sisk-framework.org/zh-cn/docs/advanced/request-lifecycle.md) 以了解请求的处理过程以及事件的触发位置。HTTP 服务器允许您同时使用多个处理程序。每次事件调用都是同步的，即它会阻塞当前线程，直至与该函数关联的所有处理程序执行完毕。
+请参阅 [this page](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) 了解每个事件何时触发以及其目的。你也可以查看 [lifecycle of an HTTP request](https://docs.sisk-framework.org/zh-cn/docs/advanced/request-lifecycle.md) 以了解请求的处理过程以及事件的触发位置。HTTP 服务器允许同时使用多个处理程序。每次事件调用都是同步的，即它会阻塞当前线程，直至与该函数关联的所有处理程序执行完毕。
 
-与 RequestHandlers 不同，它们不能应用于某些路由组或特定路由，而是作用于整个 HTTP 服务器。您可以在 Http Server Handler 中添加条件。此外，每个 Sisk 应用程序只会为每个 `HttpServerHandler` 定义一个单例，因此每种 `HttpServerHandler` 只会有一个实例。
+与 RequestHandlers 不同，这些处理程序不能应用于某些路由组或特定路由，而是作用于整个 HTTP 服务器。你可以在 Http Server Handler 中添加条件。此外，每个 Sisk 应用程序只会为每个 `HttpServerHandler` 定义一个单例，因此每种 `HttpServerHandler` 只会有一个实例。
 
 使用 HttpServerHandler 的一个实际例子是：在请求结束时自动释放数据库连接。
 
@@ -4437,7 +4809,8 @@ public class DatabaseConnectionHandler : HttpServerHandler
     {
         var requestBag = result.Request.Context.RequestBag;
 
-        // 检查请求的上下文袋中是否已定义 DbContext
+        // 检查请求是否已定义 DbContext
+        // 在其上下文包中
         if (requestBag.IsSet<DbContext>())
         {
             var db = requestBag.Get<DbContext>();
@@ -4455,9 +4828,9 @@ public static class DatabaseConnectionHandlerExtensions
 }
 ```
 
-有了上述代码，`GetDbContext` 扩展方法允许直接从 `HttpRequest` 对象创建连接上下文。未释放的连接在使用数据库时可能导致问题，因此在 `OnHttpRequestClose` 中将其终止。
+有了上述代码，`GetDbContext` 扩展方法可以直接从 `HttpRequest` 对象创建连接上下文。未释放的连接在使用数据库时可能导致问题，因此在 `OnHttpRequestClose` 中将其终止。
 
-您可以在构建器中或直接使用 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) 在 Http 服务器上注册处理程序。
+你可以在构建器中或直接使用 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) 在 Http 服务器上注册处理程序。
 
 ```cs
 // Program.cs
@@ -4476,7 +4849,7 @@ class Program
 }
 ```
 
-这样，`UsersController` 类即可像下面这样使用数据库上下文：
+这样，`UsersController` 类就可以这样使用数据库上下文：
 
 ```cs
 // UserController.cs
@@ -4515,7 +4888,7 @@ public class UserController : ApiController
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        return JsonMessage("用户已添加。");
+        return JsonMessage("User added.");
     }
 }
 ```
@@ -4547,7 +4920,15 @@ public class ApiController : RouterModule
 }
 ```
 
-开发者可以使用此类实现会话、上下文和数据库连接。提供的代码展示了一个使用 `DatabaseConnectionHandler` 的实用示例，在每个请求结束时自动释放数据库连接。
+## 处理程序抛出的异常
+
+自 Sisk 1.7 起，服务器处理程序抛出的异常处理方式如下：
+
+- 在 `OnServerStarting`、`OnServerStarted` 和 `OnSetupRouter` 中抛出的异常会阻止服务器启动。它们会被包装在 `InvalidOperationException` 中，原始异常位于 `InnerException`。
+- 在其他事件中抛出的异常会写入 [ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md)，其余处理程序仍会被调用，除非已启用 [ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md)。启用 `ThrowExceptions` 时，这些异常同样会被包装在 `InvalidOperationException` 中。
+- 在 `OnHttpRequestClose`、`OnException` 中抛出的异常，或在格式化访问日志和错误日志时抛出的异常，永远不会向 HTTP 引擎泄漏，即使启用了 `ThrowExceptions`。它们会写入 `ErrorsLogsStream`。在早期版本中，这类异常可能导致进程终止或连接保持打开状态。
+
+开发者可以使用此类实现会话、上下文和数据库连接。提供的代码展示了一个使用 `DatabaseConnectionHandler` 的实际示例，实现了在每个请求结束时自动释放数据库连接。
 
 集成非常简便，只需在服务器设置期间注册处理程序。`HttpServerHandler` 类为在 HTTP 应用中管理资源和扩展 Sisk 行为提供了强大的工具集。
 

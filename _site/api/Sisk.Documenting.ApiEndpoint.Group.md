@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Group.h
 Gets the group to which the API endpoint belongs.
 
 ```csharp
-public string? Group { get; }
+public string? Group { get; set; }
 ```
 
 ### Property Value

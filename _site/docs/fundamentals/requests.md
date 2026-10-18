@@ -84,7 +84,21 @@ It is not possible to read the request content through `GetRequestStream` more t
 
 The server has limits for reading the request content, which applies to both [HttpRequest.Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) and [HttpRequest.RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md). These properties copies the entire input stream to an local buffer of the same size of [HttpRequest.ContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.ContentLength.md).
 
-A response with status 413 Content Too Large is returned to the client if the content sent is larger than [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) defined in the user configuration. Additionally, if there is no configured limit or if it is too large, the server will throw an [OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception?view=net-8.0) when the content sent by the client exceeds [Int32.MaxValue](https://learn.microsoft.com/en-us/dotnet/api/system.int32.maxvalue) (2 GB) and if the content is attempted to be accessed through one of the properties mentioned above. You can still deal with the content through streaming.
+The request content is limited by [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md), which defaults to 100 MB since Sisk 1.7 (it was `0`, unlimited, in earlier versions). The limit applies as follows:
+
+- A request that declares a `Content-Length` larger than the limit receives a `413 Content Too Large` response before the route is invoked.
+- A chunked or streamed body without a declared length is checked while it is read. Reading past the limit through [RawBody](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.RawBody.md), [Body](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.Body.md) or the stream returned by [GetRequestStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpRequest.GetRequestStream.md) throws an [InsufficientMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.insufficientmemoryexception), which results in a `500 Internal Server Error` unless your code or [Router.CallbackErrorHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Router.CallbackErrorHandler.md) handles it.
+- The same limit is the maximum size of a received [WebSocket](https://docs.sisk-framework.org/docs/features/websockets.md) message.
+
+Set the property to `0` to remove the limit:
+
+```cs
+using var app = HttpServer.CreateBuilder()
+    .UseConfiguration(config => config.MaximumContentLength = 0)
+    .Build();
+```
+
+Even without a configured limit, `Body` and `RawBody` cannot buffer content larger than [Array.MaxLength](https://learn.microsoft.com/en-us/dotnet/api/system.array.maxlength) (about 2 GB) and throw an exception when you try to access them. You can still deal with larger content through streaming.
 
 > [!NOTE]
 > Although Sisk allows it, it is always a good idea to follow HTTP Semantics to create your application and not obtain or serve content in methods that do not allow it. Read about [RFC 9110 "HTTP Semantics"](https://httpwg.org/spec/rfc9110.html).
@@ -236,6 +250,38 @@ public static HttpResponse GetUser(HttpRequest request)
     ...
 }
 ```
+
+### Atomic context values
+
+The request bag is not synchronized. When numeric values in the bag can be changed by concurrent code during the same request, such as parallel tasks started by the route, use [HttpContext.Interlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.Interlocked.md). It returns an [HttpContextInterlocked](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpContext.HttpContextInterlocked.md) object with atomic operations over named values of the request bag:
+
+| Method | Description |
+| --- | --- |
+| `Add(name, value)` | Adds `value` to the stored value, or stores `value` when `name` is not set. |
+| `Exchange(name, value)` | Replaces the stored value and returns the previous one, or `value` when `name` was not set. |
+| `CompareExchange(name, value, comparand, notFound = -1)` | Replaces the stored value with `value` only when it equals `comparand`, and returns the original value, or `notFound` when `name` is not set. |
+| `Inspect(name)` | Returns the stored value, or `null` when `name` is not set. |
+
+Values are stored as `double` in the request bag. The overloads that receive `int` or `long` values convert them to `double`.
+
+```cs
+router.MapPost("/import", async (HttpRequest request) =>
+{
+    string[] lines = request.Body.Split('\n');
+
+    await Parallel.ForEachAsync(lines, async (line, cancellation) =>
+    {
+        if (await TryImportAsync(line, cancellation))
+            request.Context.Interlocked.Add("imported", 1);
+    });
+
+    double imported = request.Context.Interlocked.Inspect("imported") ?? 0;
+    return new HttpResponse($"{imported} line(s) imported");
+});
+```
+
+> [!NOTE]
+> The operations are atomic only with respect to other `Interlocked` calls. Reading or writing the same key directly through `RequestBag` is not synchronized with them.
 
 ## Getting form data
 

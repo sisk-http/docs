@@ -126,7 +126,7 @@ The JSON configuration file is composed of the following properties:
             <tr>
             <td>Server.MaximumContentLength</td>
             <td>Optional</td>
-            <td>Default to <code>0</code>. Specifies the maximum content length in bytes. Zero means infinite.</td>
+            <td>Specifies the maximum content length in bytes. Zero means infinite. When the <code>Server</code> object is present and this property is omitted, the value is <code>0</code> (infinite), which overrides the 100 MB default of <a href="/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength">HttpServerConfiguration.MaximumContentLength</a>.</td>
         </tr>
         <tr>
             <td>Server.IncludeRequestIdHeader</td>

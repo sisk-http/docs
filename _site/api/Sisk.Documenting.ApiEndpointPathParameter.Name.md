@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointPathPara
 Gets the name of the path parameter.
 
 ```csharp
-public string Name { get; }
+public string Name { get; set; }
 ```
 
 ### Property Value

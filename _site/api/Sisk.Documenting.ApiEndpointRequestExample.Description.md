@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointRequestE
 Gets the description of the request example.
 
 ```csharp
-public string Description { get; }
+public string Description { get; set; }
 ```
 
 ### Property Value

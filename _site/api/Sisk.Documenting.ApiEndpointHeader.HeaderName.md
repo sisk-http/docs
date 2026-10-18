@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointHeader.H
 Gets or sets the name of the header.
 
 ```csharp
-public string HeaderName { get; }
+public string HeaderName { get; set; }
 ```
 
 ### Property Value

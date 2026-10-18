@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.Ap
 Gets or sets the name of the application.
 
 ```csharp
-public string? ApplicationName { get; }
+public string? ApplicationName { get; set; }
 ```
 
 ### Property Value

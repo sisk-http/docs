@@ -9,6 +9,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Core.Routing.html
 | Name | Description |
 | --- | --- |
 | [AsyncRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.AsyncRequestHandler.md) | Represents a class that implements [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md) and its execution method is asynchronous. |
+| [PrefixRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.PrefixRoute.md) | Represents an [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) which matches the request paths equal to its path or nested under it, comparing whole path segments. |
 | [RegexRoute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRoute.md) | Represents an [Route](https://docs.sisk-framework.org/api/Sisk.Core.Routing.Route.md) which it's path is interpreted as an regular expression. |
 | [RegexRouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RegexRouteAttribute.md) | Represents a mapping to an route, which it's path is defined by an regular expression. This attribute is an shorthand from [RouteAttribute](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RouteAttribute.md). |
 | [RequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.RequestHandler.md) | Represents an abstract class which implements [IRequestHandler](https://docs.sisk-framework.org/api/Sisk.Core.Routing.IRequestHandler.md). |

@@ -132,6 +132,14 @@ public class ApiController : RouterModule
 }
 ```
 
+## Exceptions thrown by handlers
+
+Since Sisk 1.7, exceptions thrown by server handlers are handled as follows:
+
+- Exceptions thrown in `OnServerStarting`, `OnServerStarted` and `OnSetupRouter` stop the server startup. They are wrapped in an `InvalidOperationException`, with the original exception in `InnerException`.
+- Exceptions thrown in other events are written to [ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md) and the remaining handlers are still called, unless [ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md) is enabled. With `ThrowExceptions` enabled, they are wrapped in an `InvalidOperationException`.
+- Exceptions thrown in `OnHttpRequestClose` and `OnException`, or while formatting the access and error logs, never escape to the HTTP engine, even with `ThrowExceptions` enabled. They are written to `ErrorsLogsStream`. In earlier versions, they could terminate the process or leave the connection open.
+
 Developers can implement sessions, contexts, and database connections using this class. The provided code showcases a practical example with the DatabaseConnectionHandler, automating database connection disposal at the end of each request.
 
 Integration is straightforward, with handlers registered during server setup. The HttpServerHandler class offers a powerful toolset for managing resources and extending Sisk behavior in HTTP applications.

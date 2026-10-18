@@ -1,20 +1,20 @@
-# INI-Konfiguration
+# INI-Konfigurationsanbieter
 
 Source: https://docs.sisk-framework.org/de/docs/extensions/ini-configuration.html
 
-Sisk hat eine Methode, um Startkonfigurationen zu erhalten, die nicht JSON sind. Tatsächlich kann jede Pipeline, die [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) implementiert, mit [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) verwendet werden, um die Serverkonfiguration aus jeder Dateityp zu lesen.
+Sisk bietet eine Methode zum Laden von Startkonfigurationen, die nicht JSON sind. Tatsächlich kann jede Pipeline, die [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) implementiert, mit [PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) verwendet werden, um die Serverkonfiguration aus beliebigen Dateitypen zu lesen.
 
-Das [Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/)-Paket bietet einen streambasierten INI-Dateileser, der keine Ausnahmen für häufige Syntaxfehler auslöst und eine einfache Konfigurationssyntax hat. Dieses Paket kann außerhalb des Sisk-Frameworks verwendet werden und bietet Flexibilität für Projekte, die einen effizienten INI-Dokumentleser benötigen.
+Das Paket [Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) stellt einen streambasierten INI-Dateileser bereit, der bei üblichen Syntaxfehlern keine Ausnahmen wirft und eine einfache Konfigurationssyntax verwendet. Dieses Paket kann außerhalb des Sisk‑Frameworks eingesetzt werden und bietet Flexibilität für Projekte, die einen effizienten INI‑Dokumentenleser benötigen.
 
 ## Installation
 
-Um das Paket zu installieren, können Sie mit folgendem Befehl beginnen:
+Um das Paket zu installieren, können Sie beginnen mit:
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration
 ```
 
-Sie können auch das Core-Paket installieren, das weder den INI-[IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) noch die Sisk-Abhängigkeit enthält, sondern nur die INI-Serialisierer:
+Sie können auch das Kernpaket installieren, das den INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) nicht enthält, weder die Sisk‑Abhängigkeit, sondern nur die INI‑Serialisierer:
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration.Core
@@ -49,16 +49,16 @@ class Program
     static HttpResponse SayHello(HttpRequest request)
     {
         string? name = Host.Parameters["name"] ?? "world";
-        return new HttpResponse($"Hallo, {name}!");
+        return new HttpResponse($"Hello, {name}!");
     }
 }
 ```
 
-Der obige Code sucht nach einer app.ini-Datei im aktuellen Verzeichnis des Prozesses (CurrentDirectory). Die INI-Datei sieht wie folgt aus:
+Der obige Code sucht nach einer app.ini‑Datei im aktuellen Arbeitsverzeichnis des Prozesses (CurrentDirectory). Die INI‑Datei sieht folgendermaßen aus:
 
 ```ini
 [Server]
-# Mehrere Zuhöradressen werden unterstützt
+# Mehrere Listenadressen werden unterstützt
 Listen = http://localhost:5552/
 Listen = http://localhost:5553/
 ThrowExceptions = false
@@ -73,19 +73,19 @@ AllowOrigin = *
 Name = "Kanye West"
 ```
 
-## INI-Geschmack und Syntax
+## INI-Variante und Syntax
 
-Aktuelle Implementierung des Geschmacks:
+Aktuelle Implementierungsvariante:
 
-- Eigenschaften- und Sektionsnamen sind **groß-/kleinschreibungsunabhängig**.
-- Eigenschaftsnamen und Werte werden **entfernt**, sofern Werte nicht in Anführungszeichen gesetzt sind.
+- Eigenschaften und Abschnittsnamen sind **nicht case‑sensitiv**.
+- Eigenschaftsnamen und -werte werden **getrimmt**, es sei denn, die Werte sind in Anführungszeichen.
 - Werte können mit einfachen oder doppelten Anführungszeichen umschlossen werden. Anführungszeichen können Zeilenumbrüche enthalten.
-- Kommentare werden mit `#` und `;` unterstützt. **Nachgestellte Kommentare sind ebenfalls erlaubt**.
-- Eigenschaften können mehrere Werte haben.
+- Kommentare werden mit `#` und `;` unterstützt. Außerdem sind **nachgestellte Kommentare erlaubt**.
+- Eigenschaften können mehrere Werte besitzen.
 
-Im Detail ist die Dokumentation für den "Geschmack" des INI-Parsers, der in Sisk verwendet wird, [in diesem Dokument verfügbar](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md).
+Im Detail ist die Dokumentation zur „Variante“ des in Sisk verwendeten INI‑Parsers [in diesem Dokument]https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md verfügbar.
 
-Mit dem folgenden INI-Code als Beispiel:
+Verwenden Sie den folgenden INI-Code als Beispiel:
 
 ```ini
 One = 1
@@ -93,42 +93,42 @@ Value = this is an value
 Another value = "this value
     has an line break on it"
 
-; der Code unten hat einige Farben
+; der nachfolgende Code hat einige Farben
 [some section]
 Color = Red
 Color = Blue
-Color = Yellow ; verwenden Sie nicht gelb
+Color = Yellow ; verwende kein Gelb
 ```
 
-Parse es mit:
+Parse it with:
 
 ```csharp
-// parse die INI-Text aus der Zeichenfolge
+// parse den INI-Text aus dem String
 IniDocument doc = IniDocument.FromString(iniText);
 
-// erhalten Sie einen Wert
+// einen Wert holen
 string? one = doc.Global.GetOne("one");
 string? anotherValue = doc.Global.GetOne("another value");
 
-// erhalten Sie mehrere Werte
+// mehrere Werte holen
 string[]? colors = doc.GetSection("some section")?.GetMany("color");
 ```
 
 ## Konfigurationsparameter
 
-| Sektion und Name | Erlaubt mehrere Werte | Beschreibung |
-| ---------------- | --------------------- | ----------- |
-| `Server.Listen` | Ja | Die Zuhöradressen/Ports des Servers. |
-| `Server.Encoding` | Nein | Die Standardcodierung des Servers. |
-| `Server.MaximumContentLength` | Nein | Die maximale Inhaltslänge des Servers in Bytes. |
-| `Server.IncludeRequestIdHeader` | Nein | Gibt an, ob der HTTP-Server die X-Request-Id-Header senden soll. |
-| `Server.ThrowExceptions` | Nein |  Gibt an, ob unbehandelte Ausnahmen ausgelöst werden sollen.  |
-| `Server.AccessLogsStream` | Nein |  Gibt den Ausgabestream für die Zugriffsprotokolle an. |
-| `Server.ErrorsLogsStream` | Nein |  Gibt den Ausgabestream für die Fehlerprotokolle an. |
-| `Cors.AllowMethods` | Nein |  Gibt den Wert des CORS-Allow-Methods-Headers an. |
-| `Cors.AllowHeaders` | Nein |  Gibt den Wert des CORS-Allow-Headers-Headers an. |
-| `Cors.AllowOrigins` | Nein |  Gibt mehrere Allow-Origin-Header, getrennt durch Kommata, an. [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) für weitere Informationen. |
-| `Cors.AllowOrigin` | Nein |  Gibt einen Allow-Origin-Header an. |
-| `Cors.ExposeHeaders` | Nein |  Gibt den Wert des CORS-Expose-Headers-Headers an. |
-| `Cors.AllowCredentials` | Nein |  Gibt den Wert des CORS-Allow-Credentials-Headers an. |
-| `Cors.MaxAge` | Nein |  Gibt den Wert des CORS-Max-Age-Headers an.
+| Abschnitt und Name | Mehrere Werte zulassen | Beschreibung |
+| ------------------ | ---------------------- | ------------ |
+| `Server.Listen` | Yes | Die vom Server zu hörenden Adressen/Ports. |
+| `Server.Encoding` | No | Die Standardkodierung des Servers. |
+| `Server.MaximumContentLength` | No | Die maximale Content‑Length‑Größe des Servers in Bytes. Wenn weggelassen, bleibt die Server‑Standardgröße erhalten (100 MB seit Sisk 1.7). Verwenden Sie `0` für kein Limit. |
+| `Server.IncludeRequestIdHeader` | No | Gibt an, ob der HTTP‑Server den X-Request-Id‑Header senden soll. |
+| `Server.ThrowExceptions` | No | Gibt an, ob unbehandelte Ausnahmen geworfen werden sollen. |
+| `Server.AccessLogsStream` | No | Gibt den Ausgabestream für Zugriffsprotokolle an. |
+| `Server.ErrorsLogsStream` | No | Gibt den Ausgabestream für Fehlermeldungen an. |
+| `Cors.AllowMethods` | No | Gibt den Wert des CORS Allow-Methods‑Headers an. |
+| `Cors.AllowHeaders` | No | Gibt den Wert des CORS Allow-Headers‑Headers an. |
+| `Cors.AllowOrigins` | No | Gibt mehrere Allow-Origin‑Header an, getrennt durch Kommas. [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) für weitere Informationen. |
+| `Cors.AllowOrigin` | No | Gibt einen einzelnen Allow-Origin‑Header an. |
+| `Cors.ExposeHeaders` | No | Gibt den Wert des CORS Expose-Headers‑Headers an. |
+| `Cors.AllowCredentials` | No | Gibt den Wert des CORS Allow-Credentials‑Headers an. |
+| `Cors.MaxAge` | No | Gibt den Wert des CORS Max-Age‑Headers an. |

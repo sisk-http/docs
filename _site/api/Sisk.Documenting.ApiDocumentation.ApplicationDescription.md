@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiDocumentation.Ap
 Gets or sets the description of the application.
 
 ```csharp
-public string? ApplicationDescription { get; }
+public string? ApplicationDescription { get; set; }
 ```
 
 ### Property Value

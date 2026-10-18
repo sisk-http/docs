@@ -7,10 +7,10 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.Request
 
 ## RequestExamples {#Sisk_Documenting_ApiEndpoint_RequestExamples}
 
-Gets the parameters accepted by the API endpoint.
+Gets the example requests accepted by the API endpoint.
 
 ```csharp
-public ApiEndpointRequestExample[] RequestExamples { get; }
+public ApiEndpointRequestExample[] RequestExamples { get; set; }
 ```
 
 ### Property Value

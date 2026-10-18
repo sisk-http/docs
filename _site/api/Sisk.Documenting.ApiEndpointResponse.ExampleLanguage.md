@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpointResponse
 Gets the programming language used in the example, if applicable.
 
 ```csharp
-public string? ExampleLanguage { get; }
+public string? ExampleLanguage { get; set; }
 ```
 
 ### Property Value

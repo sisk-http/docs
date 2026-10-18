@@ -16,7 +16,7 @@ Below is explained the entire life cycle of a request through an example of an H
     - Pre-definition of headers:
         - Predefines the `X-Request-Id` header in the response if it is configured to do so.
         - Predefines the `X-Powered-By` header in the response if it is configured to do so.
-    - Content size validation: validates if the request content is less than [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) only if it is greater than zero.
+    - Content size validation: validates if the request content is less than [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) (100 MB by default) only if it is greater than zero.
         - If the request sends a `Content-Length` greater than the configured one, a 413 Payload Too Large response is returned to the client and an `HttpServerExecutionStatus = ContentTooLarge` status is returned to the HTTP context.
     - The `OnHttpRequestOpen` event is invoked for all configured HTTP server handlers.
 - **Routing the action:** the server invokes the router for the received request.

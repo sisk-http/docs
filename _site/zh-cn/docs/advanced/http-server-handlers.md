@@ -1,14 +1,14 @@
-# Http server handlers
+# Http 服务器处理程序
 
 Source: https://docs.sisk-framework.org/zh-cn/docs/advanced/http-server-handlers.html
 
-在 Sisk 0.16 版本中，我们引入了 `HttpServerHandler` 类，旨在扩展 Sisk 的整体行为并为 Sisk 提供额外的事件处理程序，例如处理 Http 请求、路由、上下文袋等。
+在 Sisk 0.16 版本中，我们引入了 `HttpServerHandler` 类，旨在扩展 Sisk 的整体行为并为 Sisk 提供额外的事件处理程序，例如处理 Http 请求、路由器、上下文包等。
 
-该类集中处理整个 HTTP 服务器以及单个请求生命周期中发生的事件。Http 协议没有会话概念，因此无法在请求之间保留信息。Sisk 目前提供了一种方式，让您实现会话、上下文、数据库连接以及其他有用的提供程序，以帮助您的工作。
+该类集中处理整个 HTTP 服务器以及单个请求生命周期中发生的事件。Http 协议本身没有会话概念，因此无法在请求之间保留信息。Sisk 目前提供了一种方式，让你实现会话、上下文、数据库连接以及其他有用的提供程序，以帮助你的工作。
 
-请参阅 [此页面](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) 了解每个事件的触发时机及其目的。您也可以查看 [HTTP 请求的生命周期](https://docs.sisk-framework.org/zh-cn/docs/advanced/request-lifecycle.md) 以了解请求的处理过程以及事件的触发位置。HTTP 服务器允许您同时使用多个处理程序。每次事件调用都是同步的，即它会阻塞当前线程，直至与该函数关联的所有处理程序执行完毕。
+请参阅 [this page](https://docs.sisk-framework.org/api/Sisk.Core.Http.Handlers.HttpServerHandler.md) 了解每个事件何时触发以及其目的。你也可以查看 [lifecycle of an HTTP request](https://docs.sisk-framework.org/zh-cn/docs/advanced/request-lifecycle.md) 以了解请求的处理过程以及事件的触发位置。HTTP 服务器允许同时使用多个处理程序。每次事件调用都是同步的，即它会阻塞当前线程，直至与该函数关联的所有处理程序执行完毕。
 
-与 RequestHandlers 不同，它们不能应用于某些路由组或特定路由，而是作用于整个 HTTP 服务器。您可以在 Http Server Handler 中添加条件。此外，每个 Sisk 应用程序只会为每个 `HttpServerHandler` 定义一个单例，因此每种 `HttpServerHandler` 只会有一个实例。
+与 RequestHandlers 不同，这些处理程序不能应用于某些路由组或特定路由，而是作用于整个 HTTP 服务器。你可以在 Http Server Handler 中添加条件。此外，每个 Sisk 应用程序只会为每个 `HttpServerHandler` 定义一个单例，因此每种 `HttpServerHandler` 只会有一个实例。
 
 使用 HttpServerHandler 的一个实际例子是：在请求结束时自动释放数据库连接。
 
@@ -21,7 +21,8 @@ public class DatabaseConnectionHandler : HttpServerHandler
     {
         var requestBag = result.Request.Context.RequestBag;
 
-        // 检查请求的上下文袋中是否已定义 DbContext
+        // 检查请求是否已定义 DbContext
+        // 在其上下文包中
         if (requestBag.IsSet<DbContext>())
         {
             var db = requestBag.Get<DbContext>();
@@ -39,9 +40,9 @@ public static class DatabaseConnectionHandlerExtensions
 }
 ```
 
-有了上述代码，`GetDbContext` 扩展方法允许直接从 `HttpRequest` 对象创建连接上下文。未释放的连接在使用数据库时可能导致问题，因此在 `OnHttpRequestClose` 中将其终止。
+有了上述代码，`GetDbContext` 扩展方法可以直接从 `HttpRequest` 对象创建连接上下文。未释放的连接在使用数据库时可能导致问题，因此在 `OnHttpRequestClose` 中将其终止。
 
-您可以在构建器中或直接使用 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) 在 Http 服务器上注册处理程序。
+你可以在构建器中或直接使用 [HttpServer.RegisterHandler](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.RegisterHandler.md) 在 Http 服务器上注册处理程序。
 
 ```cs
 // Program.cs
@@ -60,7 +61,7 @@ class Program
 }
 ```
 
-这样，`UsersController` 类即可像下面这样使用数据库上下文：
+这样，`UsersController` 类就可以这样使用数据库上下文：
 
 ```cs
 // UserController.cs
@@ -99,7 +100,7 @@ public class UserController : ApiController
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        return JsonMessage("用户已添加。");
+        return JsonMessage("User added.");
     }
 }
 ```
@@ -131,6 +132,14 @@ public class ApiController : RouterModule
 }
 ```
 
-开发者可以使用此类实现会话、上下文和数据库连接。提供的代码展示了一个使用 `DatabaseConnectionHandler` 的实用示例，在每个请求结束时自动释放数据库连接。
+## 处理程序抛出的异常
+
+自 Sisk 1.7 起，服务器处理程序抛出的异常处理方式如下：
+
+- 在 `OnServerStarting`、`OnServerStarted` 和 `OnSetupRouter` 中抛出的异常会阻止服务器启动。它们会被包装在 `InvalidOperationException` 中，原始异常位于 `InnerException`。
+- 在其他事件中抛出的异常会写入 [ErrorsLogsStream](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream.md)，其余处理程序仍会被调用，除非已启用 [ThrowExceptions](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions.md)。启用 `ThrowExceptions` 时，这些异常同样会被包装在 `InvalidOperationException` 中。
+- 在 `OnHttpRequestClose`、`OnException` 中抛出的异常，或在格式化访问日志和错误日志时抛出的异常，永远不会向 HTTP 引擎泄漏，即使启用了 `ThrowExceptions`。它们会写入 `ErrorsLogsStream`。在早期版本中，这类异常可能导致进程终止或连接保持打开状态。
+
+开发者可以使用此类实现会话、上下文和数据库连接。提供的代码展示了一个使用 `DatabaseConnectionHandler` 的实际示例，实现了在每个请求结束时自动释放数据库连接。
 
 集成非常简便，只需在服务器设置期间注册处理程序。`HttpServerHandler` 类为在 HTTP 应用中管理资源和扩展 Sisk 行为提供了强大的工具集。

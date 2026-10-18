@@ -9,3 +9,5 @@ dotnet add package Sisk.HttpServer
 ```
 
 This command will install the latest version of Sisk in your project.
+
+Sisk 1.7 targets .NET 8, .NET 9 and .NET 10. The [Cadente engine](https://docs.sisk-framework.org/docs/cadente.md) packages target .NET 9 and .NET 10 only.

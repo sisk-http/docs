@@ -2,15 +2,17 @@
 
 Source: https://docs.sisk-framework.org/ja/docs/features/websockets.html
 
-Sisk は Web ソケットもサポートしており、クライアントとのメッセージの受信・送信が可能です。
+Sisk は Web ソケットもサポートしており、クライアントとのメッセージの受信および送信が可能です。
 
-この機能はほとんどのブラウザで問題なく動作しますが、Sisk ではまだ実験的な段階です。バグを見つけた場合は、GitHub で報告してください。
+この機能はほとんどのブラウザーで問題なく動作しますが、Sisk ではまだ実験的な段階です。バグを見つけた場合は、GitHub で報告してください。
 
 ## メッセージの受信
 
-WebSocket のメッセージは順番通りに受信され、`ReceiveMessageAsync` によって処理されるまでキューに保持されます。このメソッドは、タイムアウトに達したとき、操作がキャンセルされたとき、またはクライアントが切断されたときにメッセージを返しません。
+WebSocket メッセージは順番に受信され、`ReceiveMessageAsync` によって処理されるまでキューに保持されます。このメソッドは、タイムアウトに達した場合、操作がキャンセルされた場合、またはクライアントが切断された場合にメッセージを返しません。
 
-同時に読み取りと書き込みの操作は一つしか行えないため、`ReceiveMessageAsync` でメッセージを待機している間は、接続されたクライアントへ書き込むことはできません。
+受信メッセージの最大サイズは [HttpServerConfiguration.MaximumContentLength](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength.md) で、Sisk 1.7 以降はデフォルトで 100 MB です。クライアントがそれより大きなメッセージを送信した場合、接続は `MessageTooBig` ステータスで閉じられ、`ReceiveMessageAsync` はメッセージを返しません。
+
+読み取りと書き込みの操作は同時に一つしか実行できないため、`ReceiveMessageAsync` でメッセージを待機している間は、接続されたクライアントへ書き込むことはできません。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -29,9 +31,9 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-## 永続的接続
+## 永続的な接続
 
-以下の例は、メッセージを受信し処理した後にソケットを終了する、永続的な WebSocket 接続の使い方を示しています。
+以下の例は、メッセージを受信し処理し、ソケットの使用を終了するまで、永続的な WebSocket 接続を利用する方法を示しています。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -75,7 +77,7 @@ askAge:
 
 ## Ping ポリシー
 
-Server Side Events の Ping ポリシーと同様に、非アクティブ時に TCP 接続を維持するための Ping ポリシーを設定できます。
+Server Side Events の Ping ポリシーと同様に、非アクティブ時でも TCP 接続を維持するために Ping ポリシーを設定することができます。
 
 ```cs
 ws.PingPolicy.Start(
@@ -85,7 +87,7 @@ ws.PingPolicy.Start(
 
 ## 管理された接続
 
-WebSocket を受け入れる際に識別子を指定できます。識別子付きソケットは [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md) に登録され、受け入れたルート以外からでもサーバーがアクティブな接続を検索できるようになります。
+WebSocket を受け入れる際に識別子を指定できます。識別されたソケットは [HttpServer.WebSockets](https://docs.sisk-framework.org/api/Sisk.Core.Http.HttpServer.WebSockets.md) に登録され、サーバーはそれらを受け入れたルート以外からでもアクティブな接続を検索できるようになります。
 
 ```cs
 router.MapGet("/connect/<userId>", async (HttpRequest req) =>
@@ -108,7 +110,7 @@ router.MapGet("/connect/<userId>", async (HttpRequest req) =>
 });
 ```
 
-アプリケーションの別の部分から、識別子または述語でコレクションを検索します。
+アプリケーションの別の部分から、識別子または述語でコレクションを照会できます。
 
 ```cs
 HttpWebSocket? socket = server.WebSockets.GetByIdentifier("user:42");
@@ -123,4 +125,4 @@ foreach (HttpWebSocket activeSocket in server.WebSockets.Find(id => id.StartsWit
 }
 ```
 
-各 `HttpWebSocket` は `Identifier`、`State`、`IsClosed`、`PingPolicy` を公開します。コレクションは `All()`、`Find(...)`、`GetByIdentifier(...)`、`ActiveConnections`、`DropAll()` も提供し、サーバー管理型接続戦略をサポートします。
+`HttpWebSocket` は `Identifier`、`State`、`IsClosed`、`PingPolicy` を公開します。コレクションはさらに、サーバー管理の接続戦略のために `All()`、`Find(...)`、`GetByIdentifier(...)`、`ActiveConnections`、`DropAll()` を提供します。

@@ -1,26 +1,26 @@
-# INI 構成プロバイダー
+# INI 設定プロバイダー
 
 Source: https://docs.sisk-framework.org/ja/docs/extensions/ini-configuration.html
 
-Sisk には、JSON 以外の起動構成を取得する方法があります。実際には、[IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) を実装する任意のパイプラインを使用して、[PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) でサーバーの構成を任意のファイル タイプから読み取ることができます。
+Sisk には JSON 以外の起動設定を取得する方法があります。実際、[IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader.md) を実装したパイプラインであれば、[PortableConfigurationBuilder.WithConfigurationPipeline](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.PortableConfigurationBuilder.md) と組み合わせて使用でき、任意のファイル形式からサーバー設定を読み取ることができます。
 
-[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) パッケージでは、共通の構文エラーに対して例外をスローしないストリームベースの INI ファイル リーダーと、シンプルな構成構文が提供されます。このパッケージは、Sisk フレームワークの外部で使用でき、効率的な INI ドキュメント リーダーが必要なプロジェクトに柔軟性を提供します。
+[Sisk.IniConfiguration](https://www.nuget.org/packages/Sisk.IniConfiguration/) パッケージは、一般的な構文エラーで例外をスローせず、シンプルな設定構文を持つストリームベースの INI ファイルリーダーを提供します。このパッケージは Sisk フレームワークの外部でも使用でき、効率的な INI ドキュメントリーダーが必要なプロジェクトに柔軟性を提供します。
 
 ## インストール
 
-パッケージをインストールするには、次のコマンドから始めることができます。
+パッケージをインストールするには、次のコマンドから始めます。
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration
 ```
 
-また、INI [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) や Sisk 依存関係を含まないコア パッケージもインストールできます。
+コアパッケージもインストールできます。このパッケージは INI の [IConfigurationReader](https://docs.sisk-framework.org/api/Sisk.Core.Http.Hosting.IConfigurationReader) や Sisk の依存関係を含まず、INI シリアライザーだけが含まれます:
 
 ```bash
 $ dotnet add package Sisk.IniConfiguration.Core
 ```
 
-メイン パッケージを使用すると、次の例のようにコードで使用できます。
+メインパッケージを使用すると、以下の例のようにコード内で利用できます。
 
 ```cs
 class Program
@@ -34,7 +34,7 @@ class Program
             {
                 config.WithConfigFile("app.ini", createIfDontExists: true);
                 
-                // IniConfigurationReader 構成リーダーを使用
+                // IniConfigurationReader 設定リーダーを使用します
                 config.WithConfigurationPipeline<IniConfigurationReader>();
             })
             .UseRouter(r =>
@@ -54,11 +54,11 @@ class Program
 }
 ```
 
-上記のコードは、プロセスの現在のディレクトリ (CurrentDirectory) にある app.ini ファイルを探します。INI ファイルの内容は次のようになります。
+上記のコードは、プロセスのカレントディレクトリ (CurrentDirectory) にある app.ini ファイルを探します。INI ファイルの例は以下の通りです:
 
 ```ini
 [Server]
-# 複数のリスニング アドレスがサポートされます
+# 複数のリッスンアドレスをサポートしています
 Listen = http://localhost:5552/
 Listen = http://localhost:5553/
 ThrowExceptions = false
@@ -73,19 +73,19 @@ AllowOrigin = *
 Name = "Kanye West"
 ```
 
-## INI フレーバーと構文
+## INI の方言と構文
 
-現在の実装フレーバー:
+現在の実装の方針:
 
-- プロパティとセクション名は **大文字小文字を区別しません**。
-- プロパティ名と値は **トリミングされます**、ただし値が引用符で囲まれている場合は除きます。
-- 値は単一引用符または二重引用符で囲むことができます。引用符内には改行を含めることができます。
-- `#` と `;` でコメントをサポートします。**末尾のコメントも許可されます**。
-- プロパティには複数の値を指定できます。
+- プロパティ名とセクション名は **大文字小文字を区別しません**。
+- プロパティ名と値は **トリム** されます（値が引用符で囲まれている場合を除く）。
+- 値はシングルクオートまたはダブルクオートで囲むことができます。クオート内に改行を含めることも可能です。
+- コメントは `#` と `;` で記述できます。また、**行末コメントも許可されています**。
+- プロパティは複数の値を持つことができます。
 
-詳細については、Sisk で使用されている INI パーサーの "フレーバー" のドキュメントが [こちら](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md) にあります。
+詳細については、Sisk で使用されている INI パーサーの「方針」ドキュメントが [このドキュメント](https://github.com/sisk-http/archive/blob/master/ext/ini-reader-syntax.md) にあります。
 
-次の INI コードを例として使用します。
+以下の INI コードを例として使用します:
 
 ```ini
 One = 1
@@ -93,42 +93,42 @@ Value = this is an value
 Another value = "this value
     has an line break on it"
 
-; 以下のコードにはいくつかの色があります
+; 以下のコードは色を示しています
 [some section]
 Color = Red
 Color = Blue
-Color = Yellow ; 黄色は使用しないでください
+Color = Yellow ; yellow は使用しないでください
 ```
 
-これを解析するには:
+次のように解析します:
 
 ```csharp
-// 文字列から INI テキストを解析
+// 文字列から INI テキストを解析する
 IniDocument doc = IniDocument.FromString(iniText);
 
-// 1 つの値を取得
+// 1つの値を取得する
 string? one = doc.Global.GetOne("one");
 string? anotherValue = doc.Global.GetOne("another value");
 
-// 複数の値を取得
+// 複数の値を取得する
 string[]? colors = doc.GetSection("some section")?.GetMany("color");
 ```
 
-## 構成パラメーター
+## 設定パラメータ
 
-| セクションと名前 | 複数の値を許可 | 説明 |
-| ---------------- | --------------------- | ----------- |
-| `Server.Listen` | はい | サーバーのリスニング アドレス/ポート。 |
-| `Server.Encoding` | いいえ | サーバーの既定のエンコード。 |
-| `Server.MaximumContentLength` | いいえ | サーバーの最大コンテンツ長 (バイト単位)。 |
-| `Server.IncludeRequestIdHeader` | いいえ | HTTP サーバーが X-Request-Id ヘッダーを送信するかどうかを指定します。 |
-| `Server.ThrowExceptions` | いいえ | 処理されていない例外をスローするかどうかを指定します。  |
-| `Server.AccessLogsStream` | いいえ | アクセス ログの出力ストリームを指定します。 |
-| `Server.ErrorsLogsStream` | いいえ | エラー ログの出力ストリームを指定します。 |
-| `Cors.AllowMethods` | いいえ | CORS Allow-Methods ヘッダー値を指定します。 |
-| `Cors.AllowHeaders` | いいえ | CORS Allow-Headers ヘッダー値を指定します。 |
-| `Cors.AllowOrigins` | いいえ | 複数の Allow-Origin ヘッダー、コンマで区切られた値。 [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) に関する詳細情報。 |
-| `Cors.AllowOrigin` | いいえ | 1 つの Allow-Origin ヘッダーを指定します。 |
-| `Cors.ExposeHeaders` | いいえ | CORS Expose-Headers ヘッダー値を指定します。 |
-| `Cors.AllowCredentials` | いいえ | CORS Allow-Credentials ヘッダー値を指定します。 |
-| `Cors.MaxAge` | いいえ | CORS Max-Age ヘッダー値を指定します。
+| セクションと名前 | 複数値を許可 | 説明 |
+| ---------------- | ------------ | ---- |
+| `Server.Listen` | はい | サーバーがリッスンするアドレス/ポート。 |
+| `Server.Encoding` | いいえ | サーバーのデフォルトエンコーディング。 |
+| `Server.MaximumContentLength` | いいえ | サーバーの最大コンテンツ長サイズ（バイト単位）。省略した場合、サーバーのデフォルト（Sisk 1.7 以降は 100 MB）が使用されます。制限なしにするには `0` を使用してください。 |
+| `Server.IncludeRequestIdHeader` | いいえ | HTTP サーバーが X-Request-Id ヘッダーを送信すべきかを指定します。 |
+| `Server.ThrowExceptions` | いいえ | 未処理例外をスローすべきかを指定します。 |
+| `Server.AccessLogsStream` | いいえ | アクセスログの出力ストリームを指定します。 |
+| `Server.ErrorsLogsStream` | いいえ | エラーログの出力ストリームを指定します。 |
+| `Cors.AllowMethods` | いいえ | CORS の Allow-Methods ヘッダー値を指定します。 |
+| `Cors.AllowHeaders` | いいえ | CORS の Allow-Headers ヘッダー値を指定します。 |
+| `Cors.AllowOrigins` | いいえ | カンマ区切りで複数の Allow-Origin ヘッダーを指定します。詳細は [AllowOrigins](https://docs.sisk-framework.org/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins.md) を参照してください。 |
+| `Cors.AllowOrigin` | いいえ | 単一の Allow-Origin ヘッダーを指定します。 |
+| `Cors.ExposeHeaders` | いいえ | CORS の Expose-Headers ヘッダー値を指定します。 |
+| `Cors.AllowCredentials` | いいえ | CORS の Allow-Credentials ヘッダー値を指定します。 |
+| `Cors.MaxAge` | いいえ | CORS の Max-Age ヘッダー値を指定します。 |

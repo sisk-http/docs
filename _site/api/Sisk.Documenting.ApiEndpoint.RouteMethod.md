@@ -10,7 +10,7 @@ Source: https://docs.sisk-framework.org/api/Sisk.Documenting.ApiEndpoint.RouteMe
 Gets the route method used for the API endpoint.
 
 ```csharp
-public RouteMethod RouteMethod { get; }
+public RouteMethod RouteMethod { get; set; }
 ```
 
 ### Property Value
