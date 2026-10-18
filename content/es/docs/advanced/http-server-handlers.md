@@ -1,19 +1,19 @@
 ---
-title: "Manejadores del servidor Http"
+title: "Manejadores del servidor HTTP"
 linkTitle: "Manejadores del servidor HTTP"
 weight: 40
 aliases:
   - "/docs/es/advanced/http-server-handlers.html"
-sourceHash: "5276d37696621afa"
+sourceHash: "3a2aeb8ecc285db0"
 ---
 
 En la versión 0.16 de Sisk, hemos introducido la clase `HttpServerHandler`, que tiene como objetivo ampliar el comportamiento general de Sisk y proporcionar manejadores de eventos adicionales a Sisk, como el manejo de solicitudes Http, routers, bolsas de contexto y más.
 
-Esta clase concentra los eventos que ocurren durante la vida útil de todo el servidor HTTP y también de una solicitud. El protocolo Http no tiene sesiones, por lo que no es posible conservar información de una solicitud a otra. Por ahora, Sisk ofrece una forma de que implementes sesiones, contextos, conexiones a bases de datos y otros proveedores útiles para ayudar en tu trabajo.
+La clase concentra los eventos que ocurren durante la vida útil de todo el servidor HTTP y también de una solicitud. El protocolo Http no tiene sesiones, y por lo tanto no es posible preservar información de una solicitud a otra. Sisk, por ahora, ofrece una forma de que implementes sesiones, contextos, conexiones a bases de datos y otros proveedores útiles para ayudar en tu trabajo.
 
-Por favor, consulta [esta página](/api/Sisk.Core.Http.Handlers.HttpServerHandler) para leer dónde se dispara cada evento y cuál es su propósito. También puedes ver el [ciclo de vida de una solicitud HTTP](/docs/advanced/request-lifecycle) para entender qué ocurre con una solicitud y dónde se disparan los eventos. El servidor HTTP permite usar varios manejadores al mismo tiempo. Cada llamada a un evento es síncrona, es decir, bloqueará el hilo actual para cada solicitud o contexto hasta que todos los manejadores asociados a esa función se ejecuten y completen.
+Consulte [esta página](/api/Sisk.Core.Http.Handlers.HttpServerHandler) para leer dónde se dispara cada evento y cuál es su propósito. También puede ver el [ciclo de vida de una solicitud HTTP](/docs/advanced/request-lifecycle) para entender qué ocurre con una solicitud y dónde se disparan los eventos. El servidor HTTP le permite usar varios manejadores al mismo tiempo. Cada llamada de evento es síncrona, es decir, bloqueará el hilo actual para cada solicitud o contexto hasta que todos los manejadores asociados a esa función se ejecuten y completen.
 
-A diferencia de los RequestHandlers, no pueden aplicarse a algunos grupos de rutas o rutas específicas. En su lugar, se aplican a todo el servidor HTTP. Puedes aplicar condiciones dentro de tu Http Server Handler. Además, los singletons de cada HttpServerHandler se definen para cada aplicación Sisk, de modo que solo existe una instancia por `HttpServerHandler`.
+A diferencia de los RequestHandlers, no pueden aplicarse a algunos grupos de rutas o rutas específicas. En su lugar, se aplican a todo el servidor HTTP. Puede aplicar condiciones dentro de su Http Server Handler. Además, los singletons de cada HttpServerHandler se definen para cada aplicación Sisk, de modo que solo existe una instancia por `HttpServerHandler`.
 
 Un ejemplo práctico de uso de HttpServerHandler es disponer automáticamente una conexión a la base de datos al final de la solicitud.
 
@@ -47,7 +47,7 @@ public static class DatabaseConnectionHandlerExtensions
 
 Con el código anterior, la extensión `GetDbContext` permite crear un contexto de conexión directamente desde el objeto HttpRequest. Una conexión no liberada puede causar problemas al trabajar con la base de datos, por lo que se termina en `OnHttpRequestClose`.
 
-Puedes registrar un manejador en un servidor Http en tu constructor o directamente con [HttpServer.RegisterHandler](/api/Sisk.Core.Http.HttpServer.RegisterHandler).
+Puede registrar un manejador en un servidor Http en su constructor o directamente con [HttpServer.RegisterHandler](/api/Sisk.Core.Http.HttpServer.RegisterHandler).
 
 ```cs
 // Program.cs
@@ -110,7 +110,7 @@ public class UserController : ApiController
 }
 ```
 
-El código anterior utiliza métodos como `JsonOk` y `JsonMessage` que están incorporados en `ApiController`, el cual hereda de un `RouterController`:
+El código anterior usa métodos como `JsonOk` y `JsonMessage` que están incorporados en `ApiController`, que hereda de un `RouterController`:
 
 ```cs
 // ApiController.cs
@@ -136,6 +136,14 @@ public class ApiController : RouterModule
     }
 }
 ```
+
+## Excepciones lanzadas por los manejadores
+
+Desde Sisk 1.7, las excepciones lanzadas por los manejadores del servidor se manejan de la siguiente manera:
+
+- Las excepciones lanzadas en `OnServerStarting`, `OnServerStarted` y `OnSetupRouter` detienen el inicio del servidor. Se envuelven en una `InvalidOperationException`, con la excepción original en `InnerException`.
+- Las excepciones lanzadas en otros eventos se escriben en [ErrorsLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream) y los manejadores restantes siguen siendo llamados, a menos que [ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) esté habilitado. Con `ThrowExceptions` habilitado, se envuelven en una `InvalidOperationException`.
+- Las excepciones lanzadas en `OnHttpRequestClose` y `OnException`, o al formatear los registros de acceso y error, nunca escapan al motor HTTP, incluso con `ThrowExceptions` habilitado. Se escriben en `ErrorsLogsStream`. En versiones anteriores, podían terminar el proceso o dejar la conexión abierta.
 
 Los desarrolladores pueden implementar sesiones, contextos y conexiones a bases de datos usando esta clase. El código proporcionado muestra un ejemplo práctico con el DatabaseConnectionHandler, automatizando la liberación de la conexión a la base de datos al final de cada solicitud.
 

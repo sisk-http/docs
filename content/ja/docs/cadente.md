@@ -3,40 +3,42 @@ title: "Cadente"
 weight: 60
 aliases:
   - "/docs/jp/cadente.html"
-sourceHash: "b164b5c953a8cf60"
+sourceHash: "8efd58e7fb5ec7e0"
 ---
 
-Cadenteは、Sisk用の実験的なマネージドHTTP/1.1リスナー実装です。デフォルトの`System.Net.HttpListener`の代替として機能し、特に非Windowsプラットフォームでより大きな制御と柔軟性を提供します。
+Cadente は Sisk 用の実験的なマネージド HTTP/1.1 リスナー実装です。デフォルトの `System.Net.HttpListener` の代替として機能し、特に非 Windows プラットフォームで、より高い制御性と柔軟性を提供します。
 
 ## 概要
 
-デフォルトでは、Siskは`HttpListener`（`System.Net`から）をその基礎となるHTTPサーバーエンジンとして使用します。`HttpListener`はWindows（ där でカーネルモードのHTTP.sysドライバーを使用する）では安定してパフォーマンスが高いですが、LinuxおよびmacOSでの実装はマネージドであり、歴史的に制限があります。たとえば、ネイティブのSSLサポートが不足している（NginxやSisk.SslProxyなどのリバースプロキシが必要）ことや、パフォーマンス特性が異なることなどです。
+デフォルトでは、Sisk は基盤となる HTTP サーバーエンジンとして `HttpListener`（`System.Net` から）を使用します。`HttpListener` は Windows 上ではカーネルモードの HTTP.sys ドライバーを利用し、安定かつ高性能ですが、Linux や macOS での実装はマネージドであり、歴史的にネイティブ SSL サポートがない（Nginx などのリバースプロキシが必要）や、パフォーマンス特性が一定でないといった制限がありました。
 
-Cadenteは、これらの問題を解決するために、C#で書かれた完全にマネージドなHTTP/1.1サーバーを提供します。主な目標は次のとおりです。
+Cadente はこれらの問題を解決するために、C# で書かれた完全マネージドの HTTP/1.1 サーバーを提供します。その主な目標は次のとおりです：
 
-- **ネイティブSSLサポート:** 外部プロキシや複雑な設定を必要とせずにすべてのプラットフォームで動作します。
-- **クロスプラットフォームの整合性:** Windows、Linux、macOSで同じ動作を提供します。
-- **パフォーマンス:** マネージド`HttpListener`の高パフォーマンスな代替として設計されています。
-- **独立性:** `System.Net.HttpListener`から切り離されており、.NETでのそのコンポーネントの将来の廃止またはメンテナンス不足からSiskを保護します。
+- **ネイティブ SSL サポート:** 外部プロキシや複雑な設定を必要とせず、すべてのプラットフォームで動作します。
+- **クロスプラットフォームの一貫性:** Windows、Linux、macOS で同一の動作を保証します。
+- **パフォーマンス:** マネージド `HttpListener` の高性能な代替として設計されています。
+- **独立性:** `System.Net.HttpListener` から分離され、.NET における将来的な非推奨化やメンテナンス停止の影響から Sisk を保護します。
 
 > [!WARNING]
-> **実験的なステータス**
+> **実験的ステータス**
 > 
-> Cadenteは現在、実験的な段階（ベータ）にあります。重要なプロダクション環境ではまだ推奨されていません。APIと動作は変更される可能性があります。
+> Cadente は現在実験段階（ベータ）にあります。重要な本番環境での使用はまだ推奨されません。API や動作は変更される可能性があります。
 
 ## インストール
 
-Cadenteは、別個のパッケージとして利用可能です。Siskで使用するには、`Sisk.Cadente.CoreEngine`パッケージが必要です。
+Cadente は別パッケージとして提供されています。Sisk で使用するには `Sisk.Cadente.CoreEngine` パッケージが必要です。
 
 ```bash
-dotnet add package Sisk.Cadente.CoreEngine --prerelease
+dotnet add package Sisk.Cadente.CoreEngine
 ```
 
-## Siskでの使用
+`Sisk.Cadente` と `Sisk.Cadente.CoreEngine` は .NET 9 および .NET 10 を対象としています。`Sisk.HttpServer` が .NET 8 をサポートしているにもかかわらず、.NET 8 を対象としたプロジェクトでは使用できません。
 
-CadenteをSiskアプリケーションのHTTPエンジンとして使用するには、`HttpServer`を`CadenteHttpServerEngine`を使用するように構成する必要があります。
+## Sisk での使用
 
-`CadenteHttpServerEngine`は、Cadenteの`HttpHost`をSiskが要求する`HttpServerEngine`抽象化に適応させます。
+Cadente を Sisk アプリケーションの HTTP エンジンとして使用するには、デフォルトエンジンの代わりに `CadenteHttpServerEngine` を使用するように `HttpServer` を構成する必要があります。
+
+`CadenteHttpServerEngine` は Cadente の `HttpHost` を Sisk が必要とする `HttpServerEngine` 抽象に適合させます。
 
 ```csharp
 using Sisk.Core.Http;
@@ -50,22 +52,24 @@ using var host = HttpServer.CreateBuilder()
 await host.StartAsync();
 ```
 
-### 詳細な構成
+リスニングホストが SSL で構成されている場合、[HttpServer.ListeningPrefixes](/api/Sisk.Core.Http.HttpServer.ListeningPrefixes) は `https` スキームのアドレスを報告します。クライアントが SSL 構成されたポートにプレーン HTTP を送信した場合、Cadente は同じホストとパスの `https` アドレスへ `301 Moved Permanently` リダイレクトで応答します。
 
-`CadenteHttpServerEngine`コンストラクターにセットアップアクションを渡すことで、基礎となる`HttpHost`インスタンスをカスタマイズできます。これは、タイムアウトやその他の低レベルの設定を構成するのに役立ちます。
+### 高度な構成
+
+`CadenteHttpServerEngine` コンストラクタにセットアップアクションを渡すことで、基盤となる `HttpHost` インスタンスをカスタマイズできます。タイムアウトやその他の低レベル設定を構成する際に便利です。
 
 ```csharp
 using var engine = new CadenteHttpServerEngine(host =>
 {
-    // クライアントの読み取り/書き込みタイムアウトを構成
+    // クライアントの読み取り/書き込みタイムアウトを設定
     host.TimeoutManager.ClientReadTimeout = TimeSpan.FromSeconds(30);
     host.TimeoutManager.ClientWriteTimeout = TimeSpan.FromSeconds(30);
 });
 ```
 
-## 独立した使用
+## スタンドアロン使用
 
-主にSiskのために設計されていますが、Cadenteは独立したHTTPサーバー（`HttpListener`と同様）として使用できます。
+主に Sisk 用に設計されていますが、Cadente はスタンドアロンの HTTP サーバーとしても使用できます（`HttpListener` に似ています）。
 
 ```csharp
 using Sisk.Cadente;
@@ -83,8 +87,31 @@ class MyHostHandler : HttpHostHandler
     public override async Task OnContextCreatedAsync(HttpHost host, HttpHostContext context)
     {
         context.Response.StatusCode = 200;
-        using var writer = new StreamWriter(context.Response.GetResponseStream());
+
+        using var stream = await context.Response.GetResponseStreamAsync(chunked: true);
+        using var writer = new StreamWriter(stream);
         await writer.WriteLineAsync("Hello, world!");
     }
 }
 ```
+
+レスポンスボディが小さくメモリ上にある場合、`WriteInlineContent` と `WriteInlineContentAsync` はヘッダーとボディを一度の操作で書き込みます。レスポンスには `Content-Length` ヘッダーが必要です：
+
+```csharp
+byte[] body = "Hello, world!"u8.ToArray();
+
+context.Response.StatusCode = 200;
+context.Response.Headers.Set(new HttpHeader("Content-Length", body.Length.ToString()));
+await context.Response.WriteInlineContentAsync(body);
+```
+
+## リクエストの検証
+
+Cadente はハンドラに到達する前にリクエストのフレーミングを検証します。バージョン 1.7 以降、以下を行います：
+
+- キープアライブ接続上でパイプライン化されたリクエストをサポートします；
+- 有効な HTTP トークンでないリクエストメソッドや、表示可能な ASCII 範囲（`%x21-7E`）外のバイトを含むリクエストターゲットを拒否します；
+- `Transfer-Encoding` が単一の `chunked` 以外の場合や、矛盾する `Content-Length` ヘッダーがあるリクエストを拒否します；
+- リクエストラインとヘッダーが 8 KB を超えると `431 Request Header Fields Too Large` で応答し、接続を閉じます。
+
+無効なリクエストにはエラーで応答し、ハンドラは呼び出されずに接続が閉じられます。

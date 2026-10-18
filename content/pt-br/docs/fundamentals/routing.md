@@ -3,12 +3,12 @@ title: "Roteamento"
 weight: 10
 aliases:
   - "/docs/pt-br/fundamentals/routing.html"
-sourceHash: "ef25df75ecdeda3b"
+sourceHash: "402fa0e0fac707b3"
 ---
 
 O [Router](/api/Sisk.Core.Routing.Router) é o primeiro passo na construção do servidor. Ele é responsável por armazenar objetos [Route](/api/Sisk.Core.Routing.Route), que são pontos de extremidade que mapeiam URLs e seus métodos para ações executadas pelo servidor. Cada ação é responsável por receber uma requisição e entregar uma resposta ao cliente.
 
-As rotas são pares de expressões de caminho (“padrão de caminho”) e o método HTTP que elas podem escutar. Quando uma requisição é feita ao servidor, ele tentará encontrar uma rota que corresponda à requisição recebida, então chamará a ação dessa rota e entregará a resposta resultante ao cliente.
+As rotas são pares de expressões de caminho (“padrão de caminho”) e o método HTTP que podem escutar. Quando uma requisição é feita ao servidor, ele tentará encontrar uma rota que corresponda à requisição recebida, então chamará a ação dessa rota e entregará a resposta resultante ao cliente.
 
 Existem várias maneiras de definir rotas no Sisk: elas podem ser estáticas, dinâmicas ou auto‑escanadas, definidas por atributos, ou diretamente no objeto Router.
 
@@ -23,15 +23,48 @@ mainRouter.MapGet("/", request => {
 
 Para entender o que uma rota pode fazer, precisamos entender o que uma requisição pode fazer. Um [HttpRequest](/api/Sisk.Core.Http.HttpRequest) conterá tudo o que você precisa. O Sisk também inclui alguns recursos extras que aceleram o desenvolvimento geral.
 
-Para cada ação recebida pelo servidor, um delegate do tipo [RouteAction](/api/Sisk.Core.Routing.RouteAction) será chamado. Esse delegate contém um parâmetro que contém um [HttpRequest](/api/Sisk.Core.Http.HttpRequest) com todas as informações necessárias sobre a requisição recebida pelo servidor. O objeto resultante desse delegate deve ser um [HttpResponse](/api/Sisk.Core.Http.HttpResponse) ou um objeto que mapeie para ele através de [tipos de resposta implícitos](/docs/fundamentals/responses#implicit-response-types).
+Para cada ação recebida pelo servidor, um delegate do tipo [RouteAction](/api/Sisk.Core.Routing.RouteAction) será chamado. Esse delegate contém um parâmetro que mantém um [HttpRequest](/api/Sisk.Core.Http.HttpRequest) com todas as informações necessárias sobre a requisição recebida pelo servidor. O objeto resultante desse delegate deve ser um [HttpResponse](/api/Sisk.Core.Http.HttpResponse) ou um objeto que mapeie para ele através de [implicit response types](/docs/fundamentals/responses#implicit-response-types).
 
 ## Correspondência de rotas
 
 Quando uma requisição é recebida pelo servidor HTTP, o Sisk procura uma rota que satisfaça a expressão do caminho recebido pela requisição. A expressão é sempre testada entre a rota e o caminho da requisição, sem considerar a string de consulta.
 
-Esse teste não tem prioridade e é exclusivo a uma única rota. Quando nenhuma rota corresponde àquela requisição, a resposta de [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) é retornada ao cliente. Quando o padrão de caminho corresponde, mas o método HTTP não, a resposta de [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) é enviada de volta ao cliente.
+A primeira rota cujo caminho e método correspondam à requisição a trata. Quando nenhuma rota corresponde a essa requisição, a resposta de [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) é retornada ao cliente. Quando o padrão de caminho corresponde, mas o método HTTP não, a resposta de [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) é enviada de volta ao cliente. A ordem em que as rotas são testadas é descrita em [precedência de correspondência](#matching-precedence).
 
-O Sisk verifica a possibilidade de colisões de rotas para evitar esses problemas. Ao definir rotas, o Sisk procurará por rotas possíveis que possam colidir com a rota que está sendo definida. Esse teste inclui a verificação do caminho e do método que a rota está configurada para aceitar.
+O Sisk verifica a possibilidade de colisões de rotas entre rotas estáticas. Quando o servidor inicia, o Sisk procura rotas estáticas cujos padrões de caminho e métodos se sobrepõem, e lança uma exceção se alguma for encontrada. Na mesma verificação, o Sisk lança um `ArgumentException` se duas ou mais rotas compartilharem o mesmo [Route.Name](/api/Sisk.Core.Routing.Route.Name). Ambas as verificações são controladas por [Router.CheckForRouteCollisions](/api/Sisk.Core.Routing.Router.CheckForRouteCollisions), que está habilitado por padrão.
+
+### Precedência de correspondência
+
+Cada rota é **estática** ou **dinâmica**, conforme indicado por [Route.IsStatic](/api/Sisk.Core.Routing.Route.IsStatic):
+
+- **Rotas estáticas** seguem estritamente seu padrão de caminho, como `/users/<id>`. Rotas criadas com métodos `Map*`, instâncias `Route` e atributos de rota são estáticas.
+- **Rotas dinâmicas** interpretam seu caminho à sua maneira e podem corresponder a caminhos que não podem ser descritos por um padrão de caminho. [RegexRoute](/api/Sisk.Core.Routing.RegexRoute), [PrefixRoute](/api/Sisk.Core.Routing.PrefixRoute) (usado por [file servers](/docs/features/file-server)) e [custom matching routes](#custom-route-matching) são dinâmicas.
+
+Quando o servidor inicia, o router reordena suas rotas uma única vez de modo que toda rota estática seja testada antes de toda rota dinâmica. Dentro de cada grupo, as rotas mantêm a ordem de registro. Isso significa que uma rota estática sempre tem precedência sobre uma rota dinâmica, independentemente da ordem em que foram definidas:
+
+```cs
+// dinâmico: serve qualquer caminho GET do diretório "wwwroot"
+mainRouter.MapFileSystem("/", "wwwroot");
+
+// estático: trata GET /api/status, mesmo que tenha sido definido após o servidor de arquivos
+mainRouter.MapGet("/api/status", request => new HttpResponse("ok"));
+```
+
+No exemplo acima, o servidor de arquivos atua como fallback para qualquer requisição GET que não seja tratada por uma rota estática.
+
+Os dois grupos também diferem em como são validados e transformados:
+
+| | Rotas estáticas | Rotas dinâmicas |
+|---|---|---|
+| Ordem de correspondência | Primeira, na ordem de registro | Após todas as rotas estáticas, na ordem de registro |
+| Checagem de colisão de rotas | Sim | Não |
+| [Router.Prefix](/api/Sisk.Core.Routing.Router.Prefix) é aplicado | Sim | Não |
+
+> [!WARNING]
+> Rotas dinâmicas não são verificadas quanto a colisões, pois o Sisk não pode saber quais caminhos elas correspondem. Quando duas rotas dinâmicas podem corresponder à mesma requisição, a que foi definida primeiro vence. Por exemplo, um servidor de arquivos mapeado para `/` definido antes de um servidor de arquivos mapeado para `/static` torna o segundo inacessível.
+
+> [!IMPORTANT]
+> Em versões anteriores à 1.7, as rotas eram testadas apenas na ordem de registro, e rotas regex podiam ter precedência sobre rotas estáticas definidas depois delas. Se sua aplicação depende de uma rota regex que trata um caminho também correspondido por uma rota estática, mova essa lógica para a rota estática ou restrinja o padrão de caminho estático.
 
 ### Criando rotas usando padrões de caminho
 
@@ -51,14 +84,14 @@ mainRouter.MapPost("/form", (request) =>
     return new HttpResponse(); // 200 ok vazio
 });
 
-// Map também pode receber uma instância de Route quando você precisar de opções de rota.
+// Map também pode receber uma instância de Route quando você precisa de opções de rota.
 mainRouter.Map(Route.Get("/image.png", (request) =>
 {
     var imageStream = File.OpenRead("image.png");
     
     return new HttpResponse()
     {
-        // o conteúdo interno StreamContent
+        // o interior do StreamContent
         // o stream é descartado após o envio
         // da resposta.
         Content = new StreamContent(imageStream)
@@ -75,16 +108,14 @@ mainRouter.MapGet("/hey/<name>/surname/<surname>", (request) =>
 });
 ```
 
-A propriedade [RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters) de HttpRequest contém todas as informações sobre as variáveis de caminho da requisição recebida.
+A propriedade [RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters) de `HttpRequest` contém todas as informações sobre as variáveis de caminho da requisição recebida.
 
 Todo caminho recebido pelo servidor é normalizado antes da execução do teste de padrão de caminho, seguindo estas regras:
 
 - Todos os segmentos vazios são removidos do caminho, por exemplo: `////foo//bar` torna‑se `/foo/bar`.
 - A correspondência de caminho é **sensível a maiúsculas/minúsculas**, a menos que [Router.MatchRoutesIgnoreCase](/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase) esteja definido como `true`.
 
-As propriedades [Query](/api/Sisk.Core.Http.HttpRequest.Query) e [RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters) de [HttpRequest](/api/Sisk.Core.Http.HttpRequest) retornam um objeto [StringValueCollection](/api/Sisk.Core.Entity.StringValueCollection), onde cada propriedade indexada retorna um [StringValue](/api/Sisk.Core.Entity.StringValue) não nulo, que pode ser usado como uma opção/monad para converter seu valor bruto em um objeto gerenciado.
-
-O exemplo abaixo lê o parâmetro de rota “id” e obtém um `Guid` a partir dele. Se o parâmetro não for um Guid válido, uma exceção é lançada, e um erro 500 é retornado ao cliente se o servidor não estiver tratando [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler).
+As propriedades [Query](/api/Sisk.Core.Http.HttpRequest.Query) e [RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters) de [HttpRequest](/api/Sisk.Core.Http.HttpRequest) retornam um objeto [StringValueCollection](/api/Sisk.Core.Entity.StringValueCollection), onde cada propriedade indexada devolve um [StringValue](/api/Sisk.Core.Entity.StringValue) não nulo, que pode ser usado como uma opção/monad para converter seu valor bruto em um objeto gerenciado.
 
 ```cs
 mainRouter.MapGet("/user/<id>", (request) =>
@@ -95,7 +126,7 @@ mainRouter.MapGet("/user/<id>", (request) =>
 ```
 
 > [!NOTE]
-> Os caminhos têm sua barra final `/` ignorada tanto na requisição quanto no caminho da rota, ou seja, se você tentar acessar uma rota definida como `/index/page` também poderá acessá‑la usando `/index/page/`.
+> Caminhos têm sua barra final `/` ignorada tanto na requisição quanto no caminho da rota; ou seja, se você tentar acessar uma rota definida como `/index/page` também poderá acessá‑la usando `/index/page/`.
 >
 > Você também pode forçar URLs a terminarem com `/` habilitando [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash).
 
@@ -103,7 +134,7 @@ mainRouter.MapGet("/user/<id>", (request) =>
 
 Você também pode definir rotas dinamicamente usando reflexão com o atributo [RouteAttribute](/api/Sisk.Core.Routing.RouteAttribute). Dessa forma, a instância de uma classe cujos métodos implementam esse atributo terá suas rotas definidas no router de destino.
 
-Para que um método seja definido como rota, ele deve ser marcado com um [RouteAttribute](/api/Sisk.Core.Routing.RouteAttribute), como o próprio atributo ou um [RouteGetAttribute](/api/Sisk.Core.Routing.RouteGetAttribute). O método pode ser estático, de instância, público ou privado. Use `MapInstance` quando quiser mapear métodos de rota de instância e estáticos a partir de um objeto. Use `MapType` quando quiser mapear apenas métodos de rota estáticos de um tipo.
+Para que um método seja definido como rota, ele deve ser marcado com um [RouteAttribute](/api/Sisk.Core.Routing.RouteAttribute), como o próprio atributo ou um [RouteGetAttribute](/api/Sisk.Core.Routing.RouteGetAttribute). O método pode ser estático, de instância, público ou privado. Use `MapInstance` quando quiser mapear métodos de rota de instância e estáticos de um objeto. Use `MapType` quando quiser mapear apenas métodos de rota estáticos de um tipo.
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -128,7 +159,7 @@ public class MyController
 }
 ```
 
-A linha abaixo definirá tanto os métodos `Index` quanto `Hello` de `MyController` como rotas, já que ambos estão marcados como rotas, e uma instância da classe foi fornecida, não seu tipo. Se o tipo tivesse sido fornecido em vez de uma instância, apenas os métodos estáticos seriam definidos.
+A linha abaixo definirá tanto os métodos `Index` quanto `Hello` de `MyController` como rotas, pois ambos estão marcados como rotas, e uma instância da classe foi fornecida, não seu tipo. Se seu tipo tivesse sido fornecido em vez de uma instância, apenas os métodos estáticos seriam definidos.
 
 ```cs
 var myController = new MyController();
@@ -141,24 +172,17 @@ Para mapear apenas métodos de rota estáticos de um tipo, use:
 mainRouter.MapType<MyController>();
 ```
 
-Desde a versão 0.16 do Sisk, é possível habilitar AutoScan, que buscará classes definidas pelo usuário que implementem `RouterModule` e as associará automaticamente ao router. Isso não é suportado com compilação AOT.
+Desde a versão 0.16 do Sisk, é possível habilitar AutoScan, que buscará classes definidas pelo usuário que implementam `RouterModule` e as associará automaticamente ao router. Isso não é suportado com compilação AOT.
 
 ```cs
 mainRouter.AutoScanModules<ApiController>();
 ```
 
-A instrução acima buscará todos os tipos que implementam `ApiController`, mas **não o próprio tipo**. Os dois parâmetros opcionais indicam como o método buscará esses tipos. O primeiro argumento implica o Assembly onde os tipos serão buscados e o segundo indica a forma como os tipos serão definidos.
+A instrução acima buscará todos os tipos que implementam `ApiController`, mas **não o próprio tipo**. Os dois parâmetros opcionais indicam como o método buscará esses tipos. O primeiro argumento indica o Assembly onde os tipos serão buscados e o segundo indica a forma como os tipos serão definidos.
 
 ## Rotas Regex
 
-Em vez de usar os métodos padrão de correspondência de caminho HTTP, você pode marcar uma rota para ser interpretada com Regex.
-
-```cs
-Route indexRoute = new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", IndexPage);
-mainRouter.Map(indexRoute);
-```
-
-Ou com a classe [RegexRoute](/api/Sisk.Core.Routing.RegexRoute):
+Em vez de usar os métodos padrão de correspondência de caminho HTTP, você pode definir uma rota cujo caminho é interpretado como expressão regular com a classe [RegexRoute](/api/Sisk.Core.Routing.RegexRoute). Rotas regex são [rotas dinâmicas](#matching-precedence).
 
 ```cs
 mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
@@ -167,7 +191,7 @@ mainRouter.Map(new RegexRoute(RouteMethod.Get, @"\/[a-z]+\/", request =>
 }));
 ```
 
-Você também pode capturar grupos do padrão regex nos conteúdos de [HttpRequest.RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters):
+Você também pode capturar grupos do padrão regex dentro do conteúdo de [HttpRequest.RouteParameters](/api/Sisk.Core.Http.HttpRequest.RouteParameters):
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -180,6 +204,88 @@ public class MyController
     }
 }
 ```
+
+> [!NOTE]
+> A expressão regular não é ancorada automaticamente: um padrão como `/uploads` também corresponde a `/files/uploads/a`. Use `^` e `$` para corresponder ao caminho inteiro.
+
+> [!IMPORTANT]
+> Desde o Sisk 1.7, a propriedade `Route.UseRegex` não pode mais ser definida. Ela está obsoleta e apenas indica se a rota é uma [RegexRoute](/api/Sisk.Core.Routing.RegexRoute). A propriedade `UseRegex` de atributos de rota, como `[Route(RouteMethod.Get, "...", UseRegex = true)]`, e o atributo `[RegexRoute]` continuam funcionando.
+
+Para migrar código que criava rotas regex com `Route.UseRegex`, substitua a rota por um `RegexRoute`:
+
+```cs
+// antes da 1.7
+mainRouter.Map(new Route(RouteMethod.Get, @"^/items/(?<id>\d+)$", action) { UseRegex = true });
+
+// 1.7 e posteriores
+mainRouter.Map(new RegexRoute(RouteMethod.Get, @"^/items/(?<id>\d+)$", action));
+```
+
+## Rotas Prefix
+
+Uma [PrefixRoute](/api/Sisk.Core.Routing.PrefixRoute) corresponde ao seu caminho e a todos os caminhos aninhados sob ele, comparando segmentos de caminho completos. É a rota usada por [Router.MapFileSystem](/api/Sisk.Core.Routing.Router.MapFileSystem). Rotas prefix são [rotas dinâmicas](#matching-precedence).
+
+```cs
+// corresponde a /docs, /docs/ e /docs/any/nested/path, mas não a /docsfoo
+mainRouter.Map(new PrefixRoute(RouteMethod.Get, "/docs", null, request =>
+{
+    return new HttpResponse($"Requested {request.Path}");
+}, null));
+```
+
+## Correspondência de rotas personalizada
+
+Você pode criar suas próprias regras de correspondência herdando [Route](/api/Sisk.Core.Routing.Route) e sobrescrevendo [Route.Match](/api/Sisk.Core.Routing.Route.Match). O método recebe o caminho da requisição e o router que está correspondendo a rota, e retorna um [RouteMatch](/api/Sisk.Core.Routing.RouteMatch) com o resultado e, opcionalmente, os parâmetros de rota capturados.
+
+O router valida o método HTTP somente após o `Match` ter sucesso, portanto `Match` deve testar apenas o caminho. Isso mantém as respostas [405 Method Not Allowed](#method-not-allowed-405-callback-handler) e `OPTIONS` funcionando para rotas personalizadas.
+
+```cs {title="Routing/ExtensionRoute.cs"}
+ // corresponde a qualquer caminho que termina com a extensão de arquivo fornecida, como /reports/2024.csv
+public sealed class ExtensionRoute : Route
+{
+    public ExtensionRoute(string extension, RouteAction action)
+        : base(RouteMethod.Get, extension, action)
+    {
+    }
+
+    // esta rota não segue um padrão de caminho
+    public override bool IsStatic => false;
+
+    // o caminho não é um padrão de caminho, portanto não pode ser redirecionado para sua forma com barra final
+    public override bool AllowRewrites => false;
+
+    public override RouteMatch Match(string requestPath, Router router)
+    {
+        StringComparison comparison = router.MatchRoutesIgnoreCase
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!requestPath.EndsWith(Path, comparison))
+            return RouteMatch.NotMatched;
+
+        var parameters = new NameValueCollection
+        {
+            ["file"] = requestPath[..^Path.Length]
+        };
+        return new RouteMatch(true, parameters);
+    }
+}
+```
+
+```cs
+mainRouter.Map(new ExtensionRoute(".csv", request =>
+{
+    string file = request.RouteParameters["file"].GetString();
+    return new HttpResponse($"Exporting {file} as CSV");
+}));
+```
+
+Ao sobrescrever `Match`, tenha em mente:
+
+- Sobrescreva [Route.IsStatic](/api/Sisk.Core.Routing.Route.IsStatic) para retornar `false` sempre que a rota não seguir estritamente um padrão de caminho. Caso contrário, o router trata seu `Path` como um padrão de caminho ao verificar colisões e ao aplicar [Router.Prefix](/api/Sisk.Core.Routing.Router.Prefix), o que pode gerar colisões falsas ou caminhos inválidos.
+- Sobrescreva [Route.AllowRewrites](/api/Sisk.Core.Routing.Route.AllowRewrites) para retornar `false` quando o caminho da rota não puder ser redirecionado para sua forma com barra final por [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash).
+- `Match` é chamado para cada requisição que chega à rota, possivelmente de múltiplas threads simultaneamente. Evite alocações quando a rota não corresponder e mantenha qualquer estado em cache thread‑safe. Retorne [RouteMatch.NotMatched](/api/Sisk.Core.Routing.RouteMatch.NotMatched) para correspondências malsucedidas.
+- Respeite [Router.MatchRoutesIgnoreCase](/api/Sisk.Core.Routing.Router.MatchRoutesIgnoreCase) através do parâmetro `router`.
 
 ## Prefixando rotas
 
@@ -228,7 +334,7 @@ public class UsersController
 }
 ```
 
-No exemplo acima, o parâmetro HttpResponse é omitido em favor de ser usado através do contexto global [HttpContext.Current](/api/Sisk.Core.Http.HttpContext.Current). Leia mais na seção que se segue.
+No exemplo acima, o parâmetro `HttpResponse` é omitido em favor de ser usado através do contexto global [HttpContext.Current](/api/Sisk.Core.Http.HttpContext.Current). Leia mais na seção que se segue.
 
 ## Rotas sem parâmetro de requisição
 
@@ -241,7 +347,7 @@ public abstract class ControllerBase
     public HttpRequest Request { get => HttpContext.Current.Request; }
     
     // a linha abaixo, quando chamada, obtém o banco de dados da sessão HTTP atual,
-    // ou cria um novo caso não exista
+    // ou cria um novo se não existir
     public DbContext Database { get => HttpContext.Current.RequestBag.GetOrAdd<DbContext>(); }
 }
 ```
@@ -265,37 +371,64 @@ public class UsersController : ControllerBase
 }
 ```
 
-Mais detalhes sobre o contexto atual e injeção de dependência podem ser encontrados no tutorial de [injeção de dependência](/docs/features/instancing).
+Mais detalhes sobre o contexto atual e injeção de dependência podem ser encontrados no tutorial de [dependency injection](/docs/features/instancing).
 
 ## Rotas de qualquer método
 
-Você pode definir uma rota para ser correspondida apenas pelo seu caminho e ignorar o método HTTP. Isso pode ser útil para você fazer validação de método dentro do callback da rota.
+Você pode definir uma rota para ser correspondida apenas pelo seu caminho e ignorar o método HTTP. Isso pode ser útil para validar o método dentro do callback da rota.
 
 ```cs
 // corresponderá a / em qualquer método HTTP
 mainRouter.MapAny("/", callbackFunction);
 ```
 
+[RouteMethod.Any](/api/Sisk.Core.Routing.RouteMethod) inclui `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `QUERY`, `HEAD` e `OPTIONS`.
+
+## Rotas do método QUERY
+
+O Sisk suporta o método HTTP `QUERY`, um método seguro e idempotente que transporta a consulta no corpo da requisição. Use [Router.MapQuery](/api/Sisk.Core.Routing.Router.MapQuery), [Route.Query](/api/Sisk.Core.Routing.Route.Query), [RouteMethod.Query](/api/Sisk.Core.Routing.RouteMethod) ou o atributo [RouteQuery](/api/Sisk.Core.Routing.RouteQueryAttribute) para definir essas rotas:
+
+```cs
+mainRouter.MapQuery("/search", request =>
+{
+    string filter = request.Body;
+    return new HttpResponse($"Searching for {filter}");
+});
+```
+
+```cs {title="Controller/SearchController.cs"}
+public class SearchController
+{
+    [RouteQuery("/products")]
+    static HttpResponse SearchProducts(HttpRequest request)
+    {
+        return new HttpResponse($"Searching for {request.Body}");
+    }
+}
+```
+
+O cabeçalho `Accept-Query`, que anuncia os tipos de mídia aceitos em requisições `QUERY`, está disponível através de [HttpHeaderCollection.AcceptQuery](/api/Sisk.Core.Entity.HttpHeaderCollection.AcceptQuery) e [HttpKnownHeaderNames.AcceptQuery](/api/Sisk.Core.Http.HttpKnownHeaderNames.AcceptQuery).
+
 ## Rotas de qualquer caminho
 
-Rotas de qualquer caminho testam qualquer caminho recebido pelo servidor HTTP, sujeito ao método da rota sendo testado. Se o método da rota for RouteMethod.Any e a rota usar [Route.AnyPath](/api/Sisk.Core.Routing.Route.AnyPath) em sua expressão de caminho, essa rota ouvirá todas as requisições do servidor HTTP, e nenhuma outra rota poderá ser definida.
+Rotas de qualquer caminho testam qualquer caminho recebido pelo servidor HTTP, sujeito ao método da rota ser testado. Se o método da rota for `RouteMethod.Any` e a rota usar [Route.AnyPath](/api/Sisk.Core.Routing.Route.AnyPath) em sua expressão de caminho, essa rota ouvirá todas as requisições do servidor HTTP, e nenhuma outra rota poderá ser definida.
 
 ```cs
 // a rota a seguir corresponderá a todas as requisições POST
 mainRouter.Map(RouteMethod.Post, Route.AnyPath, callbackFunction);
 ```
 
-## Ignorar diferenciação de maiúsculas/minúsculas na correspondência de rotas
+## Ignorando diferenciação de maiúsculas/minúsculas na correspondência de rotas
 
-Por padrão, a interpretação de rotas com requisições diferencia maiúsculas de minúsculas. Para fazer com que ignore isso, habilite esta opção:
+Por padrão, a interpretação das rotas com as requisições diferencia maiúsculas de minúsculas. Para fazer com que ignore isso, habilite esta opção:
 
 ```cs
 mainRouter.MatchRoutesIgnoreCase = true;
 ```
 
-Isso também habilitará a opção `RegexOptions.IgnoreCase` para rotas onde a correspondência é feita por regex.
+Isso também habilitará a opção `RegexOptions.IgnoreCase` para rotas regex e comparação sem diferenciação de maiúsculas/minúsculas para rotas prefix.
 
-## Manipulador de callback “Not Found” (404)
+## Manipulador de callback Not Found (404)
 
 Você pode criar um callback customizado para quando uma requisição não corresponder a nenhuma rota conhecida.
 
@@ -304,17 +437,17 @@ mainRouter.NotFoundErrorHandler = () =>
 {
     return new HttpResponse(404)
     {
-        // Desde v0.14
+        // Since v0.14
         Content = new HtmlContent("<h1>Not found</h1>")
-        // versões anteriores
+        // older versions
         Content = new StringContent("<h1>Not found</h1>", Encoding.UTF8, "text/html")
     };
 };
 ```
 
-## Manipulador de callback “Method Not Allowed” (405)
+## Manipulador de callback Method not allowed (405)
 
-Você também pode criar um callback customizado para quando uma requisição corresponde ao caminho, mas não ao método.
+Você também pode criar um callback customizado para quando uma requisição corresponde ao seu caminho, mas não ao método.
 
 ```cs
 mainRouter.MethodNotAllowedErrorHandler = (context) =>
@@ -328,10 +461,10 @@ mainRouter.MethodNotAllowedErrorHandler = (context) =>
 
 ## Tratamento de Erros
 
-Exceções podem ser lançadas dentro do ciclo de vida de uma requisição, que vai desde o manipulador de requisição pré‑execução, passando pela ação do router, até os manipuladores de requisição pós‑execução e manipuladores de valor. Essas exceções são gerenciadas pelo mecanismo:
+Exceções podem ser lançadas dentro do ciclo de vida de uma requisição, que vai do manipulador de requisição pré‑execução, passando pela ação do router, até os manipuladores de requisição pós‑execução e manipuladores de valor. Essas exceções são gerenciadas pelo mecanismo:
 
 - Se [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) for `true`, as exceções serão lançadas normalmente e não serão capturadas pelo Sisk, e o servidor HTTP pode ser interrompido se a exceção não for tratada.
-- Se [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) for `false`, as exceções serão capturadas e tratadas pelo Sisk. Depois disso, se `Router.CallbackErrorHandler` estiver definido, ele será chamado com a exceção capturada e o contexto da requisição, e **não** será encaminhado para a saída de erro padrão. Se `Router.CallbackErrorHandler` não estiver definido, a exceção será encaminhada para a saída de erro padrão, e o cliente receberá uma resposta HTTP 500. Se a saída de erro padrão não estiver definida, o erro será silenciosamente ignorado.
+- Se [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) for `false`, as exceções serão capturadas e tratadas pelo Sisk. Depois disso, se `Router.CallbackErrorHandler` estiver definido, ele será chamado com a exceção capturada e o contexto da requisição, e **não** será encaminhado para a saída de erro padrão. Se `Router.CallbackErrorHandler` não estiver definido, a exceção será encaminhada para a saída de erro padrão, e o cliente receberá uma resposta HTTP 500. Se a saída de erro padrão não estiver definida, o erro será ignorado silenciosamente.
 
 Nota: dentro de `Router.CallbackErrorHandler`, você pode definir o modo de log para erros, log de acesso, ambos ou nenhum, e alterar o comportamento padrão de escrita de logs:
 
@@ -344,9 +477,9 @@ router.CallbackErrorHandler = (ex, ctx) =>
 
 ## Manipulador interno de erro
 
-Callbacks de rota podem lançar erros durante a execução do servidor. Se não forem tratados corretamente, o funcionamento geral do servidor HTTP pode ser interrompido. O router possui um callback para quando um callback de rota falha e impede a interrupção do serviço.
+Callbacks de rotas podem lançar erros durante a execução do servidor. Se não forem tratados corretamente, o funcionamento geral do servidor HTTP pode ser interrompido. O router possui um callback para quando um callback de rota falha e impede a interrupção do serviço.
 
-Esse método só está acessível quando [ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) está definido como false.
+Esse método só é acessível quando [ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) está definido como false.
 
 ```cs
 mainRouter.CallbackErrorHandler = (ex, context) =>

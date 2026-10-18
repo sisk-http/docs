@@ -3,13 +3,15 @@ title: "Instalación"
 weight: 20
 aliases:
   - "/docs/es/installing.html"
-sourceHash: "a554161502012b8a"
+sourceHash: "3b799ce3dcb606e7"
 ---
 
-Puedes instalar Sisk a través de Nuget, dotnet cli o [otras opciones](https://www.nuget.org/packages/Sisk.HttpServer/). Puedes configurar fácilmente tu entorno de Sisk ejecutando este comando en tu consola de desarrollador:
+Puedes instalar Sisk a través de NuGet, la CLI de dotnet o [otras opciones](https://www.nuget.org/packages/Sisk.HttpServer/). Puedes configurar fácilmente tu entorno Sisk ejecutando este comando en tu consola de desarrollo:
 
 ```sh
 dotnet add package Sisk.HttpServer
 ```
 
 Este comando instalará la última versión de Sisk en tu proyecto.
+
+Sisk 1.7 está dirigido a .NET 8, .NET 9 y .NET 10. Los paquetes del [Cadente engine](/docs/cadente) están dirigidos solo a .NET 9 y .NET 10.

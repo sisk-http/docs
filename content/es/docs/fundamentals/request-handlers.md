@@ -4,7 +4,7 @@ linkTitle: "Manejadores de solicitudes"
 weight: 20
 aliases:
   - "/docs/es/fundamentals/request-handlers.html"
-sourceHash: "77d35afbd210c7a6"
+sourceHash: "d6735192a15c21d2"
 ---
 
 Los manejadores de solicitudes, también conocidos como "middlewares", son funciones que se ejecutan antes o después de que una solicitud sea procesada por el router. Pueden definirse por ruta o por router.
@@ -14,7 +14,7 @@ Existen dos tipos de manejadores de solicitudes:
 - **BeforeResponse**: define que el manejador de solicitudes se ejecutará antes de llamar a la acción del router.
 - **AfterResponse**: define que el manejador de solicitudes se ejecutará después de llamar a la acción del router. Enviar una respuesta HTTP en este contexto sobrescribirá la respuesta de la acción del router.
 
-Ambos manejadores de solicitudes pueden sobrescribir la respuesta real de la función de devolución de llamada del router. Por cierto, los manejadores de solicitudes pueden ser útiles para validar una solicitud, como autenticación, contenido, u otra información, como almacenar datos, registros, u otros pasos que pueden realizarse antes o después de una respuesta.
+Ambos manejadores de solicitudes pueden sobrescribir la respuesta real de la función de devolución de llamada del router. Por cierto, los manejadores de solicitudes pueden ser útiles para validar una solicitud, como autenticación, contenido u otra información, como almacenar datos, registros u otros pasos que pueden realizarse antes o después de una respuesta.
 
 ![](/assets/img/requesthandlers1.png)
 
@@ -26,7 +26,7 @@ Ejemplo: supongamos que un manejador de solicitudes de autenticación de usuario
 
 ## Creando un manejador de solicitudes
 
-Para crear un manejador de solicitudes, podemos crear una clase que herede la interfaz [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), con el siguiente formato:
+Para crear un manejador de solicitudes, podemos crear una clase que herede de la interfaz [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), con el siguiente formato:
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -37,12 +37,12 @@ public class AuthenticateUserRequestHandler : IRequestHandler
     {
         if (request.Headers.Authorization != null)
         {
-            // Returning null indicates that the request cycle can be continued
+            // Devolver null indica que el ciclo de la solicitud puede continuar
             return null;
         }
         else
         {
-            // Returning an HttpResponse object indicates that this response will overwrite adjacent responses.
+            // Devolver un objeto HttpResponse indica que esta respuesta sobrescribirá las respuestas adyacentes.
             return new HttpResponse(System.Net.HttpStatusCode.Unauthorized);
         }
     }
@@ -51,7 +51,19 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 
 En el ejemplo anterior, indicamos que si el encabezado `Authorization` está presente en la solicitud, debe continuar y se debe llamar al siguiente manejador de solicitudes o a la devolución de llamada del router, lo que sea que venga después. Si un manejador de solicitudes se ejecuta después de la respuesta mediante su propiedad [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) y devuelve un valor no nulo, sobrescribirá la respuesta del router.
 
-Siempre que un manejador de solicitudes devuelve `null`, indica que la solicitud debe continuar y se debe llamar al siguiente objeto o que el ciclo debe terminar con la respuesta del router.
+Cada vez que un manejador de solicitudes devuelve `null`, indica que la solicitud debe continuar y se debe llamar al siguiente objeto o que el ciclo debe terminar con la respuesta del router.
+
+> [!WARNING]
+> Una instancia de un manejador de solicitudes se crea una sola vez y se comparte entre todas las solicitudes que maneja, incluidas las solicitudes concurrentes. **Nunca almacenes el estado individual de una solicitud en la propia clase del manejador** (campos o propiedades como el usuario actual, un token analizado o un temporizador), porque ese valor se filtra a otras solicitudes. Almacena los valores por solicitud en el [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) del `HttpContext` en su lugar:
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // incorrecto: this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
 
 Si heredas de la clase incorporada [RequestHandler](/api/Sisk.Core.Routing.RequestHandler), puedes devolver `Next()` para hacer explícita esa intención:
 
@@ -97,7 +109,7 @@ var requireJson = RequestHandler.Create((request, context) =>
 });
 ```
 
-## Asociando un manejador de solicitudes con una única ruta
+## Asociando un manejador de solicitudes a una única ruta
 
 Puedes definir uno o más manejadores de solicitudes para una ruta.
 
@@ -122,7 +134,7 @@ indexRoute.RequestHandlers = new IRequestHandler[]
 mainRouter.Map(indexRoute);
 ```
 
-## Asociando un manejador de solicitudes con un router
+## Asociando un manejador de solicitudes a un router
 
 Puedes definir un manejador de solicitudes global que se ejecutará en todas las rutas de un router.
 
@@ -151,7 +163,7 @@ public class MyController
 }
 ```
 
-Ten en cuenta que es necesario pasar el tipo de manejador de solicitudes deseado y no una instancia de objeto. De esta forma, el manejador de solicitudes será instanciado por el analizador del router. Puedes pasar argumentos en el constructor de la clase mediante la propiedad [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments).
+Ten en cuenta que es necesario pasar el tipo de manejador de solicitudes deseado y no una instancia de objeto. De esa forma, el manejador de solicitudes será instanciado por el analizador del router. Puedes pasar argumentos en el constructor de la clase mediante la propiedad [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments).
 
 Ejemplo:
 
@@ -191,7 +203,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## Omitiendo un manejador de solicitudes global
 
-Después de definir un manejador de solicitudes global en una ruta, puedes ignorar este manejador de solicitudes en rutas específicas.
+Después de definir un manejador de solicitudes global en una ruta, puedes omitir este manejador de solicitudes en rutas específicas.
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -212,4 +224,4 @@ mainRouter.Map(publicRoute);
 ```
 
 > [!NOTE]
-> Si estás omitiendo un manejador de solicitudes, debes usar la misma referencia de la instancia que creaste antes para saltarlo. Crear otra instancia de manejador de solicitudes no omitirá el manejador global ya que su referencia cambiará. Recuerda usar la misma referencia del manejador de solicitudes tanto en GlobalRequestHandlers como en BypassGlobalRequestHandlers.
+> Si estás omitiendo un manejador de solicitudes, debes usar la misma referencia de la instancia que creaste antes para saltarlo. Crear otra instancia de manejador de solicitudes no omitirá el manejador global, ya que su referencia cambiará. Recuerda usar la misma referencia del manejador de solicitudes tanto en GlobalRequestHandlers como en BypassGlobalRequestHandlers.

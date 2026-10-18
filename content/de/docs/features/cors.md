@@ -1,17 +1,17 @@
 ---
-title: "Aktivierung von CORS (Cross-Origin Resource Sharing) in Sisk"
+title: "Aktivieren von CORS (Cross-Origin Resource Sharing) in Sisk"
 linkTitle: "Cross-Origin Resource Sharing"
 weight: 70
 aliases:
   - "/docs/de/features/cors.html"
-sourceHash: "5f6420e89add8ca7"
+sourceHash: "7fd94b390dc5fb44"
 ---
 
-Sisk verfügt über ein Tool, das bei der Verarbeitung von [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/de/Web/HTTP/Guides/CORS) nützlich sein kann, wenn Sie Ihren Dienst öffentlich zugänglich machen. Diese Funktion ist nicht Teil des HTTP-Protokolls, sondern eine spezifische Funktion von Webbrowsern, die von der W3C definiert wird. Dieser Sicherheitsmechanismus verhindert, dass eine Webseite Anfragen an einen anderen Domain als diejenige sendet, die die Webseite bereitgestellt hat. Ein Dienstanbieter kann bestimmten Domains den Zugriff auf seine Ressourcen erlauben oder nur einer.
+Sisk verfügt über ein Werkzeug, das beim Umgang mit [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) nützlich sein kann, wenn Sie Ihren Dienst öffentlich bereitstellen. Diese Funktion ist kein Teil des HTTP‑Protokolls, sondern ein spezifisches Merkmal von Webbrowsern, definiert vom W3C. Dieser Sicherheitsmechanismus verhindert, dass eine Webseite Anfragen an eine andere Domain stellt als die, von der die Seite bereitgestellt wurde. Ein Dienstanbieter kann bestimmten Domains den Zugriff auf seine Ressourcen erlauben, oder nur einer.
 
-## Same Origin
+## Gleiche Herkunft
 
-Damit eine Ressource als "same origin" identifiziert wird, muss eine Anfrage den [Origin](https://developer.mozilla.org/en-US/docs/de/Web/HTTP/Reference/Headers/Origin)-Header in ihrer Anfrage enthalten:
+Um eine Ressource als „gleiche Herkunft“ zu identifizieren, muss eine Anfrage den [Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin)-Header in ihrer Anfrage angeben:
 
 ```http
 GET /api/users HTTP/1.1
@@ -20,7 +20,7 @@ Origin: http://example.com
 ...
 ```
 
-Und der Remote-Server muss mit einem [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/de/Web/HTTP/Headers/Access-Control-Allow-Origin)-Header antworten, der den gleichen Wert wie die angeforderte Ursprung hat:
+Und der entfernte Server muss mit einem [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin)-Header antworten, der denselben Wert wie die angeforderte Herkunft enthält:
 
 ```http
 HTTP/1.1 200 OK
@@ -28,25 +28,25 @@ Access-Control-Allow-Origin: http://example.com
 ...
 ```
 
-Diese Überprüfung ist **explizit**: Der Host, Port und Protokoll müssen identisch mit dem Angeforderten sein. Überprüfen Sie das Beispiel:
+Diese Überprüfung ist **explizit**: Host, Port und Protokoll müssen mit der Anfrage übereinstimmen. Betrachten Sie das Beispiel:
 
-- Ein Server antwortet, dass sein `Access-Control-Allow-Origin` `https://example.com` ist:
-    - `https://example.net` - die Domäne ist unterschiedlich.
-    - `http://example.com` - das Schema ist unterschiedlich.
-    - `http://example.com:5555` - der Port ist unterschiedlich.
-    - `https://www.example.com` - der Host ist unterschiedlich.
+- Ein Server gibt zurück, dass sein `Access-Control-Allow-Origin` `https://example.com` ist:
+    - `https://example.net` – die Domain ist unterschiedlich.
+    - `http://example.com` – das Schema ist unterschiedlich.
+    - `http://example.com:5555` – der Port ist unterschiedlich.
+    - `https://www.example.com` – der Host ist unterschiedlich.
 
-In der Spezifikation ist nur die Syntax für beide Header zulässig, sowohl für Anfragen als auch für Antworten. Der URL-Pfad wird ignoriert. Der Port wird auch weggelassen, wenn es sich um einen Standardport (80 für HTTP und 443 für HTTPS) handelt.
+In der Spezifikation ist nur die Syntax für beide Header zulässig, sowohl für Anfragen als auch für Antworten. Der URL‑Pfad wird ignoriert. Der Port wird ebenfalls weggelassen, wenn er ein Standardport ist (80 für HTTP und 443 für HTTPS).
 
 ```http
 Origin: null
-Origin: <schema>://<hostname>
-Origin: <schema>://<hostname>:<port>
+Origin: <scheme>://<hostname>
+Origin: <scheme>://<hostname>:<port>
 ```
 
-## Aktivierung von CORS
+## CORS aktivieren
 
-Natürlich haben Sie das [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders)-Objekt innerhalb Ihres [ListeningHost](/api/Sisk.Core.Http.ListeningHost).
+Standardmäßig steht Ihnen das Objekt [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) innerhalb Ihres [ListeningHost](/api/Sisk.Core.Http.ListeningHost) zur Verfügung.
 
 Sie können CORS beim Initialisieren des Servers konfigurieren:
 
@@ -73,32 +73,34 @@ Access-Control-Allow-Headers: Authorization
 Access-Control-Expose-Headers: Content-Type
 ```
 
-Diese Header müssen für alle Antworten an einen Web-Client gesendet werden, einschließlich Fehler und Umleitungen.
+Diese Header müssen für alle Antworten an einen Web‑Client gesendet werden, einschließlich Fehlermeldungen und Weiterleitungen.
 
-Sie können feststellen, dass die [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders)-Klasse zwei ähnliche Eigenschaften hat: [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) und [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins). Beachten Sie, dass eine plural und die andere singular ist.
+Sie werden feststellen, dass die Klasse [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) zwei ähnliche Eigenschaften besitzt: [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) und [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins). Beachten Sie, dass die eine im Plural, die andere im Singular steht.
 
-- Die **AllowOrigin**-Eigenschaft ist statisch: Nur die Ursprung, die Sie angeben, wird für alle Antworten gesendet.
-- Die **AllowOrigins**-Eigenschaft ist dynamisch: Der Server überprüft, ob die Ursprung der Anfrage in dieser Liste enthalten ist. Wenn sie gefunden wird, wird sie für die Antwort dieser Ursprung gesendet.
+- Die **AllowOrigin**‑Eigenschaft ist statisch: Nur die von Ihnen angegebene Herkunft wird für alle Antworten gesendet.
+- Die **AllowOrigins**‑Eigenschaft ist dynamisch: Der Server prüft, ob die Herkunft der Anfrage in dieser Liste enthalten ist. Wird sie gefunden, wird sie für die Antwort dieser Herkunft gesendet.
 
-### Wildcards und automatische Header
+Wenn die erlaubte Herkunft von der Anfrage abhängt, also wenn Sie **AllowOrigins** oder den unten beschriebenen [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin)-Wert verwenden, sendet Sisk zusätzlich den Header `Vary: Origin`, damit Caches keine Antwort für eine andere Herkunft wiederverwenden.
 
-Alternativ können Sie ein Wildcard-Zeichen (`*`) in der Antwort-Ursprung verwenden, um anzugeben, dass jede Ursprung auf die Ressource zugreifen darf. Allerdings ist dieser Wert nicht zulässig für Anfragen, die Anmeldeinformationen (Autorisierungsheader) enthalten, und dieser Vorgang [wird zu einem Fehler führen](https://developer.mozilla.org/en-US/docs/de/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials).
+### Platzhalter und automatische Header
 
-Sie können dieses Problem umgehen, indem Sie explizit auflisten, welche Ursprünge über die [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins)-Eigenschaft zugelassen werden oder auch die [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin)-Konstante im Wert von [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) verwenden. Diese magische Eigenschaft wird den `Access-Control-Allow-Origin`-Header für den gleichen Wert wie den `Origin`-Header der Anfrage definieren.
+Alternativ können Sie ein Platzhalterzeichen (`*`) in der Herkunft der Antwort verwenden, um anzugeben, dass jede Herkunft Zugriff auf die Ressource hat. Dieser Wert ist jedoch für Anfragen mit Anmeldeinformationen (Autorisation‑Header) nicht zulässig und diese Operation [führt zu einem Fehler](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials).
 
-Sie können auch [AutoFromRequestMethod](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod) und [AutoFromRequestHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders) für ein ähnliches Verhalten wie `AllowOrigin` verwenden, das automatisch basierend auf den gesendeten Headern antwortet.
+Sie können dieses Problem umgehen, indem Sie explizit auflisten, welche Herkünfte über die [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins)‑Eigenschaft erlaubt werden, oder indem Sie die Konstante [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin) im Wert von [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) verwenden. Diese magische Eigenschaft definiert den `Access-Control-Allow-Origin`‑Header mit demselben Wert wie der `Origin`‑Header der Anfrage.
+
+Sie können außerdem [AutoFromRequestMethod](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod) und [AutoFromRequestHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders) für ein Verhalten ähnlich wie `AllowOrigin` verwenden, das automatisch basierend auf den gesendeten Headern antwortet.
 
 ```csharp
 using var host = HttpServer.CreateBuilder()
     .UseCors(new CrossOriginResourceSharingHeaders(
         
-        // Antworte basierend auf dem Origin-Header der Anfrage
+        // Antwortet basierend auf dem Origin-Header der Anfrage
         allowOrigin: CrossOriginResourceSharingHeaders.AutoAllowOrigin,
         
-        // Antworte basierend auf dem Access-Control-Request-Method-Header oder der Anfragemethode
+        // Antwortet basierend auf dem Access-Control-Request-Method-Header oder der Anfragemethode
         allowMethods: [CrossOriginResourceSharingHeaders.AutoFromRequestMethod],
 
-        // Antworte basierend auf dem Access-Control-Request-Headers-Header oder den gesendeten Headern
+        // Antwortet basierend auf dem Access-Control-Request-Headers-Header oder den gesendeten Headern
         allowHeaders: [CrossOriginResourceSharingHeaders.AutoFromRequestHeaders],
 
         exposeHeaders: [HttpKnownHeaderNames.ContentType, "X-Authenticated-Account-Id"],
@@ -106,9 +108,9 @@ using var host = HttpServer.CreateBuilder()
     .Build();
 ```
 
-## Andere Möglichkeiten, CORS anzuwenden
+## Weitere Möglichkeiten, CORS anzuwenden
 
-Wenn Sie mit [Dienstanbietern](/docs/extensions/service-providers) arbeiten, können Sie Werte überschreiben, die in der Konfigurationsdatei definiert sind:
+Wenn Sie mit [service providers](/docs/extensions/service-providers) arbeiten, können Sie Werte, die in der Konfigurationsdatei definiert sind, überschreiben:
 
 ```csharp
 static async Task Main(string[] args)
@@ -116,7 +118,8 @@ static async Task Main(string[] args)
     using var app = HttpServer.CreateBuilder()
         .UsePortableConfiguration(...)
         .UseCors(cors => {
-            // Überschreibt die Ursprung, die in der Konfigurationsdatei definiert ist.
+            // Überschreibt den in der Konfiguration definierten Ursprung
+            // Datei.
             cors.AllowOrigin = "http://example.com";
         })
         .Build();
@@ -125,9 +128,7 @@ static async Task Main(string[] args)
 }
 ```
 
-## Deaktivierung von CORS auf bestimmten Routen
-
-Die `UseCors`-Eigenschaft ist für beide Routen und alle Routenattribute verfügbar und kann mit dem folgenden Beispiel deaktiviert werden:
+## Deaktivieren von CORS für bestimmte Routen
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -136,14 +137,14 @@ public class WidgetController : Controller {
     // GET /api/widgets/colors
     [RouteGet("/colors", UseCors = false)]
     public IEnumerable<string> GetWidgets() {
-        return new[] { "Grünes Widget", "Rotes Widget" };
+        return new[] { "Green widget", "Red widget" };
     }
 }
 ```
 
-## Ersetzen von Werten in der Antwort
+## Werte in der Antwort ersetzen
 
-Sie können Werte explizit in einer Router-Aktion ersetzen oder entfernen:
+Sie können Werte in einer Router‑Aktion explizit ersetzen oder entfernen:
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -154,20 +155,26 @@ public class WidgetController : Controller {
         // Entfernt den Access-Control-Allow-Credentials-Header
         request.Context.OverrideHeaders.AccessControlAllowCredentials = string.Empty;
         
-        // Ersetzt den Access-Control-Allow-Origin
+        // Ersetzt den Access-Control-Allow-Origin-Header
         request.Context.OverrideHeaders.AccessControlAllowOrigin = "https://contorso.com";
 
-        return new[] { "Grünes Widget", "Rotes Widget" };
+        return new[] { "Green widget", "Red widget" };
     }
 }
 ```
 
 ## Preflight-Anfragen
 
-Eine Preflight-Anfrage ist eine [OPTIONS](https://developer.mozilla.org/en-US/docs/de/Web/HTTP/Reference/Methods/OPTIONS)-Methode-Anfrage, die der Client vor der eigentlichen Anfrage sendet.
+Eine Preflight‑Anfrage ist eine [OPTIONS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/OPTIONS)-Methoden‑Anfrage, die der Client vor der eigentlichen Anfrage sendet.
 
-Der Sisk-Server antwortet immer auf die Anfrage mit einem `200 OK` und den anwendbaren CORS-Headern, und dann kann der Client mit der eigentlichen Anfrage fortfahren. Diese Bedingung wird nur nicht angewendet, wenn eine Route für die Anfrage mit der [RouteMethod](/api/Sisk.Core.Routing.RouteMethod) explizit für `Options` konfiguriert ist.
+Wenn eine Anfrage mit der Methode `OPTIONS` dem Pfad einer Route entspricht, aber keine Route explizit für `OPTIONS` konfiguriert ist, antwortet der Sisk‑Server mit einem `200 OK` und den zutreffenden CORS‑Headern, woraufhin der Client mit der eigentlichen Anfrage fortfahren kann.
 
-## Deaktivierung von CORS global
+- Wenn eine Route explizit mit [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod) gemappt ist, zum Beispiel mit `MapOptions`, verarbeitet diese Route die Anfrage anstelle der automatischen Antwort.
+- Wenn die Route, die dem Pfad entspricht, `UseCors = false` hat, wird die automatische Antwort weiterhin gesendet, jedoch ohne CORS‑Header.
 
-Es ist nicht möglich, dies zu tun. Um CORS nicht zu verwenden, konfigurieren Sie es nicht.
+> [!NOTE]
+> Vor Sisk 1.7 enthielt die automatische Preflight‑Antwort stets die CORS‑Header, selbst für Routen mit `UseCors = false`.
+
+## CORS global deaktivieren
+
+Dies ist nicht möglich. Um CORS nicht zu verwenden, konfigurieren Sie es einfach nicht.

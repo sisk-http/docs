@@ -3,18 +3,18 @@ title: "ロギング"
 weight: 10
 aliases:
   - "/docs/jp/features/logging.html"
-sourceHash: "c5946923afeff3b7"
+sourceHash: "64d6d473eb80e001"
 ---
 
-Sisk を構成して、アクセスログとエラーログを自動的に書き込むことができます。ログのローテーション、拡張子、頻度を定義することが可能です。
+Sisk を構成して、アクセスログとエラーログを自動的に書き込むことができます。ログのローテーション、拡張子、書き込み頻度を定義することも可能です。
 
-[LogStream](/api/Sisk.Core.Http.LogStream) クラスは、非同期的にログを書き込み、await 可能な書き込みキューに保持する方法を提供します。`LogStream` クラスは `IAsyncDisposable` を実装しており、ストリームが閉じられる前に保留中のすべてのログが書き込まれることを保証します。
+[LogStream](/api/Sisk.Core.Http.LogStream) クラスは、非同期でログを書き込み、await 可能な書き込みキューに保持する方法を提供します。`LogStream` クラスは `IAsyncDisposable` を実装しており、ストリームが閉じられる前に保留中のすべてのログが書き込まれることを保証します。
 
-この記事では、アプリケーションのロギングを構成する方法を示します。
+本稿では、アプリケーションのロギングを設定する方法を示します。
 
 ## ファイルベースのアクセスログ
 
-ファイルへのログは、ファイルを開き、行テキストを書き込み、書き込まれた各行ごとにファイルを閉じます。この手順は、ログの書き込み応答性を維持するために採用されました。
+ファイルへのログは、ファイルを開き、行テキストを書き込み、書き込んだ行ごとにファイルを閉じます。この手順は、ログの書き込み応答性を維持するために採用されています。
 
 ```cs {title="Program.cs"}
 class Program
@@ -34,7 +34,7 @@ class Program
 }
 ```
 
-上記のコードは、すべての受信リクエストを `logs/access.log` ファイルに書き込みます。ファイルが存在しない場合は自動的に作成されますが、フォルダーは作成されません。`LogStream` クラスが自動的にフォルダーを作成するため、`logs/` ディレクトリを手動で作成する必要はありません。
+上記のコードは、すべての受信リクエストを `logs/access.log` ファイルに書き込みます。ファイルが存在しない場合は自動的に作成されますが、フォルダーは自動で作成されません。`LogStream` クラスがフォルダーを自動的に作成するため、`logs/` ディレクトリを事前に作成する必要はありません。
 
 ## ストリームベースのロギング
 
@@ -48,11 +48,11 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-ストリームベースのログに書き込まれる各メッセージについて、`TextWriter.Flush()` メソッドが呼び出されます。
+ストリームベースのログに書き込まれるたびに、`TextWriter.Flush()` メソッドが呼び出されます。
 
 ## アクセスログのフォーマット
 
-事前定義された変数でアクセスログのフォーマットをカスタマイズできます。次の行を考えてみてください。
+事前定義された変数でアクセスログのフォーマットをカスタマイズできます。以下の行を例にしてください。
 
 ```cs
 config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %tz %ls %ri %rs://%ra%rz%rq [%sc %sd] %lin -> %lou in %lmsms [%{user-agent}]";
@@ -60,49 +60,60 @@ config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %tz %ls %ri %rs://%ra%rz%rq 
 
 次のようなメッセージが書き込まれます。
 
-```
     29/mar./2023 15:21:47 -0300 Executed ::1 http://localhost:5555/ [200 OK] 689B -> 707B in 84ms [Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/111.0.0.0 Safari/537.36]
-```
 
-以下の表に記載されたフォーマットでログファイルを整形できます。
+以下の表に示すフォーマットでログファイルを整形できます。
 
-| Value  | What it represents                                            | Example                               |
-|--------|---------------------------------------------------------------|---------------------------------------|
-| %dd    | 月の日（2桁でフォーマット）                                    | 05                                    |
-| %dmmm  | 月のフルネーム                                                | July                                  |
-| %dmm   | 月の省略名（3文字）                                            | Jul                                   |
-| %dm    | 月番号（2桁でフォーマット）                                    | 07                                    |
-| %dy    | 年（4桁でフォーマット）                                        | 2023                                  |
-| %th    | 12時間制の時間                                                | 03                                    |
-| %tH    | 24時間制の時間（HH）                                          | 15                                    |
-| %ti    | 分（2桁でフォーマット）                                        | 30                                    |
-| %ts    | 秒（2桁でフォーマット）                                        | 45                                    |
-| %tm    | ミリ秒（3桁でフォーマット）                                    | 123                                   |
-| %tz    | タイムゾーンオフセット（UTCの合計時間）                        | +03:00                                |
-| %ri    | クライアントのリモートIPアドレス                               | 192.168.1.100                         |
-| %rm    | HTTPメソッド（大文字）                                        | GET                                   |
-| %rs    | URIスキーム（http/https）                                    | https                                 |
-| %ra    | URIオーソリティ（ドメイン）                                   | example.com                           |
-| %rh    | リクエストのホスト                                            | www.example.com                       |
-| %rp    | リクエストのポート                                            | 443                                   |
-| %rz    | リクエストのパス                                              | /path/to/resource                     |
-| %rq    | クエリ文字列                                                  | ?key=value&another=123                |
-| %sc    | HTTPレスポンスステータスコード                                 | 200                                   |
-| %sd    | HTTPレスポンスステータスの説明                               | OK                                    |
-| %lin   | リクエストの人間可読サイズ                                    | 1.2 KB                                |
-| %linr  | リクエストの生サイズ（バイト）                                 | 1234                                  |
-| %lou   | レスポンスの人間可読サイズ                                    | 2.5 KB                                |
-| %lour  | レスポンスの生サイズ（バイト）                                 | 2560                                  |
-| %lms   | 経過時間（ミリ秒）                                            | 120                                   |
-| %ls    | 実行ステータス                                                | Executed                              |
-| %{header-name}    | リクエストの `header-name` ヘッダーを表す。                     | `Mozilla/5.0 (platform; rv:gecko [...]` |
-| %{:header-name}    | レスポンスの `header-name` ヘッダーを表す。                     | `application/json`                    |
+| Value | What it represents | Example |
+|--------|--------------------|---------|
+| %dd | 月の日付 (2桁) | 05 |
+| %dmmm | 月の完全名 | July |
+| %dmm | 月の省略名 (3文字) | Jul |
+| %dm | 月番号 (2桁) | 07 |
+| %dy | 年 (4桁) | 2023 |
+| %th | 12時間制の時 | 03 |
+| %tH | 24時間制の時 (HH) | 15 |
+| %ti | 分 (2桁) | 30 |
+| %ts | 秒 (2桁) | 45 |
+| %tm | ミリ秒 (3桁) | 123 |
+| %tz | タイムゾーンオフセット (UTC の合計時間) | +03:00 |
+| %ri | リクエスト開始時に解決されたクライアントのリモート IP アドレス | 192.168.1.100 |
+| %rm | HTTP メソッド (大文字) | GET |
+| %rs | URI スキーム (http/https) | https |
+| %ra | URI 権限部 (ドメイン) | example.com |
+| %rh | リクエストのホスト | www.example.com |
+| %rp | リクエストのポート | 443 |
+| %rz | リクエストのパス | /path/to/resource |
+| %rq | クエリ文字列 | ?key=value&another=123 |
+| %sc | HTTP 応答ステータスコード | 200 |
+| %sd | HTTP 応答ステータスの説明 | OK |
+| %lin | リクエストの人間が読めるサイズ | 1.2 KB |
+| %linr | リクエストの生サイズ (バイト) | 1234 |
+| %lou | レスポンスの人間が読めるサイズ | 2.5 KB |
+| %lour | レスポンスの生サイズ (バイト) | 2560 |
+| %lms | 経過時間 (ミリ秒) | 120 |
+| %ls | 実行ステータス | Executed |
+| %{header-name} | リクエストの `header-name` ヘッダーを表す | `Mozilla/5.0 (platform; rv:gecko [...]` |
+| %{:header-name} | レスポンスの `header-name` ヘッダーを表す | `application/json` |
+| %{$key} | [HttpContext.RequestBag] に格納された `key` の値を `ToString()` で変換したものを表す。キーが設定されていない場合は空 | `42` |
 
 `HttpServerConfiguration.DefaultAccessLogFormat` を使用して、デフォルトのアクセスログフォーマットを利用することもできます。
 
+`%{$key}` 項目を使用すると、リクエストハンドラやルートが独自の値をアクセスログに追加できます。
+
+```cs
+config.AccessLogsFormat = "%dd/%dmm/%dy %tH:%ti:%ts %rm %rz [%sc] user=%{$UserId}";
+
+router.MapGet("/profile", request =>
+{
+    request.Bag["UserId"] = "42";
+    return new HttpResponse("ok");
+});
+```
+
 ## ログのローテーション
 
-HTTP サーバーを構成して、ログファイルが一定サイズに達したときに圧縮された .gz ファイルにローテーションさせることができます。サイズは、定義したしきい値で定期的にチェックされます。
+HTTP サーバーを構成して、一定サイズに達したときにログファイルを圧縮された .gz ファイルにローテーションできます。サイズは定義したしきい値で定期的にチェックされます。
 
 ```cs
 LogStream errorLog = new LogStream("logs/error.log")
@@ -111,37 +122,57 @@ LogStream errorLog = new LogStream("logs/error.log")
         dueTime: TimeSpan.FromHours(6));
 ```
 
-上記のコードは、6 時間ごとに LogStream のファイルが 64 MB の上限に達しているかをチェックします。上限に達していれば、ファイルは .gz に圧縮され、その後 `access.log` が削除されます。
+上記のコードは、6 時間ごとに `LogStream` のファイルが 64 MB の上限に達しているかを確認します。上限に達していれば、ファイルは .gz に圧縮され、`access.log` がクリーンアップされます。
 
-この処理中は、ファイルが圧縮・削除されるまで書き込みがロックされます。この期間に書き込まれようとしたすべての行は、圧縮完了を待つキューに入れられます。
+この処理中は、ファイルへの書き込みはロックされ、圧縮とクリーンアップが完了するまで待機します。この期間に書き込まれた行はすべてキューに入れられ、圧縮完了を待ちます。
 
 この機能はファイルベースの LogStream のみで動作します。
 
 ## エラーロギング
 
-サーバーがデバッガーにエラーを送出しない場合、エラーが存在すればログ書き込みに転送されます。エラー書き込みは次のように構成できます。
+サーバーがデバッガーに例外を送出しない場合、エラーが存在すればログに転送されます。エラー書き込みは次のように構成できます。
 
 ```cs
 config.ThrowExceptions = false;
 config.ErrorsLogsStream = new LogStream("error.log");
 ```
 
-このプロパティは、エラーがコールバックまたは [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) プロパティで捕捉されていない場合にのみ、ログに何かを書き込みます。
+このプロパティは、エラーがコールバックまたは [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) プロパティで捕捉されなかった場合にのみログに書き込みます。
 
-サーバーが書き込むエラーは常に日時、リクエストヘッダー（ボディは除く）、エラートレース、そして内部例外トレース（存在する場合）を記録します。
+サーバーが書き込むエラーは常に日時、リクエストヘッダー（ボディは除く）、エラートレース、内部例外トレース（存在する場合）を含みます。
 
 ## その他のロギングインスタンス
 
-アプリケーションはゼロ個または複数の LogStream を持つことができ、ログチャンネルの数に制限はありません。したがって、デフォルトの AccessLog や ErrorLog 以外のファイルにアプリケーションのログを出力することも可能です。
+アプリケーションは 0 個または複数の LogStream を持つことができ、チャネル数に制限はありません。したがって、デフォルトの AccessLog や ErrorLog 以外のファイルにアプリケーションのログを出力することが可能です。
 
 ```cs
 LogStream appMessages = new LogStream("messages.log");
 appMessages.WriteLine("Application started at {0}", DateTime.Now);
 ```
 
+## ファイルの安全な書き込み
+
+ログストリーム以外のファイル（レポートや状態ダンプなど）については、[LogStream](/api/Sisk.Core.Http.LogStream) が静的ヘルパーを提供し、欠落している親ディレクトリを作成し、同一プロセス内で同じファイルへの同時書き込みをシリアライズし、失敗時には例外を投げずに `false` を返します。
+
+- [LogStream.SafeWriteToFile](/api/Sisk.Core.Http.LogStream.SafeWriteToFile) と [LogStream.SafeWriteToFileAsync](/api/Sisk.Core.Http.LogStream.SafeWriteToFileAsync) はファイル内容を置き換えます。
+- [LogStream.SafeAppendToFile](/api/Sisk.Core.Http.LogStream.SafeAppendToFile) と [LogStream.SafeAppendToFileAsync](/api/Sisk.Core.Http.LogStream.SafeAppendToFileAsync) はファイルに追記します。
+
+各メソッドは文字列または文字列配列を受け取り、`Encoding` を受け取るオーバーロードも用意されています。
+
+```cs
+bool written = await LogStream.SafeAppendToFileAsync("logs/audit.log", $"{DateTime.Now:s} user signed in\n");
+
+if (!written)
+{
+    Console.WriteLine("Could not write the audit entry.");
+}
+```
+
+ロックはプロセス単位です。他プロセスから同じファイルへの書き込みは調整されません。ディレクトリが存在することだけを確認したい場合は、[PathHelper.EnsureDirectoryExistance](/api/Sisk.Core.Helpers.PathHelper.EnsureDirectoryExistance) または [PathHelper.EnsureFileDirectoryExistance](/api/Sisk.Core.Helpers.PathHelper.EnsureFileDirectoryExistance) を使用してください。これらはディレクトリが既に存在すれば `true`、作成した場合は `false` を返します。
+
 ## LogStream の拡張
 
-`LogStream` クラスを拡張して、現在の Sisk ログエンジンと互換性のあるカスタムフォーマットを書き込むことができます。以下の例は、Spectre.Console ライブラリを通じてコンソールにカラフルなメッセージを書き込む方法を示しています。
+`LogStream` クラスを拡張して、現在の Sisk ログエンジンと互換性のあるカスタムフォーマットを書き込むことができます。以下の例は Spectre.Console ライブラリを使用してコンソールにカラー付きメッセージを書き込む方法を示しています。
 
 ```cs {title="CustomLogStream.cs"}
 public class CustomLogStream : LogStream
@@ -153,7 +184,7 @@ public class CustomLogStream : LogStream
 }
 ```
 
-各リクエスト/レスポンスごとにカスタムログを自動的に書き込む別の方法は、[HttpServerHandler](/api/Sisk.Core.Http.Handlers.HttpServerHandler) を作成することです。以下の例はやや完全な形です。リクエストとレスポンスの本文を JSON 形式でコンソールに書き込みます。リクエスト全体のデバッグに役立ちます。この例は ContextBag と HttpServerHandler を使用しています。
+各リクエスト/レスポンスごとにカスタムログを自動的に書き込む別の方法として、[HttpServerHandler](/api/Sisk.Core.Http.Handlers.HttpServerHandler) を作成します。以下の例はやや完全な形です。リクエストとレスポンスの本文を JSON 形式でコンソールに出力します。リクエスト全体のデバッグに役立ちます。この例は ContextBag と HttpServerHandler を利用しています。
 
 ```cs {title="Program.cs"}
 class Program
@@ -190,10 +221,9 @@ class JsonMessageHandler : HttpServerHandler
         if (request.Method != HttpMethod.Get && request.Headers["Content-Type"]?.Contains("json", StringComparison.InvariantCultureIgnoreCase) == true)
         {
             // この時点で接続はオープンしており、クライアントはコンテンツが JSON であることを示すヘッダーを送信しています。
-            // 以下の行はコンテンツを読み取り、リクエストに保持させます。
+            // 以下の行でコンテンツを読み取り、リクエストに保持させます。
             //
-            // リクエスト処理でコンテンツが読み取られない場合、GC がレスポンス送信後にコンテンツを回収する可能性があり、
-            // レスポンスが閉じられた後にコンテンツが利用できなくなることがあります。
+            // リクエスト処理でコンテンツを読み取らない場合、GC がコンテンツを回収してしまい、クライアントへのレスポンス送信後にコンテンツが利用できなくなる可能性があります。
             //
             _ = request.RawBody;
 
@@ -230,7 +260,7 @@ class JsonMessageHandler : HttpServerHandler
         }
         else
         {
-            // 内部サーバー処理ステータスを取得
+            // 内部サーバーの処理ステータスを取得
             responseMessage = result.Status.ToString();
         }
         

@@ -4,20 +4,18 @@ linkTitle: "Protocolo de Contexto de Modelo (MCP)"
 weight: 10
 aliases:
   - "/docs/es/extensions/mcp.html"
-sourceHash: "2d6e0f56db05778d"
+sourceHash: "3717a557d9a4ea01"
 ---
 
-Es posible crear aplicaciones que proporcionen contexto a modelos de agente usando grandes modelos de lenguaje (LLMs) mediante el paquete [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/):
+Es posible crear aplicaciones que proporcionen contexto a modelos de agente usando grandes modelos de lenguaje (LLM) mediante el paquete [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) :
 
-```bash
-dotnet add package Sisk.ModelContextProtocol
-```
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-Este paquete expone clases y métodos útiles para construir servidores MCP que funcionan sobre [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http). La implementación actual soporta herramientas sobre la versión de protocolo `2025-06-18`.
+Este paquete expone clases y métodos útiles para construir servidores MCP que funcionan sobre [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), soportando mensajes de solicitud/respuesta únicos. Desde la versión 1.7.0-rc1, soporta solicitudes sin estado de la versión de protocolo `2026-07-28` y mantiene el flujo de inicialización heredado para clientes que usan las versiones `2025-11-25`, `2025-06-18` y `2025-03-26`. Soporta herramientas y habilidades.
 
 > [!NOTE]
-> 
-> Antes de comenzar, ten en cuenta que este paquete está en desarrollo y puede presentar comportamientos que no se ajusten a la especificación. Lee los [detalles del paquete](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para conocer qué está en desarrollo y qué aún no funciona.
+>
+> Antes de comenzar, ten en cuenta que este paquete está en desarrollo y puede presentar comportamientos que no se ajustan a la especificación. Lee los [detalles del paquete](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para saber qué está en desarrollo y qué aún no funciona.
 
 ## Comenzando con MCP
 
@@ -51,7 +49,7 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-Si tu aplicación solo proporcionará un proveedor MCP, puedes usar el singleton del constructor:
+Si tu aplicación proporcionará solo un proveedor MCP, puedes usar el singleton del constructor:
 
 ```csharp
 static void Main(string[] args)
@@ -153,7 +151,7 @@ Produce el siguiente esquema:
 }
 ```
 
-## Manejando llamadas de función
+## Manejo de llamadas a funciones
 
 La función definida en el parámetro `executionHandler` de [McpTool](/api/Sisk.ModelContextProtocol.McpTool) proporciona un JsonObject que contiene los argumentos de la llamada y que puede leerse de forma fluida:
 
@@ -183,15 +181,15 @@ mcp.Tools.Add(new McpTool(
         // action_data está definido como no requerido, por lo que puede ser nulo aquí
         string? actionData = context.Arguments["action_data"].MaybeNull()?.GetString();
         
-        // Manejar la acción del navegador según actionName
+        // Manejar la acción del navegador basándose en actionName
         return await Task.FromResult(
             McpToolResult.CreateText($"Performed browser action: {actionName}"));
     }));
 ```
 
-Los argumentos de la herramienta se validan contra el esquema antes de que tu manejador se ejecute. Si la validación falla, el proveedor devuelve un resultado de error al cliente MCP y no invoca el manejador de la herramienta.
+Los argumentos de la herramienta se validan contra el esquema antes de que se ejecute tu manejador. Si la validación falla, el proveedor devuelve un resultado de error al cliente MCP y no invoca el manejador de la herramienta.
 
-## Resultados de la función
+## Resultados de funciones
 
 El objeto [McpToolResult](/api/Sisk.ModelContextProtocol.McpToolResult) ofrece tres métodos para crear contenido para una respuesta de herramienta:
 
@@ -213,16 +211,37 @@ mcp.Tools.Add(new McpTool(
         return McpToolResult.Combine(
             McpToolResult.CreateText("Heres the screenshot of the browser:"),
             McpToolResult.CreateImage(browserScreenshot, "image/png")
-        );
+        )
     }));
 ```
 
-El proveedor actualmente maneja la inicialización, `tools/list`, `tools/call`, `ping` y `notifications/*`. Los métodos JSON-RPC no soportados devuelven una respuesta de error JSON-RPC.
+El proveedor maneja actualmente `server/discover`, los métodos heredados `initialize` y `ping`, `tools/list`, `tools/call`, `skills/list`, `skills/get`, `resources/list`, `resources/read` y notificaciones. Los métodos JSON‑RPC no soportados devuelven una respuesta de error JSON‑RPC.
+
+## Publicación de habilidades
+
+Un proveedor MCP también puede publicar [Agent Skills](https://github.com/modelcontextprotocol/ext-skills) a través de la extensión `io.modelcontextprotocol/skills`. Añade objetos [McpSkill](/api/Sisk.ModelContextProtocol.McpSkill) a [McpProvider.Skills](/api/Sisk.ModelContextProtocol.McpProvider.Skills) antes de que el proveedor comience a manejar solicitudes:
+
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
+
+`McpSkill` genera el archivo `SKILL.md` a partir del frontmatter y del cuerpo Markdown. El último segmento de `path` debe ser igual al campo `name` del frontmatter. Los archivos de la habilidad se copian cuando la habilidad se crea y nunca se leen del disco por el proveedor. Los clientes listan y leen habilidades con `skills/list`, `skills/get` y `resources/read`, usando la versión de protocolo `2026-07-28`. Consulta los [detalles del paquete](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para conocer los límites y reglas de validación.
 
 ## Trabajo continuo
 
 El Protocolo de Contexto de Modelo es un protocolo de comunicación para modelos de agente y aplicaciones que les proporcionan contenido. Es un protocolo nuevo, por lo que es común que su especificación se actualice constantemente con deprecaciones, nuevas funcionalidades y cambios incompatibles.
 
-Es fundamental comprender los problemas que resuelve el [Model Context Protocol](https://modelcontextprotocol.io/docs/es/getting-started/intro) antes de comenzar a crear aplicaciones de agente.
+Es fundamental comprender los problemas que resuelve el [Protocolo de Contexto de Modelo](https://modelcontextprotocol.io/docs/getting-started/intro) antes de comenzar a crear aplicaciones de agente.
 
 También lee la especificación del paquete [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) para entender su progreso, estado y lo que se puede hacer con él.

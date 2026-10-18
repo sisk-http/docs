@@ -3,18 +3,20 @@ title: "WebSockets"
 weight: 30
 aliases:
   - "/docs/de/features/websockets.html"
-sourceHash: "cef36acaab7b825b"
+sourceHash: "f2d84b7f4950e44a"
 ---
 
-Sisk unterstützt ebenfalls WebSockets, zum Beispiel das Empfangen und Senden von Nachrichten an den Client.
+Sisk unterstützt ebenfalls WebSockets, zum Empfangen und Senden von Nachrichten an den Client.
 
-Diese Funktion funktioniert in den meisten Browsern einwandfrei, ist aber in Sisk noch experimentell. Bitte melden Sie etwaige Fehler auf GitHub.
+Diese Funktion funktioniert in den meisten Browsern einwandfrei, ist jedoch in Sisk noch experimentell. Bitte melden Sie etwaige Fehler auf GitHub.
 
-## Empfangen von Nachrichten
+## Nachrichten empfangen
 
-WebSocket-Nachrichten werden in Reihenfolge empfangen und bis zur Verarbeitung durch `ReceiveMessageAsync` in einer Warteschlange gehalten. Diese Methode liefert keine Nachricht, wenn das Zeitlimit erreicht wird, die Operation abgebrochen wird oder der Client die Verbindung trennt.
+WebSocket-Nachrichten werden in Reihenfolge empfangen und warten in einer Warteschlange, bis sie von `ReceiveMessageAsync` verarbeitet werden. Diese Methode liefert keine Nachricht, wenn das Zeitlimit erreicht ist, die Operation abgebrochen wird oder der Client die Verbindung trennt.
 
-Nur ein Lese- und Schreibvorgang kann gleichzeitig stattfinden, daher ist es nicht möglich, während des Wartens auf eine Nachricht mit `ReceiveMessageAsync` an den verbundenen Client zu schreiben.
+Die maximale Größe einer empfangenen Nachricht ist [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) und beträgt seit Sisk 1.7 standardmäßig 100 MB. Sendet ein Client eine größere Nachricht, wird die Verbindung mit dem Status `MessageTooBig` geschlossen und `ReceiveMessageAsync` liefert keine Nachricht.
+
+Nur ein Lese‑ und Schreibvorgang kann gleichzeitig stattfinden; daher ist es während des Wartens auf eine Nachricht mit `ReceiveMessageAsync` nicht möglich, an den verbundenen Client zu schreiben.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -35,7 +37,7 @@ router.MapGet("/connect", async (HttpRequest req) =>
 
 ## Persistente Verbindung
 
-Das nachstehende Beispiel zeigt, wie Sie eine persistente WebSocket-Verbindung nutzen können, bei der Sie die Nachrichten empfangen, verarbeiten und die Verbindung anschließend schließen.
+Das nachstehende Beispiel zeigt, wie Sie eine persistente WebSocket-Verbindung nutzen können, um Nachrichten zu empfangen, zu verarbeiten und die Verbindung anschließend zu schließen.
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -77,9 +79,9 @@ askAge:
 });
 ```
 
-## Ping-Richtlinie
+## Ping‑Richtlinie
 
-Ähnlich wie die Ping-Richtlinie bei Server‑Sent‑Events können Sie auch eine Ping‑Richtlinie konfigurieren, um die TCP‑Verbindung bei Inaktivität offen zu halten.
+Ähnlich wie die Ping‑Richtlinie bei Server‑Side‑Events können Sie auch hier eine Ping‑Richtlinie konfigurieren, um die TCP‑Verbindung bei Inaktivität offen zu halten.
 
 ```cs
 ws.PingPolicy.Start(
@@ -89,7 +91,7 @@ ws.PingPolicy.Start(
 
 ## Verwaltete Verbindungen
 
-Beim Akzeptieren eines WebSockets können Sie einen Bezeichner angeben. Identifizierte Sockets werden in [HttpServer.WebSockets](/api/Sisk.Core.Http.HttpServer.WebSockets) registriert, wodurch der Server aktive Verbindungen außerhalb der Route, die sie akzeptiert hat, finden kann.
+Beim Akzeptieren eines WebSockets können Sie einen Bezeichner angeben. Identifizierte Sockets werden in [HttpServer.WebSockets](/api/Sisk.Core.Http.HttpServer.WebSockets) registriert, sodass der Server aktive Verbindungen außerhalb der Route, die sie akzeptiert hat, finden kann.
 
 ```cs
 router.MapGet("/connect/<userId>", async (HttpRequest req) =>
@@ -127,4 +129,4 @@ foreach (HttpWebSocket activeSocket in server.WebSockets.Find(id => id.StartsWit
 }
 ```
 
-Jeder `HttpWebSocket` stellt `Identifier`, `State`, `IsClosed` und `PingPolicy` bereit. Die Sammlung bietet außerdem `All()`, `Find(...)`, `GetByIdentifier(...)`, `ActiveConnections` und `DropAll()` für serververwaltete Verbindungsstrategien.
+Jeder `HttpWebSocket` stellt `Identifier`, `State`, `IsClosed` und `PingPolicy` bereit. Die Sammlung bietet außerdem `All()`, `Find(...)`, `GetByIdentifier(...)`, `ActiveConnections` und `DropAll()` für serverseitige Verbindungsstrategien.

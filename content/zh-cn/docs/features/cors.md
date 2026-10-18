@@ -1,17 +1,17 @@
 ---
-title: "启用 CORS（跨源资源共享）在 Sisk"
+title: "在 Sisk 中启用 CORS（跨域资源共享）"
 linkTitle: "跨域资源共享"
 weight: 70
 aliases:
   - "/docs/cn/features/cors.html"
-sourceHash: "5f6420e89add8ca7"
+sourceHash: "7fd94b390dc5fb44"
 ---
 
-Sisk 有一个工具，可以用于处理 [跨源资源共享 (CORS)](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Guides/CORS) 当公开服务时。这一功能不是 HTTP 协议的一部分，而是由 W3C 定义的 Web 浏览器的特定功能。这种安全机制可以防止 Web 页面向不同于提供 Web 页面的域发送请求。服务提供者可以允许某些域访问其资源，或者只允许一个域。
+Sisk 提供了一个工具，可在公开服务时处理[跨域资源共享 (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)。该功能并非 HTTP 协议的一部分，而是由 W3C 定义的浏览器特性。此安全机制阻止网页向提供该网页的域之外的域发起请求。服务提供者可以允许特定域或单个域访问其资源。
 
-## 同源
+## Same Origin
 
-要识别为“同源”，请求必须在其请求中标识 [Origin](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Reference/Headers/Origin) 标头：
+要将资源标识为“同源”，请求必须在其请求中包含 [Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin) 头部：
 
 ```http
 GET /api/users HTTP/1.1
@@ -20,7 +20,7 @@ Origin: http://example.com
 ...
 ```
 
-并且远程服务器必须用具有与请求的源相同值的 [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Headers/Access-Control-Allow-Origin) 标头响应：
+远程服务器必须在响应中返回一个与请求的 Origin 值相同的 [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin) 头部：
 
 ```http
 HTTP/1.1 200 OK
@@ -28,15 +28,15 @@ Access-Control-Allow-Origin: http://example.com
 ...
 ```
 
-此验证是 **显式** 的：主机、端口和协议必须与请求的相同。检查示例：
+此验证是**显式**的：主机、端口和协议必须与请求的完全一致。请查看下面的示例：
 
-- 服务器响应其 `Access-Control-Allow-Origin` 为 `https://example.com`：
-  - `https://example.net` - 域不同。
-  - `http://example.com` - 方案不同。
-  - `http://example.com:5555` - 端口不同。
-  - `https://www.example.com` - 主机不同。
+- 服务器返回其 `Access-Control-Allow-Origin` 为 `https://example.com`：
+    - `https://example.net` - 域名不同。
+    - `http://example.com` - 协议不同。
+    - `http://example.com:5555` - 端口不同。
+    - `https://www.example.com` - 主机不同。
 
-在规范中，只允许对请求和响应的标头进行语法检查。URL 路径被忽略。默认端口（HTTP 的 80 和 HTTPS 的 443）被省略。
+在规范中，两种头部仅允许使用语法形式，无论是请求还是响应。URL 路径会被忽略。默认端口（HTTP 为 80，HTTPS 为 443）也会被省略。
 
 ```http
 Origin: null
@@ -44,11 +44,11 @@ Origin: <scheme>://<hostname>
 Origin: <scheme>://<hostname>:<port>
 ```
 
-## 启用 CORS
+## Enabling CORS
 
-本地，您在 [ListeningHost](/api/Sisk.Core.Http.ListeningHost) 中有 [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) 对象。
+在原生环境中，你可以在 [ListeningHost](/api/Sisk.Core.Http.ListeningHost) 中使用 [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) 对象。
 
-您可以在初始化服务器时配置 CORS：
+可以在初始化服务器时配置 CORS：
 
 ```csharp
 static async Task Main(string[] args)
@@ -64,7 +64,7 @@ static async Task Main(string[] args)
 }
 ```
 
-上面的代码将为 **所有响应** 发送以下标头：
+上述代码会为**所有响应**发送以下头部：
 
 ```http
 HTTP/1.1 200 OK
@@ -73,32 +73,34 @@ Access-Control-Allow-Headers: Authorization
 Access-Control-Expose-Headers: Content-Type
 ```
 
-这些标头需要发送给所有 Web 客户端的响应，包括错误和重定向。
+这些头部必须在对 Web 客户端的所有响应中发送，包括错误和重定向。
 
-您可能会注意到 [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) 类有两个类似的属性：[AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) 和 [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins)。注意，其中一个是复数，另一个是单数。
+你可能注意到 [CrossOriginResourceSharingHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders) 类有两个相似的属性： [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) 和 [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins)。请注意，一个是复数形式，另一个是单数形式。
 
-- **AllowOrigin** 属性是静态的：只会发送您指定的源的标头给所有响应。
-- **AllowOrigins** 属性是动态的：服务器检查请求的源是否包含在此列表中。如果找到，则会为该源的响应发送标头。
+- **AllowOrigin** 属性是静态的：仅会发送你指定的单一来源，适用于所有响应。
+- **AllowOrigins** 属性是动态的：服务器会检查请求的来源是否在此列表中。如果匹配，则在该来源的响应中发送对应的头部。
 
-### 通配符和自动标头
+当允许的来源取决于请求时（即使用 **AllowOrigins** 或下面描述的 [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin) 值），Sisk 还会发送 `Vary: Origin` 头部，以防缓存将响应复用于不同的来源。
 
-或者，您可以在响应的源中使用通配符 (`*`) 指定任何源都可以访问资源。但是，此值不允许用于具有凭据（授权标头）的请求，并且此操作 [将导致错误](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)。
+### Wildcards and automatic headers
 
-您可以通过显式列出将允许通过 [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins) 属性的源，或者使用 [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin) 常量作为 [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) 的值来解决这个问题。此魔术属性将为请求的 `Origin` 标头的相同值定义 `Access-Control-Allow-Origin` 标头。
+或者，你可以在响应的来源中使用通配符 (`*`) 来表示允许任何来源访问资源。但该值不适用于带有凭证（授权头部）的请求，此操作会[导致错误](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSNotSupportingCredentials)。
 
-您还可以使用 [AutoFromRequestMethod](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod) 和 [AutoFromRequestHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders) 实现类似于 `AllowOrigin` 的行为，自动根据标头响应。
+可以通过显式列出允许的来源（使用 [AllowOrigins](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins) 属性），或在 [AllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigin) 的值中使用 [AutoAllowOrigin](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoAllowOrigin) 常量来规避此问题。该魔法属性会将 `Access-Control-Allow-Origin` 头部设置为请求的 `Origin` 头部的相同值。
+
+你还可以使用 [AutoFromRequestMethod](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestMethod) 和 [AutoFromRequestHeaders](/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AutoFromRequestHeaders) 实现类似 `AllowOrigin` 的行为，自动根据发送的头部作出响应。
 
 ```csharp
 using var host = HttpServer.CreateBuilder()
     .UseCors(new CrossOriginResourceSharingHeaders(
         
-        // 根据请求的 Origin 标头响应
+        // 根据请求的 Origin 头部作出响应
         allowOrigin: CrossOriginResourceSharingHeaders.AutoAllowOrigin,
         
-        // 根据 Access-Control-Request-Method 标头或请求方法响应
+        // 根据 Access-Control-Request-Method 头部或请求方法作出响应
         allowMethods: [CrossOriginResourceSharingHeaders.AutoFromRequestMethod],
 
-        // 根据 Access-Control-Request-Headers 标头或发送的标头响应
+        // 根据 Access-Control-Request-Headers 头部或发送的头部作出响应
         allowHeaders: [CrossOriginResourceSharingHeaders.AutoFromRequestHeaders],
 
         exposeHeaders: [HttpKnownHeaderNames.ContentType, "X-Authenticated-Account-Id"],
@@ -106,9 +108,9 @@ using var host = HttpServer.CreateBuilder()
     .Build();
 ```
 
-## 其他应用 CORS 的方法
+## Other Ways to Apply CORS
 
-如果您处理 [服务提供者](/docs/extensions/service-providers)，您可以覆盖配置文件中定义的值：
+如果你在使用[服务提供者](/docs/extensions/service-providers)，可以覆盖配置文件中定义的值：
 
 ```csharp
 static async Task Main(string[] args)
@@ -116,7 +118,8 @@ static async Task Main(string[] args)
     using var app = HttpServer.CreateBuilder()
         .UsePortableConfiguration(...)
         .UseCors(cors => {
-            // 将覆盖配置文件中定义的源。
+            // 将覆盖配置文件中定义的来源
+            // 文件。
             cors.AllowOrigin = "http://example.com";
         })
         .Build();
@@ -125,9 +128,9 @@ static async Task Main(string[] args)
 }
 ```
 
-## 在特定路由上禁用 CORS
+## Disabling CORS on Specific Routes
 
-`UseCors` 属性可用于路由和所有路由属性，并且可以使用以下示例禁用：
+`UseCors` 属性可用于路由及所有路由属性，并可通过以下示例禁用：
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -141,9 +144,9 @@ public class WidgetController : Controller {
 }
 ```
 
-## 替换响应中的值
+## Replacing Values in the Response
 
-您可以在路由器操作中显式替换或删除值：
+可以在路由操作中显式替换或移除头部值：
 
 ```csharp
 [RoutePrefix("api/widgets")]
@@ -151,7 +154,7 @@ public class WidgetController : Controller {
 
     public IEnumerable<string> GetWidgets(HttpRequest request) {
 
-        // 删除 Access-Control-Allow-Credentials 标头
+        // 移除 Access-Control-Allow-Credentials 头部
         request.Context.OverrideHeaders.AccessControlAllowCredentials = string.Empty;
         
         // 替换 Access-Control-Allow-Origin
@@ -162,12 +165,18 @@ public class WidgetController : Controller {
 }
 ```
 
-## 预检请求
+## Preflight Requests
 
-预检请求是客户端在实际请求之前发送的 [OPTIONS](https://developer.mozilla.org/en-US/docs/cn/Web/HTTP/Reference/Methods/OPTIONS) 方法请求。
+预检请求是客户端在实际请求之前发送的[OPTIONS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/OPTIONS) 方法请求。
 
-Sisk 服务器将始终用 `200 OK` 和适用的 CORS 标头响应请求，然后客户端可以继续实际请求。这种情况仅在路由存在并且 [RouteMethod](/api/Sisk.Core.Routing.RouteMethod) 显式配置为 `Options` 时不适用。
+当 `OPTIONS` 方法的请求匹配某条路由的路径，但该路径没有显式配置 `OPTIONS` 路由时，Sisk 服务器会返回 `200 OK` 并附带相应的 CORS 头部，随后客户端即可继续发送实际请求。
 
-## 全局禁用 CORS
+- 如果路由使用 [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod) 显式映射，例如使用 `MapOptions`，则该路由处理请求，而不是自动响应。
+- 如果匹配路径的路由设置了 `UseCors = false`，仍会发送自动响应，但不包含 CORS 头部。
 
-不可能这样做。要不使用 CORS，请不要配置它。
+> [!NOTE]
+> 在 Sisk 1.7 之前，自动预检响应始终携带 CORS 头部，即使路由设置了 `UseCors = false`。
+
+## Disabling CORS Globally
+
+这在技术上不可行。若不想使用 CORS，只需不要进行配置。

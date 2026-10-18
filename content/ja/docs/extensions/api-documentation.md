@@ -3,21 +3,28 @@ title: "API ドキュメント"
 weight: 70
 aliases:
   - "/docs/jp/extensions/api-documentation.html"
-sourceHash: "9dbb314e52533b56"
+sourceHash: "f09258aaf2128e80"
 ---
 
-`Sisk.Documenting` 拡張機能を使用すると、Sisk アプリケーションの API ドキュメントを自動的に生成できます。コード構造や属性を利用して包括的なドキュメントサイトを作成し、Open API（Swagger）形式へのエクスポートをサポートします。
+`Sisk.Documenting` 拡張機能を使用すると、Sisk アプリケーションの API ドキュメントを自動的に生成できます。コード構造と属性を利用して包括的なドキュメントサイトを作成し、Open API（Swagger）形式へのエクスポートをサポートします。
 
 > [!WARNING]
-> このパッケージは現在開発中で、まだ公開されていません。動作や API は今後のアップデートで変更される可能性があります。
+> This package is published as a prerelease (1.7.0-rc3). Its behavior and API may be subject to change in future updates.
 
-このパッケージは NuGet で入手できないため、ソースコードをプロジェクトに直接組み込むか、プロジェクト依存として参照する必要があります。ソースコードは[こちら](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting)から取得できます。
+NuGet から [Sisk.Documenting](https://www.nuget.org/packages/Sisk.Documenting/) パッケージをインストールします。ドキュメントを HTML ページとして提供するには、[Sisk.Documenting.Html](https://www.nuget.org/packages/Sisk.Documenting.Html/) もインストールしてください：
 
-`Sisk.Documenting` を使用するには、アプリケーション ビルダーに登録し、ルートハンドラにドキュメント属性を付与します。
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+ソースコードは [こちら](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting) で利用可能です。
+
+`Sisk.Documenting` を使用するには、アプリケーションビルダーに登録し、ルートハンドラにドキュメント属性を付与する必要があります。
 
 ### ドキュメント生成の登録
 
-`HttpServerHostContextBuilder` の `UseApiDocumentation` 拡張メソッドを使用して、アプリケーションを提供するルーターと同じルーターから生成された API ドキュメントを公開します。
+`HttpServerHostContextBuilder` の `UseApiDocumentation` 拡張メソッドを使用して、アプリケーションを提供する同じルーターから生成された API ドキュメントを公開します。
 
 ```csharp
 using Sisk.Documenting;
@@ -36,17 +43,17 @@ host.UseApiDocumentation(
     exporter: new OpenApiExporter() { ServerUrls = ["http://localhost:5555/"] });
 ```
 
-- **context**: アプリケーション名、説明、バージョンなどのメタデータを定義します。
+- **context**: アプリケーションの名前、説明、バージョンなどのメタデータを定義します。
 - **routerPath**: ドキュメントのユーザーインターフェイス（または JSON）がアクセス可能になる URL パスです。
-- **exporter**: ドキュメントのエクスポート方法を構成します。`OpenApiExporter` は Open API（Swagger）サポートを有効にします。
+- **exporter**: ドキュメントのエクスポート方法を設定します。`OpenApiExporter` は Open API（Swagger）サポートを有効にします。
 
 ### エンドポイントのドキュメント化
 
-ルートハンドラ メソッドに `[ApiEndpoint]` と `[ApiQueryParameter]` 属性を付与して、エンドポイントを記述できます。
+ルートハンドラメソッドに `[ApiEndpoint]` と `[ApiQueryParameter]` 属性を付与して、エンドポイントを記述できます。
 
 ### `ApiEndpoint`
 
-`[ApiEndpoint]` 属性でエンドポイントの説明を提供できます。
+`[ApiEndpoint]` 属性を使用すると、エンドポイントの説明を提供できます。
 
 ```csharp
 [ApiEndpoint(Description = "Returns a greeting message.")]
@@ -62,84 +69,100 @@ public HttpResponse Index(HttpRequest request) { ... }
 public HttpResponse Index(HttpRequest request) { ... }
 ```
 
-- **name**: クエリ パラメータの名前。
+- **name**: クエリパラメータの名前です。
 - **IsRequired**: パラメータが必須かどうかを指定します。
-- **Description**: パラメータの人間可読な説明。
-- **Type**: 期待されるデータ型（例: `"string"`、`"int"`）。
+- **Description**: パラメータの人間が読める説明です。
+- **Type**: 期待されるデータ型（例: "string", "int"）です。
 
 ### `ApiEndpoint`
 
-エンドポイントに一般情報を付与します。
+エンドポイントに一般的な情報を付与します。
 
-* **Name** (string, required in constructor): API エンドポイントの名前。
-* **Description** (string): エンドポイントの簡潔な説明。
-* **Group** (string): エンドポイントをグループ化するために使用します（例: コントローラやモジュール単位）。
-* **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): `true` の場合、`Description` が設定されていないときにメソッドの XML ドキュメント要約を使用しようとします。
+*   **Name** (string, required in constructor): API エンドポイントの名前です。
+*   **Description** (string): エンドポイントが何をするかの簡潔な説明です。
+*   **Group** (string): エンドポイントをグループ化するために使用します（例: コントローラやモジュール単位）。
+*   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): `true` の場合、`Description` が設定されていないときにメソッドの XML ドキュメントのサマリーを使用しようとします。
 
 ### `ApiHeader`
 
 エンドポイントが期待または使用する特定の HTTP ヘッダーを文書化します。
 
-* **HeaderName** (string, required in constructor): ヘッダーのキー（例: `"Authorization"`）。
-* **Description** (string): ヘッダーの目的を説明します。
-* **IsRequired** (bool): リクエストに対してヘッダーが必須かどうかを示します。
+*   **HeaderName** (string, required in constructor): ヘッダーのキー（例: "Authorization"）です。
+*   **Description** (string): ヘッダーの目的を説明します。
+*   **IsRequired** (bool): リクエストにおいてヘッダーが必須かどうかを示します。
 
 ### `ApiParameter`
 
-フォーム フィールドやボディ パラメータなど、他の属性でカバーされない汎用パラメータを定義します。
+エンドポイントの汎用パラメータを定義します。主にフォームフィールドや他の属性でカバーされないボディパラメータに使用されます。
 
-* **Name** (string, required in constructor): パラメータの名前。
-* **TypeName** (string, required in constructor): パラメータのデータ型（例: `"string"`、`"int"`）。
-* **Description** (string): パラメータの説明。
-* **IsRequired** (bool): パラメータが必須かどうかを示します。
+*   **Name** (string, required in constructor): パラメータの名前です。
+*   **TypeName** (string, required in constructor): パラメータのデータ型（例: "string", "int"）です。
+*   **Description** (string): パラメータの説明です。
+*   **IsRequired** (bool): パラメータが必須かどうかを示します。
+
+### `ApiParameterExample`
+
+特定の状況で文書化されたパラメータの例示値を追加します。この属性は同一メソッドに複数回適用できます。
+
+*   **ParameterName** (string, required in constructor): 例を適用するパラメータの名前です。
+*   **Title** (string, required in constructor): 例が示す状況を識別するタイトルです。
+*   **Description** (string): 例が適用される時期や理由です。
+*   **Example** (string): 例示値です。
+*   **ExampleLanguage** (string): 例示値のフォーマットに使用する言語（該当する場合）です。
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
-指定したクラスまたは型のプロパティから自動的にパラメータ文書を生成します。
+指定されたクラスまたは型のプロパティからパラメータのドキュメントを自動生成します。
 
-* **Type** (Type, required in constructor): プロパティを反映させるクラス `Type`。
+*   **Type** (Type, required in constructor): プロパティを反映させるクラスの `Type` です。
 
 ### `ApiPathParameter`
 
 パス変数（例: `/users/{id}`）を文書化します。
 
-* **Name** (string, required in constructor): パス パラメータの名前。
-* **Description** (string): パラメータが何を表すかを説明します。
-* **Type** (string): 期待されるデータ型。
+*   **Name** (string, required in constructor): パスパラメータの名前です。
+*   **Description** (string): パラメータが何を表すかを説明します。
+*   **Type** (string): 期待されるデータ型です。
 
 ### `ApiQueryParameter`
 
 クエリ文字列パラメータ（例: `?page=1`）を文書化します。
 
-* **Name** (string, required in constructor): クエリ パラメータのキー。
-* **Description** (string): パラメータの説明。
-* **Type** (string): 期待されるデータ型。
-* **IsRequired** (bool): クエリ パラメータが必須かどうかを示します。
+*   **Name** (string, required in constructor): クエリパラメータのキーです。
+*   **Description** (string): パラメータの説明です。
+*   **Type** (string): 期待されるデータ型です。
+*   **IsRequired** (bool): クエリパラメータが必須かどうかを示します。
 
 ### `ApiRequest`
 
-期待されるリクエスト ボディを記述します。
+期待されるリクエストボディを記述します。
 
-* **Description** (string, required in constructor): リクエスト ボディの説明。
-* **Example** (string): リクエスト ボディの例を含む生文字列。
-* **ExampleLanguage** (string): 例の言語（例: `"json"`、`"xml"`）。
-* **PayloadType** (Type): 設定されている場合、構成されたコンテキスト ハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
+*   **Description** (string, required in constructor): リクエストボディの説明です。
+*   **Example** (string): リクエストボディの例を含む生文字列です。
+*   **ExampleLanguage** (string): 例の言語（例: "json", "xml"）です。
+*   **PayloadType** (Type): 設定した場合、構成されたコンテキストハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
 
 ### `ApiResponse`
 
 エンドポイントからの可能なレスポンスを記述します。
 
-* **StatusCode** (HttpStatusCode, required in constructor): 返される HTTP ステータスコード（例: `HttpStatusCode.OK`）。
-* **Description** (string): このレスポンスの条件を説明します。
-* **Example** (string): レスポンス ボディの例を含む生文字列。
-* **ExampleLanguage** (string): 例の言語。
-* **PayloadType** (Type): 設定されている場合、構成されたコンテキスト ハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
+*   **StatusCode** (HttpStatusCode, required in constructor): 返される HTTP ステータスコード（例: `HttpStatusCode.OK`）です。
+*   **Description** (string): このレスポンスの条件を説明します。
+*   **Example** (string): レスポンスボディの例を含む生文字列です。
+*   **ExampleLanguage** (string): 例の言語です。
+*   **PayloadType** (Type): 設定した場合、構成されたコンテキストハンドラがサポートしていれば、この型から自動的に例とスキーマが生成されます。
 
 ## タイプハンドラ
 
-タイプハンドラは、.NET の型（クラス、列挙型など）をドキュメント例に変換する役割を担います。データモデルに基づくリクエストやレスポンス ボディの自動例生成に特に有用です。
+タイプハンドラは、.NET の型（クラス、列挙型など）をドキュメント用の例に変換する役割を担います。データモデルに基づくリクエストおよびレスポンスボディの自動例生成に特に有用です。
 
-これらのハンドラは `ApiGenerationContext` 内で構成します。
+これらのハンドラは `ApiGenerationContext` 内で設定します。
 
 ```csharp
 using Sisk.Documenting.Content;
@@ -157,7 +180,7 @@ var context = new ApiGenerationContext()
 
 `JsonContentTypeHandler` は組み込みハンドラで、JSON の例、パラメータ例、JSON スキーマを生成します。`IExampleBodyTypeHandler`、`IExampleParameterTypeHandler`、`IContentSchemaTypeHandler` を実装しています。
 
-アプリケーションのシリアライズ ロジックに合わせて、特定の `JsonSerializerOptions` や `IJsonTypeInfoResolver` でカスタマイズできます。
+特定の `JsonSerializerOptions` や `IJsonTypeInfoResolver` を使用して、アプリケーションのシリアライズロジックに合わせてカスタマイズできます。
 
 ```csharp
 var jsonHandler = new JsonContentTypeHandler(new JsonSerializerOptions
@@ -173,11 +196,11 @@ context.ContentSchemaTypeHandler = jsonHandler;
 
 ### カスタムタイプハンドラ
 
-XML など他のフォーマットをサポートしたり、例の生成方法をカスタマイズしたりするために、独自のハンドラを実装できます。
+XML などの他形式をサポートしたり、例の生成方法をカスタマイズしたりするために、独自のハンドラを実装できます。
 
 #### IExampleBodyTypeHandler
 
-リクエストおよびレスポンス型のボディ例を生成するためにこのインターフェイスを実装します。
+このインターフェイスを実装して、リクエストおよびレスポンスタイプのボディ例を生成します。
 
 ```csharp
 public class XmlExampleTypeHandler : IExampleBodyTypeHandler
@@ -194,7 +217,7 @@ public class XmlExampleTypeHandler : IExampleBodyTypeHandler
 
 #### IExampleParameterTypeHandler
 
-`[ApiParametersFrom]` で使用される、型から詳細なパラメータ説明を生成するためにこのインターフェイスを実装します。
+このインターフェイスを実装して、型から詳細なパラメータ記述を生成します（`[ApiParametersFrom]` で使用）。
 
 ```csharp
 public class CustomParameterHandler : IExampleParameterTypeHandler
@@ -221,11 +244,11 @@ public class CustomParameterHandler : IExampleParameterTypeHandler
 
 ## エクスポーター
 
-エクスポーターは、収集された API ドキュメント メタデータを、他のツールが利用できる形式やユーザーに表示できる形式に変換する役割を担います。
+エクスポーターは、収集された API ドキュメントメタデータを、他のツールが利用できる、またはユーザーに表示できる特定の形式に変換する役割を担います。
 
 ### OpenApiExporter
 
-デフォルトで提供されるエクスポーターは `OpenApiExporter` で、[OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) に従った JSON ファイルを生成します。
+デフォルトのエクスポーターは `OpenApiExporter` で、[OpenAPI Specification 3.0.0](https://spec.openapis.org/oas/v3.0.0) に従った JSON ファイルを生成します。
 
 ```csharp
 new OpenApiExporter()
@@ -247,11 +270,22 @@ new OpenApiExporter()
 }
 ```
 
+### LlmsApiExporter
+
+`LlmsApiExporter` は [llms.txt](https://llmstxt.org/) スタイルのプレーンテキストドキュメントを生成し、言語モデルが読むことを想定しています。例で使用する `Hostname`、文書の冒頭に書き込まれる `HeaderText`、末尾に書き込まれる `FooterText` を設定できます。
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
+```
+
 ### カスタムエクスポーターの作成
 
-`IApiDocumentationExporter` インターフェイスを実装して独自のエクスポーターを作成できます。これにより、Markdown、HTML、Postman Collection、または任意のカスタム形式でドキュメントを出力できます。
+`IApiDocumentationExporter` インターフェイスを実装することで、独自のエクスポーターを作成できます。これにより、Markdown、HTML、Postman Collection など、任意の形式でドキュメントを出力できます。
 
-インターフェイスは単一メソッド `ExportDocumentationContent` の実装を要求します。
+インターフェイスは単一のメソッド `ExportDocumentationContent` の実装を要求します。
 
 ```csharp
 using Sisk.Core.Http;
@@ -261,7 +295,7 @@ public class MyCustomExporter : IApiDocumentationExporter
 {
     public HttpContent ExportDocumentationContent(ApiDocumentation documentation)
     {
-        // 1. Process the documentation object
+        // 1. ドキュメントオブジェクトを処理する
         var sb = new StringBuilder();
         sb.AppendLine($"# {documentation.ApplicationName}");
 
@@ -271,13 +305,13 @@ public class MyCustomExporter : IApiDocumentationExporter
             sb.AppendLine(endpoint.Description);
         }
 
-        // 2. Return the content as an HttpContent
+        // 2. 内容を HttpContent として返す
         return new StringContent(sb.ToString(), Encoding.UTF8, "text/markdown");
     }
 }
 ```
 
-その後、設定で単に使用します：
+Then, simply use it in your configuration:
 
 ```csharp
 host.UseApiDocumentation(
@@ -288,7 +322,7 @@ host.UseApiDocumentation(
 
 ### 完全な例
 
-以下は `Sisk.Documenting` を設定し、シンプルなコントローラをドキュメント化する完全な例です。
+以下は、`Sisk.Documenting` を設定し、シンプルなコントローラをドキュメント化する完全な例です。
 
 ```csharp
 using Sisk.Core.Entity;
@@ -329,4 +363,4 @@ class MyController
 }
 ```
 
-この例では、`/api/docs` にアクセスすると「My application」API の生成されたドキュメントが提供され、`GET /` エンドポイントとその `name` パラメータが記述されます。
+この例では、`/api/docs` にアクセスすると、"My application" API の生成されたドキュメントが提供され、`GET /` エンドポイントとその `name` パラメータが記述されます。

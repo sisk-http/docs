@@ -1,19 +1,20 @@
 ---
-title: "Proxy SSL"
-weight: 30
+title: "Proxy SSL (descontinuado)"
+linkTitle: "Proxy SSL (descontinuado)"
+weight: 100
 aliases:
   - "/docs/pt-br/extensions/ssl-proxy.html"
-sourceHash: "d4d6b7a3c383667e"
+sourceHash: "f89a3a3135ad2068"
 ---
 
-> [!WARNING]
-> Este recurso é experimental e não deve ser usado em produção. Por favor, consulte [este documento](/docs/deploying.html#proxying-your-application) se você deseja fazer o Sisk funcionar com SSL.
+> [!CAUTION]
+> **Descontinuado, não use.** O pacote Sisk.SslProxy não é mais mantido e está obsoleto no NuGet, sem pacote substituto. Ele não compila mais contra a API atual do Cadente. Para servir HTTPS, use o suporte nativo a SSL do [Cadente engine](/docs/cadente) ou uma das opções em [Working with SSL](/docs/ssl). Esta página é mantida apenas como referência histórica.
 
-O Proxy SSL do Sisk é um módulo que fornece uma conexão HTTPS para um [ListeningHost](/api/Sisk.Core.Http.ListeningHost) no Sisk e roteia mensagens HTTPS para um contexto HTTP não seguro. O módulo foi criado para fornecer conexão SSL para um serviço que usa [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) para executar, que não suporta SSL.
+O Sisk SSL Proxy é um módulo que fornece uma conexão HTTPS para um [ListeningHost](/api/Sisk.Core.Http.ListeningHost) no Sisk e encaminha mensagens HTTPS para um contexto HTTP inseguro. O módulo foi criado para fornecer conexão SSL para um serviço que usa [HttpListener](https://learn.microsoft.com/pt-br/dotnet/api/system.net.httplistener?view=net-8.0) para ser executado, o qual não suporta SSL.
 
-O proxy é executado dentro da mesma aplicação e ouve mensagens HTTP/1.1, encaminhando-as no mesmo protocolo para o Sisk. Atualmente, este recurso é altamente experimental e pode ser instável o suficiente para não ser usado em produção.
+O proxy roda dentro da mesma aplicação e escuta mensagens HTTP/1.1, encaminhando‑as no mesmo protocolo para o Sisk. Atualmente, esse recurso é altamente experimental e pode ser instável a ponto de não ser usado em produção.
 
-No momento, o SslProxy suporta quase todos os recursos do HTTP/1.1, como keep-alive, codificação em chunk, websockets, etc. Para uma conexão aberta ao proxy SSL, uma conexão TCP é criada para o servidor de destino e o proxy é encaminhado para a conexão estabelecida.
+No momento, o SslProxy suporta quase todos os recursos do HTTP/1.1, como keep‑alive, codificação chunked, websockets, etc. Para uma conexão aberta ao proxy SSL, uma conexão TCP é criada ao servidor de destino, e o proxy encaminha para a conexão estabelecida.
 
 O SslProxy pode ser usado com HttpServer.CreateBuilder da seguinte forma:
 
@@ -23,10 +24,10 @@ using var app = HttpServer.CreateBuilder(port: 5555)
     {
         r.MapGet("/", request =>
         {
-            return new HttpResponse("Olá, mundo!");
+            return new HttpResponse("Hello, world!");
         });
     })
-    // adicione SSL ao projeto
+    // add SSL to the project
     .UseSsl(
         sslListeningPort: 5567,
         new X509Certificate2(@".\ssl.pfx", password: "12345")
@@ -36,4 +37,4 @@ using var app = HttpServer.CreateBuilder(port: 5555)
 app.Start();
 ```
 
-Você deve fornecer um certificado SSL válido para o proxy. Para garantir que o certificado seja aceito pelos navegadores, lembre-se de importá-lo para o sistema operacional para que funcione corretamente.
+Você deve fornecer um certificado SSL válido para o proxy. Para garantir que o certificado seja aceito pelos navegadores, lembre‑se de importá‑lo no sistema operacional para que funcione corretamente.

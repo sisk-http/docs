@@ -1,75 +1,74 @@
 ---
-title: "Anfragelebenszyklus"
-linkTitle: "Anforderungslebenszyklus"
+title: "Request-Lebenszyklus"
 weight: 20
 aliases:
   - "/docs/de/advanced/request-lifecycle.html"
-sourceHash: "c559ea98d9389b22"
+sourceHash: "6c8c4d665b01ac79"
 ---
 
-Im Folgenden wird der gesamte Lebenszyklus einer Anfrage anhand eines Beispiels einer HTTP-Anfrage erklärt.
+Im Folgenden wird der gesamte Lebenszyklus einer Anfrage anhand eines Beispiels einer HTTP‑Anfrage erklärt.
 
-- **Empfangen der Anfrage:** Jede Anfrage erzeugt einen HTTP‑Kontext zwischen der Anfrage selbst und der Antwort, die dem Client zugestellt wird. Dieser Kontext stammt vom integrierten Listener in Sisk, der [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0), [Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) oder [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/) sein kann.
-    - Externe Anforderungsvalidierung: Die Validierung von [HttpServerConfiguration.RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) wird für die Anfrage durchgeführt.
-        - Wenn die Anfrage extern ist und die Eigenschaft `Drop` ist, wird die Verbindung ohne Antwort an den Client geschlossen mit einem `HttpServerExecutionStatus = RemoteRequestDropped`.
-    - Forwarding‑Resolver‑Konfiguration: Wenn ein [ForwardingResolver](/docs/advanced/forwarding-resolvers) konfiguriert ist, ruft er die Methode [OnResolveRequestHost](/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost) auf dem ursprünglichen Host der Anfrage auf.
-    - DNS‑Abgleich: Mit dem aufgelösten Host und mehr als einem konfigurierten [ListeningHost](/api/Sisk.Core.Http.ListeningHost) sucht der Server nach dem entsprechenden Host für die Anfrage.
-        - Wenn kein ListeningHost passt, wird eine 400 Bad Request‑Antwort an den Client zurückgegeben und ein `HttpServerExecutionStatus = DnsUnknownHost`‑Status an den HTTP‑Kontext zurückgegeben.
-        - Wenn ein ListeningHost passt, dessen [Router](/api/Sisk.Core.Http.ListeningHost.Router) jedoch noch nicht initialisiert ist, wird eine 503 Service Unavailable‑Antwort an den Client zurückgegeben und ein `HttpServerExecutionStatus = ListeningHostNotReady`‑Status an den HTTP‑Kontext zurückgegeben.
+- **Empfangen der Anfrage:** Jede Anfrage erzeugt einen HTTP‑Kontext zwischen der eigentlichen Anfrage und der Antwort, die dem Client zugestellt wird. Dieser Kontext stammt vom integrierten Listener in Sisk, der entweder [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0), [Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) oder [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/) sein kann.
+    - Externe Anfragenvalidierung: Die Validierung von [HttpServerConfiguration.RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) wird für die Anfrage durchgeführt.
+        - Ist die Anfrage extern und ist die Eigenschaft `Drop`, wird die Verbindung ohne Antwort an den Client geschlossen mit einem `HttpServerExecutionStatus = RemoteRequestDropped`.
+    - Forwarding‑Resolver‑Konfiguration: Ist ein [ForwardingResolver](/docs/advanced/forwarding-resolvers) konfiguriert, ruft er die Methode [OnResolveRequestHost](/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost) auf dem ursprünglichen Host der Anfrage auf.
+    - DNS‑Abgleich: Nachdem der Host aufgelöst wurde und mehr als ein [ListeningHost](/api/Sisk.Core.Http.ListeningHost) konfiguriert ist, sucht der Server nach dem entsprechenden Host für die Anfrage.
+        - Falls kein ListeningHost passt, wird dem Client eine 400 Bad Request‑Antwort zurückgegeben und dem HTTP‑Kontext der Status `HttpServerExecutionStatus = DnsUnknownHost` übermittelt.
+        - Passt ein ListeningHost, dessen [Router](/api/Sisk.Core.Http.ListeningHost.Router) jedoch noch nicht initialisiert ist, wird dem Client eine 503 Service Unavailable‑Antwort zurückgegeben und dem HTTP‑Kontext der Status `HttpServerExecutionStatus = ListeningHostNotReady` übermittelt.
     - Router‑Bindung: Der Router des entsprechenden ListeningHost wird dem empfangenen HTTP‑Server zugeordnet.
-        - Wenn der Router bereits einem anderen HTTP‑Server zugeordnet ist (was nicht erlaubt ist, weil der Router aktiv die Konfigurationsressourcen des Servers nutzt), wird eine `InvalidOperationException` ausgelöst. Dies geschieht nur während der Initialisierung des HTTP‑Servers, nicht während der Erstellung des HTTP‑Kontexts.
+        - Ist der Router bereits einem anderen HTTP‑Server zugeordnet, was nicht zulässig ist, weil der Router aktiv die Konfigurationsressourcen des Servers nutzt, wird eine `InvalidOperationException` ausgelöst. Dies geschieht nur während der Initialisierung des HTTP‑Servers, nicht bei der Erstellung des HTTP‑Kontexts.
     - Vordefinition von Headern:
-        - Definiert den Header `X-Request-Id` in der Antwort, wenn dies konfiguriert ist.
-        - Definiert den Header `X-Powered-By` in der Antwort, wenn dies konfiguriert ist.
-    - Inhaltsgrößen‑Validierung: Prüft, ob der Anforderungsinhalt kleiner ist als [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength), sofern dieser Wert größer als null ist.
-        - Wenn die Anfrage einen `Content-Length`‑Wert sendet, der größer ist als der konfigurierte, wird eine 413 Payload Too Large‑Antwort an den Client zurückgegeben und ein `HttpServerExecutionStatus = ContentTooLarge`‑Status an den HTTP‑Kontext zurückgegeben.
+        - Definiert den Header `X-Request-Id` in der Antwort vor, falls dies konfiguriert ist.
+        - Definiert den Header `X-Powered-By` in der Antwort vor, falls dies konfiguriert ist.
+    - Validierung der Inhaltsgröße: Prüft, ob der Anfrageninhalt kleiner ist als [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) (standardmäßig 100 MB), sofern er größer als null ist.
+        - Sendet die Anfrage ein `Content-Length`, das größer ist als das konfigurierte, wird dem Client eine 413 Payload Too Large‑Antwort zurückgegeben und dem HTTP‑Kontext der Status `HttpServerExecutionStatus = ContentTooLarge` übermittelt.
     - Das Ereignis `OnHttpRequestOpen` wird für alle konfigurierten HTTP‑Server‑Handler aufgerufen.
 - **Routing der Aktion:** Der Server ruft den Router für die empfangene Anfrage auf.
-    - Wenn der Router keine Route findet, die zur Anfrage passt:
-        - Wenn die Eigenschaft [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) konfiguriert ist, wird die Aktion aufgerufen und die Antwort der Aktion an den HTTP‑Client weitergeleitet.
-        - Wenn die vorherige Eigenschaft null ist, wird eine standardmäßige 404 Not Found‑Antwort an den Client zurückgegeben.
-    - Wenn der Router eine passende Route findet, die Methode der Route jedoch nicht mit der Methode der Anfrage übereinstimmt:
-        - Wenn die Eigenschaft [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) konfiguriert ist, wird die Aktion aufgerufen und die Antwort der Aktion an den HTTP‑Client weitergeleitet.
-        - Wenn die vorherige Eigenschaft null ist, wird eine standardmäßige 405 Method Not Allowed‑Antwort an den Client zurückgegeben.
-    - Wenn die Anfrage die Methode `OPTIONS` hat:
-        - Gibt der Router nur dann eine 200 Ok‑Antwort an den Client zurück, wenn keine Route die Anfragemethode (die Route‑Methode ist nicht explizit [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod)) erfüllt.
-    - Wenn die Eigenschaft [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash) aktiviert ist, die gefundene Route kein Regex ist, der Anforderungspfad nicht mit `/` endet und die Anfragemethode `GET` ist:
-        - Wird eine 307 Temporary Redirect‑HTTP‑Antwort mit dem `Location`‑Header, der Pfad und Query zur gleichen Adresse mit einem abschließenden `/` enthält, an den Client zurückgegeben.
+    - Findet der Router keine Route, die zur Anfrage passt:
+        - Ist die Eigenschaft [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) konfiguriert, wird die Aktion aufgerufen und die Antwort der Aktion an den HTTP‑Client weitergeleitet.
+        - Ist die vorherige Eigenschaft null, wird dem Client eine standardmäßige 404 Not Found‑Antwort zurückgegeben.
+    - Findet der Router eine passende Route, aber die Methode der Route stimmt nicht mit der Methode der Anfrage überein:
+        - Ist die Eigenschaft [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) konfiguriert, wird die Aktion aufgerufen und die Antwort der Aktion an den HTTP‑Client weitergeleitet.
+        - Ist die vorherige Eigenschaft null, wird dem Client eine standardmäßige 405 Method Not Allowed‑Antwort zurückgegeben.
+    - Ist die Anfrage von der Methode `OPTIONS`:
+        - Gibt der Router nur dann eine 200 Ok‑Antwort an den Client zurück, wenn keine Route mit der Anfragemethode übereinstimmt (die Methode der Route ist nicht explizit [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod)).
+    - Ist die Eigenschaft [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash) aktiviert, die gefundene Route kein Regex ist, der Anforderungspfad nicht mit `/` endet und die Anfragemethode `GET` ist:
+        - Wird dem Client eine 307 Temporary Redirect‑HTTP‑Antwort mit dem `Location`‑Header zurückgegeben, der Pfad und Abfrage zur gleichen Adresse mit einem abschließenden `/` enthält.
     - Das Ereignis `OnContextBagCreated` wird für alle konfigurierten HTTP‑Server‑Handler aufgerufen.
-    - Alle globalen [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)‑Instanzen mit dem Flag `BeforeResponse` werden ausgeführt.
+    - Alle globalen [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)-Instanzen mit dem Flag `BeforeResponse` werden ausgeführt.
         - Gibt ein Handler eine nicht‑null‑Antwort zurück, wird diese Antwort an den HTTP‑Client weitergeleitet und der Kontext geschlossen.
         - Wird in diesem Schritt ein Fehler ausgelöst und ist [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) deaktiviert:
-            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort an den Client zurückgegeben.
-            - Wenn die vorherige Eigenschaft nicht definiert ist, wird eine leere Antwort an den Server zurückgegeben, der dann je nach Art der ausgelösten Ausnahme eine Antwort (meist 500 Internal Server Error) weiterleitet.
-    - Alle [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)‑Instanzen, die in der Route definiert und mit dem Flag `BeforeResponse` versehen sind, werden ausgeführt.
+            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort dem Client zurückgegeben.
+            - Ist die vorherige Eigenschaft nicht definiert, wird eine leere Antwort an den Server zurückgegeben, der dann eine Antwort basierend auf dem Typ der ausgelösten Ausnahme weiterleitet, üblicherweise 500 Internal Server Error.
+    - Alle [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)-Instanzen, die in der Route definiert sind und das Flag `BeforeResponse` besitzen, werden ausgeführt.
         - Gibt ein Handler eine nicht‑null‑Antwort zurück, wird diese Antwort an den HTTP‑Client weitergeleitet und der Kontext geschlossen.
         - Wird in diesem Schritt ein Fehler ausgelöst und ist [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) deaktiviert:
-            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort an den Client zurückgegeben.
-            - Wenn die vorherige Eigenschaft nicht definiert ist, wird eine leere Antwort an den Server zurückgegeben, der dann je nach Art der ausgelösten Ausnahme eine Antwort (meist 500 Internal Server Error) weiterleitet.
+            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort dem Client zurückgegeben.
+            - Ist die vorherige Eigenschaft nicht definiert, wird eine leere Antwort an den Server zurückgegeben, der dann eine Antwort basierend auf dem Typ der ausgelösten Ausnahme weiterleitet, üblicherweise 500 Internal Server Error.
     - Die Aktion des Routers wird aufgerufen und in eine HTTP‑Antwort umgewandelt.
         - Wird in diesem Schritt ein Fehler ausgelöst und ist [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) deaktiviert:
-            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort an den Client zurückgegeben.
-            - Wenn die vorherige Eigenschaft nicht definiert ist, wird eine leere Antwort an den Server zurückgegeben, der dann je nach Art der ausgelösten Ausnahme eine Antwort (meist 500 Internal Server Error) weiterleitet.
-    - Alle globalen [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)‑Instanzen mit dem Flag `AfterResponse` werden ausgeführt.
+            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort dem Client zurückgegeben.
+            - Ist die vorherige Eigenschaft nicht definiert, wird eine leere Antwort an den Server zurückgegeben, der dann eine Antwort basierend auf dem Typ der ausgelösten Ausnahme weiterleitet, üblicherweise 500 Internal Server Error.
+    - Alle globalen [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)-Instanzen mit dem Flag `AfterResponse` werden ausgeführt.
         - Gibt ein Handler eine nicht‑null‑Antwort zurück, ersetzt die Antwort des Handlers die vorherige Antwort und wird sofort an den HTTP‑Client weitergeleitet.
         - Wird in diesem Schritt ein Fehler ausgelöst und ist [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) deaktiviert:
-            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort an den Client zurückgegeben.
-            - Wenn die vorherige Eigenschaft nicht definiert ist, wird eine leere Antwort an den Server zurückgegeben, der dann je nach Art der ausgelösten Ausnahme eine Antwort (meist 500 Internal Server Error) weiterleitet.
-    - Alle [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)‑Instanzen, die in der Route definiert und mit dem Flag `AfterResponse` versehen sind, werden ausgeführt.
+            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort dem Client zurückgegeben.
+            - Ist die vorherige Eigenschaft nicht definiert, wird eine leere Antwort an den Server zurückgegeben, der dann eine Antwort basierend auf dem Typ der ausgelösten Ausnahme weiterleitet, üblicherweise 500 Internal Server Error.
+    - Alle [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler)-Instanzen, die in der Route definiert sind und das Flag `AfterResponse` besitzen, werden ausgeführt.
         - Gibt ein Handler eine nicht‑null‑Antwort zurück, ersetzt die Antwort des Handlers die vorherige Antwort und wird sofort an den HTTP‑Client weitergeleitet.
         - Wird in diesem Schritt ein Fehler ausgelöst und ist [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) deaktiviert:
-            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort an den Client zurückgegeben.
-            - Wenn die vorherige Eigenschaft nicht definiert ist, wird eine leere Antwort an den Server zurückgegeben, der dann je nach Art der ausgelösten Ausnahme eine Antwort (meist 500 Internal Server Error) weiterleitet.
-- **Verarbeitung der Antwort:** Sobald die Antwort fertig ist, bereitet der Server sie für den Versand an den Client vor.
-    - Die Cross‑Origin Resource Sharing‑Policy (CORS)‑Header werden in der Antwort gemäß der im aktuellen [ListeningHost.CrossOriginResourceSharingPolicy](/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy) konfigurierten Richtlinie definiert.
+            - Ist die Eigenschaft [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) aktiviert, wird sie aufgerufen und die resultierende Antwort dem Client zurückgegeben.
+            - Ist die vorherige Eigenschaft nicht definiert, wird eine leere Antwort an den Server zurückgegeben, der dann eine Antwort basierend auf dem Typ der ausgelösten Ausnahme weiterleitet, üblicherweise 500 Internal Server Error.
+- **Verarbeiten der Antwort:** Sobald die Antwort bereit ist, bereitet der Server sie für das Senden an den Client vor.
+    - Die Header der Cross‑Origin Resource Sharing‑Policy (CORS) werden in der Antwort gemäß der im aktuellen [ListeningHost.CrossOriginResourceSharingPolicy](/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy) konfigurierten Richtlinie festgelegt.
     - Der Statuscode und die Header der Antwort werden an den Client gesendet.
     - Der Antwortinhalt wird an den Client gesendet:
-        - Ist der Antwortinhalt ein Nachfolger von [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent), werden die Antwort‑Bytes direkt in den Ausgabestream der Antwort kopiert.
+        - Ist der Antwortinhalt ein Nachfolger von [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent), werden die Antwortbytes direkt in den Ausgabestream der Antwort kopiert.
         - Wird die vorherige Bedingung nicht erfüllt, wird die Antwort in einen Stream serialisiert und in den Ausgabestream der Antwort kopiert.
     - Die Streams werden geschlossen und der Antwortinhalt verworfen.
     - Ist [HttpServerConfiguration.DisposeDisposableContextValues](/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues) aktiviert, werden alle im Anforderungskontext definierten Objekte, die von [IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable) erben, verworfen.
     - Das Ereignis `OnHttpRequestClose` wird für alle konfigurierten HTTP‑Server‑Handler aufgerufen.
-    - Wird auf dem Server eine Ausnahme ausgelöst, wird das Ereignis `OnException` für alle konfigurierten HTTP‑Server‑Handler aufgerufen.
-    - Erlaubt die Route das Zugriffs‑Logging und ist [HttpServerConfiguration.AccessLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream) nicht null, wird eine Log‑Zeile in die Log‑Ausgabe geschrieben.
-    - Erlaubt die Route das Fehler‑Logging, liegt eine Ausnahme vor und ist [HttpServerConfiguration.ErrorsLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream) nicht null, wird eine Log‑Zeile in die Fehler‑Log‑Ausgabe geschrieben.
-    - Wartet der Server über [HttpServer.WaitNext](/api/Sisk.Core.Http.HttpServer.WaitNext) auf eine Anfrage, wird das Mutex freigegeben und der Kontext dem Benutzer wieder zur Verfügung gestellt.
+    - Wurde auf dem Server eine Ausnahme ausgelöst, wird das Ereignis `OnException` für alle konfigurierten HTTP‑Server‑Handler aufgerufen.
+    - Erlaubt die Route Zugriffs‑Logging und ist [HttpServerConfiguration.AccessLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream) nicht null, wird eine Log‑Zeile in die Log‑Ausgabe geschrieben.
+    - Erlaubt die Route Fehler‑Logging, liegt eine Ausnahme vor und ist [HttpServerConfiguration.ErrorsLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream) nicht null, wird eine Log‑Zeile in die Fehler‑Log‑Ausgabe geschrieben.
+    - Wartet der Server über [HttpServer.WaitNext](/api/Sisk.Core.Http.HttpServer.WaitNext) auf eine Anfrage, wird das Mutex freigegeben und der Kontext dem Benutzer zur Verfügung gestellt.

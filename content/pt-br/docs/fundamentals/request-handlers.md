@@ -1,32 +1,32 @@
 ---
 title: "Manipulação de requisições"
-linkTitle: "Manipuladores de requisição"
+linkTitle: "Handlers de requisição"
 weight: 20
 aliases:
   - "/docs/pt-br/fundamentals/request-handlers.html"
-sourceHash: "77d35afbd210c7a6"
+sourceHash: "d6735192a15c21d2"
 ---
 
-Manipuladores de requisição, também conhecidos como "middlewares", são funções que são executadas antes ou depois que uma requisição é processada no roteador. Eles podem ser definidos por rota ou por roteador.
+Handlers de requisição, também conhecidos como "middlewares", são funções que são executadas antes ou depois que uma requisição é processada no router. Eles podem ser definidos por rota ou por router.
 
-Existem dois tipos de manipuladores de requisição:
+Existem dois tipos de handlers de requisição:
 
-- **BeforeResponse**: define que o manipulador de requisição será executado antes de chamar a ação do roteador.
-- **AfterResponse**: define que o manipulador de requisição será executado após chamar a ação do roteador. Enviar uma resposta HTTP neste contexto sobrescreverá a resposta da ação do roteador.
+- **BeforeResponse**: indica que o handler de requisição será executado antes de chamar a ação do router.
+- **AfterResponse**: indica que o handler de requisição será executado após chamar a ação do router. Enviar uma resposta HTTP neste contexto sobrescreverá a resposta da ação do router.
 
-Ambos os manipuladores de requisição podem sobrescrever a resposta da função de callback real do roteador. Além disso, manipuladores de requisição podem ser úteis para validar uma requisição, como autenticação, conteúdo ou qualquer outra informação, como armazenar dados, logs ou outras etapas que podem ser realizadas antes ou depois de uma resposta.
+Ambos os handlers de requisição podem sobrescrever a resposta da função de callback real do router. Além disso, os handlers de requisição podem ser úteis para validar uma requisição, como autenticação, conteúdo ou qualquer outra informação, como armazenar dados, logs ou outras etapas que podem ser realizadas antes ou depois de uma resposta.
 
 ![](/assets/img/requesthandlers1.png)
 
-Dessa forma, um manipulador de requisição pode interromper toda essa execução e retornar uma resposta antes de concluir o ciclo, descartando todo o resto no processo.
+Dessa forma, um handler de requisição pode interromper toda essa execução e retornar uma resposta antes de concluir o ciclo, descartando todo o resto no processo.
 
-Exemplo: suponha que um manipulador de requisição de autenticação de usuário não o autentique. Ele impedirá que o ciclo de requisição continue e ficará pendente. Se isso acontecer no manipulador de requisição na posição dois, o terceiro e os subsequentes não serão avaliados.
+Exemplo: suponha que um handler de autenticação de usuário não o autentique. Ele impedirá que o ciclo de vida da requisição continue e ficará pendente. Se isso acontecer no handler de requisição na posição dois, o terceiro e os subsequentes não serão avaliados.
 
 ![](/assets/img/requesthandlers2.png)
 
-## Criando um manipulador de requisição
+## Criando um handler de requisição
 
-Para criar um manipulador de requisição, podemos criar uma classe que herda a interface [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), no seguinte formato:
+Para criar um handler de requisição, podemos criar uma classe que herda a interface [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), no seguinte formato:
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -37,21 +37,33 @@ public class AuthenticateUserRequestHandler : IRequestHandler
     {
         if (request.Headers.Authorization != null)
         {
-            // Retornar null indica que o ciclo da requisição pode continuar
+            // Returning null indicates that the request cycle can be continued
             return null;
         }
         else
         {
-            // Retornar um objeto HttpResponse indica que esta resposta sobrescreverá respostas adjacentes.
+            // Returning an HttpResponse object indicates that this response will overwrite adjacent responses.
             return new HttpResponse(System.Net.HttpStatusCode.Unauthorized);
         }
     }
 }
 ```
 
-No exemplo acima, indicamos que se o cabeçalho `Authorization` estiver presente na requisição, ela deve continuar e o próximo manipulador de requisição ou o callback do roteador deve ser chamado, seja qual for o próximo. Se um manipulador de requisição for executado após a resposta por sua propriedade [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) e retornar um valor não nulo, ele sobrescreverá a resposta do roteador.
+No exemplo acima, indicamos que se o cabeçalho `Authorization` estiver presente na requisição, ela deve continuar e o próximo handler de requisição ou o callback do router deve ser chamado, seja qual for o próximo. Se o handler de requisição for executado após a resposta por meio da propriedade [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) e retornar um valor não nulo, ele sobrescreverá a resposta do router.
 
-Sempre que um manipulador de requisição retorna `null`, isso indica que a requisição deve continuar e o próximo objeto deve ser chamado ou o ciclo deve terminar com a resposta do roteador.
+Sempre que um handler de requisição retorna `null`, isso indica que a requisição deve continuar e o próximo objeto deve ser chamado ou o ciclo deve terminar com a resposta do router.
+
+> [!WARNING]
+> Uma instância de handler de requisição é criada uma única vez e compartilhada por todas as requisições que ela manipula, incluindo requisições concorrentes. **Nunca armazene estado individual da requisição na própria classe do handler** (campos ou propriedades como o usuário atual, um token analisado ou um temporizador), pois esse valor vaza para outras requisições. Armazene valores por requisição no [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) do `HttpContext` em vez disso:
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // wrong: this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
 
 Se você herdar da classe incorporada [RequestHandler](/api/Sisk.Core.Routing.RequestHandler), pode retornar `Next()` para tornar essa intenção explícita:
 
@@ -68,7 +80,7 @@ public class AuthenticateUserRequestHandler : RequestHandler
 }
 ```
 
-Para manipuladores que precisam de I/O, herde de [AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler):
+Para handlers que precisam de I/O, herde de [AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler):
 
 ```cs
 public class LoadUserRequestHandler : AsyncRequestHandler
@@ -85,7 +97,7 @@ public class LoadUserRequestHandler : AsyncRequestHandler
 }
 ```
 
-Pequenos manipuladores inline também podem ser criados com `RequestHandler.Create` ou `AsyncRequestHandler.Create`:
+Pequenos handlers inline também podem ser criados com `RequestHandler.Create` ou `AsyncRequestHandler.Create`:
 
 ```cs
 var requireJson = RequestHandler.Create((request, context) =>
@@ -97,9 +109,9 @@ var requireJson = RequestHandler.Create((request, context) =>
 });
 ```
 
-## Associando um manipulador de requisição a uma única rota
+## Associando um handler de requisição a uma única rota
 
-Você pode definir um ou mais manipuladores de requisição para uma rota.
+Você pode definir um ou mais handlers de requisição para uma rota.
 
 ```cs {title="Router.cs"}
 mainRouter.Map(RouteMethod.Get, "/", IndexPage, new IRequestHandler[]
@@ -122,9 +134,9 @@ indexRoute.RequestHandlers = new IRequestHandler[]
 mainRouter.Map(indexRoute);
 ```
 
-## Associando um manipulador de requisição a um roteador
+## Associando um handler de requisição a um router
 
-Você pode definir um manipulador de requisição global que será executado em todas as rotas de um roteador.
+Você pode definir um handler de requisição global que será executado em todas as rotas de um router.
 
 ```cs {title="Router.cs"}
 mainRouter.GlobalRequestHandlers = new IRequestHandler[]
@@ -133,9 +145,9 @@ mainRouter.GlobalRequestHandlers = new IRequestHandler[]
 };
 ```
 
-## Associando um manipulador de requisição a um atributo
+## Associando um handler de requisição a um atributo
 
-Você pode definir um manipulador de requisição em um atributo de método junto com um atributo de rota.
+Você pode definir um handler de requisição em um atributo de método junto com um atributo de rota.
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -151,7 +163,7 @@ public class MyController
 }
 ```
 
-Observe que é necessário passar o tipo desejado do manipulador de requisição e não uma instância de objeto. Dessa forma, o manipulador de requisição será instanciado pelo analisador do roteador. Você pode passar argumentos no construtor da classe com a propriedade [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments).
+Observe que é necessário passar o tipo do handler de requisição desejado e não uma instância de objeto. Dessa forma, o handler de requisição será instanciado pelo analisador do router. Você pode passar argumentos no construtor da classe com a propriedade [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments).
 
 Exemplo:
 
@@ -189,9 +201,9 @@ static HttpResponse Index(HttpRequest request)
 }
 ```
 
-## Ignorando um manipulador de requisição global
+## Ignorando um handler de requisição global
 
-Depois de definir um manipulador de requisição global em uma rota, você pode ignorar esse manipulador de requisição em rotas específicas.
+Depois de definir um handler de requisição global em uma rota, você pode ignorar esse handler em rotas específicas.
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -212,4 +224,4 @@ mainRouter.Map(publicRoute);
 ```
 
 > [!NOTE]
-> Se você estiver ignorando um manipulador de requisição, deve usar a mesma referência da instância criada anteriormente para pular. Criar outra instância de manipulador de requisição não ignorará o manipulador global, pois sua referência mudará. Lembre-se de usar a mesma referência de manipulador de requisição usada tanto em GlobalRequestHandlers quanto em BypassGlobalRequestHandlers.
+> Se você estiver ignorando um handler de requisição, deve usar a mesma referência da instância que criou anteriormente para pular. Criar outra instância de handler de requisição não irá pular o handler global, pois sua referência mudará. Lembre-se de usar a mesma referência de handler de requisição usada tanto em GlobalRequestHandlers quanto em BypassGlobalRequestHandlers.

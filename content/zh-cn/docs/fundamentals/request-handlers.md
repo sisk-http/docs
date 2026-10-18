@@ -4,23 +4,23 @@ linkTitle: "请求处理程序"
 weight: 20
 aliases:
   - "/docs/cn/fundamentals/request-handlers.html"
-sourceHash: "77d35afbd210c7a6"
+sourceHash: "d6735192a15c21d2"
 ---
 
-请求处理程序，也称为“中间件”，是在路由器上执行请求之前或之后运行的函数。它们可以在每个路由或每个路由器上定义。
+请求处理程序，也称为“中间件”，是会在路由器执行请求之前或之后运行的函数。它们可以在每个路由或每个路由器上定义。
 
 请求处理程序有两种类型：
 
-- **BeforeResponse**：定义请求处理程序将在调用路由器操作之前执行。
-- **AfterResponse**：定义请求处理程序将在调用路由器操作之后执行。在此上下文中发送 HTTP 响应将覆盖路由器的操作响应。
+- **BeforeResponse**：表示请求处理程序将在调用路由器操作之前执行。
+- **AfterResponse**：表示请求处理程序将在调用路由器操作之后执行。在此上下文中发送 HTTP 响应将覆盖路由器的操作响应。
 
-两种请求处理程序都可以覆盖实际的路由器回调函数响应。顺便说一下，请求处理程序可用于验证请求，例如身份验证、内容或任何其他信息，如存储信息、日志或其他可在响应前后执行的步骤。
+两种请求处理程序都可以覆盖实际的路由回调函数的响应。顺便说一下，请求处理程序可用于验证请求，例如身份验证、内容或其他信息，也可以用于存储信息、日志或在响应前后执行的其他步骤。
 
 ![](/assets/img/requesthandlers1.png)
 
-通过这种方式，请求处理程序可以中断所有执行并在完成循环之前返回响应，丢弃过程中的其他所有内容。
+通过这种方式，请求处理程序可以中断所有执行，并在完成循环之前返回响应，从而在过程中丢弃其他所有内容。
 
-示例：假设用户身份验证请求处理程序未对其进行身份验证。它将阻止请求生命周期继续并导致挂起。如果这种情况发生在第二个位置的请求处理程序中，则第三个及之后的处理程序将不会被评估。
+示例：假设用户身份验证请求处理程序未能对其进行身份验证。它将阻止请求生命周期继续，并导致挂起。如果这种情况发生在第二个位置的请求处理程序中，则第三个及之后的处理程序将不会被评估。
 
 ![](/assets/img/requesthandlers2.png)
 
@@ -49,11 +49,23 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-在上面的示例中，我们指出如果请求中存在 `Authorization` 头部，则应继续执行，下一个请求处理程序或路由器回调将被调用，以后者为准。如果请求处理程序通过其属性 [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) 在响应之后执行并返回非 null 值，它将覆盖路由器的响应。
+在上面的示例中，我们指出如果请求中存在 `Authorization` 头部，则应继续执行，调用下一个请求处理程序或路由器回调，取决于哪个在后面。如果请求处理程序通过其属性 [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) 在响应之后执行并返回非 null 值，它将覆盖路由器的响应。
 
-每当请求处理程序返回 `null` 时，表示请求必须继续，调用下一个对象，或循环以路由器的响应结束。
+每当请求处理程序返回 `null` 时，表示请求必须继续，调用下一个对象，或者循环以路由器的响应结束。
 
-如果你继承内置的 [RequestHandler](/api/Sisk.Core.Routing.RequestHandler) 类，可以返回 `Next()` 来明确表达此意图：
+> [!WARNING]
+> 请求处理程序实例只会创建一次，并在它处理的所有请求之间共享，包括并发请求。**绝不要在请求处理程序类本身中存储单个请求的状态**（如当前用户、已解析的令牌或计时器等字段或属性），因为这些值会泄漏到其他请求中。应改为将每个请求的值存储在 `HttpContext` 的 [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) 中：
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // 错误：this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
+
+如果你继承自内置的 [RequestHandler](/api/Sisk.Core.Routing.RequestHandler) 类，可以返回 `Next()` 来明确表达此意图：
 
 ```cs
 public class AuthenticateUserRequestHandler : RequestHandler
@@ -68,7 +80,7 @@ public class AuthenticateUserRequestHandler : RequestHandler
 }
 ```
 
-对于需要 I/O 的处理程序，继承自 [AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler)：
+对于需要 I/O 的处理程序，请继承自 [AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler)：
 
 ```cs
 public class LoadUserRequestHandler : AsyncRequestHandler
@@ -99,15 +111,15 @@ var requireJson = RequestHandler.Create((request, context) =>
 
 ## 将请求处理程序关联到单个路由
 
-你可以为路由定义一个或多个请求处理程序。
+你可以为一个路由定义一个或多个请求处理程序。
 
 ```cs {title="Router.cs"}
 mainRouter.Map(RouteMethod.Get, "/", IndexPage, new IRequestHandler[]
 {
-    new AuthenticateUserRequestHandler(),     // before request handler
-    new ValidateJsonContentRequestHandler(),  // before request handler
-    //                                        -- method IndexPage will be executed here
-    new WriteToLogRequestHandler()            // after request handler
+    new AuthenticateUserRequestHandler(),     // 前置请求处理程序
+    new ValidateJsonContentRequestHandler(),  // 前置请求处理程序
+    //                                        -- 方法 IndexPage 将在此执行
+    new WriteToLogRequestHandler()            // 后置请求处理程序
 });
 ```
 
@@ -151,7 +163,7 @@ public class MyController
 }
 ```
 
-请注意，需要传递所需的请求处理程序类型，而不是对象实例。这样，请求处理程序将由路由器解析器实例化。你可以使用 [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments) 属性在类构造函数中传递参数。
+请注意，需要传递所需的请求处理程序类型，而不是对象实例。这样，请求处理程序将由路由解析器实例化。你可以使用 [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments) 属性在类构造函数中传递参数。
 
 示例：
 
@@ -165,7 +177,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-你也可以创建实现 RequestHandler 的自定义属性：
+你也可以创建自己的实现 RequestHandler 的属性：
 
 ```cs {title="Middleware/Attributes/AuthenticateAttribute.cs"}
 public class AuthenticateAttribute : RequestHandlerAttribute
@@ -177,7 +189,7 @@ public class AuthenticateAttribute : RequestHandlerAttribute
 }
 ```
 
-并像下面这样使用：
+并这样使用：
 
 ```cs {title="Controller/MyController.cs"}
 [Authenticate]
@@ -191,7 +203,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## 绕过全局请求处理程序
 
-在路由上定义全局请求处理程序后，你可以在特定路由上忽略此请求处理程序。
+在路由上定义全局请求处理程序后，你可以在特定路由上忽略该请求处理程序。
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -204,8 +216,8 @@ Route publicRoute = Route.Get("/", IndexPage);
 publicRoute.Name = "My route";
 publicRoute.BypassGlobalRequestHandlers = new IRequestHandler[]
 {
-    myRequestHandler,                    // ok: the same instance of what is in the global request handlers
-    new AuthenticateUserRequestHandler() // wrong: will not skip the global request handler
+    myRequestHandler,                    // ok：与全局请求处理程序中相同的实例
+    new AuthenticateUserRequestHandler() // 错误：不会跳过全局请求处理程序
 };
 
 mainRouter.Map(publicRoute);

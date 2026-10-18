@@ -3,33 +3,33 @@ title: "Жизненный цикл запроса"
 weight: 20
 aliases:
   - "/docs/ru/advanced/request-lifecycle.html"
-sourceHash: "c559ea98d9389b22"
+sourceHash: "6c8c4d665b01ac79"
 ---
 
 Ниже объясняется весь жизненный цикл запроса на примере HTTP‑запроса.
 
-- **Receiving the request:** каждый запрос создает HTTP‑контекст между самим запросом и ответом, который будет доставлен клиенту. Этот контекст создаётся встроенным слушателем в Sisk, которым может быть [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0), [Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) или [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/).
-    - Валидация внешних запросов: проверяется значение [HttpServerConfiguration.RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) для запроса.
+- **Получение запроса:** каждый запрос создает HTTP‑контекст между самим запросом и ответом, который будет доставлен клиенту. Этот контекст берётся из встроенного слушателя в Sisk, которым может быть [HttpListener](https://learn.microsoft.com/en-us/dotnet/api/system.net.httplistener?view=net-9.0), [Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-9.0) или [Cadente](https://blog.sisk-framework.org/posts/2025-01-29-cadente-experiment/).
+    - Внешняя проверка запроса: проверка [HttpServerConfiguration.RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) выполняется для запроса.
         - Если запрос внешний и свойство имеет значение `Drop`, соединение закрывается без ответа клиенту с `HttpServerExecutionStatus = RemoteRequestDropped`.
     - Конфигурация Forwarding Resolver: если настроен [ForwardingResolver](/docs/advanced/forwarding-resolvers), он вызовет метод [OnResolveRequestHost](/api/Sisk.Core.Http.ForwardingResolver.OnResolveRequestHost) на оригинальном хосте запроса.
-    - Сопоставление DNS: после разрешения хоста и при наличии более одного настроенного [ListeningHost](/api/Sisk.Core.Http.ListeningHost) сервер ищет соответствующий хост для запроса.
+    - Сопоставление DNS: после разрешения хоста и при наличии более одного настроенного [ListeningHost](/api/Sisk.Core.Http.ListeningHost) сервер будет искать соответствующий хост для запроса.
         - Если ни один ListeningHost не подходит, клиенту возвращается ответ 400 Bad Request, а в HTTP‑контекст записывается статус `HttpServerExecutionStatus = DnsUnknownHost`.
-        - Если найден ListeningHost, но его [Router](/api/Sisk.Core.Http.ListeningHost.Router) ещё не инициализирован, клиенту возвращается ответ 503 Service Unavailable, а в HTTP‑контекст записывается статус `HttpServerExecutionStatus = ListeningHostNotReady`.
+        - Если найден подходящий ListeningHost, но его [Router](/api/Sisk.Core.Http.ListeningHost.Router) ещё не инициализирован, клиенту возвращается ответ 503 Service Unavailable, а в HTTP‑контекст записывается статус `HttpServerExecutionStatus = ListeningHostNotReady`.
     - Привязка роутера: роутер соответствующего ListeningHost связывается с полученным HTTP‑сервером.
         - Если роутер уже связан с другим HTTP‑сервером, что недопустимо, поскольку роутер активно использует ресурсы конфигурации сервера, выбрасывается `InvalidOperationException`. Это происходит только при инициализации HTTP‑сервера, а не при создании HTTP‑контекста.
     - Предопределение заголовков:
-        - Если настроено, в ответе предварительно задаётся заголовок `X-Request-Id`.
-        - Если настроено, в ответе предварительно задаётся заголовок `X-Powered-By`.
-    - Валидация размера содержимого: проверяется, что размер содержимого запроса меньше [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) только если он больше нуля.
+        - Предопределяет заголовок `X-Request-Id` в ответе, если он настроен.
+        - Предопределяет заголовок `X-Powered-By` в ответе, если он настроен.
+    - Проверка размера содержимого: проверяется, что размер содержимого запроса меньше [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) (по умолчанию 100 МБ), если он больше нуля.
         - Если запрос отправляет `Content-Length`, превышающий настроенный, клиенту возвращается ответ 413 Payload Too Large, а в HTTP‑контекст записывается статус `HttpServerExecutionStatus = ContentTooLarge`.
     - Событие `OnHttpRequestOpen` вызывается для всех настроенных обработчиков HTTP‑сервера.
-- **Routing the action:** сервер вызывает роутер для полученного запроса.
+- **Маршрутизация действия:** сервер вызывает роутер для полученного запроса.
     - Если роутер не находит маршрут, соответствующий запросу:
         - Если свойство [Router.NotFoundErrorHandler](/api/Sisk.Core.Routing.Router.NotFoundErrorHandler) настроено, вызывается действие, и его ответ пересылается HTTP‑клиенту.
-        - Если предыдущее свойство равно `null`, клиенту возвращается стандартный ответ 404 Not Found.
+        - Если предыдущее свойство равно null, клиенту возвращается стандартный ответ 404 Not Found.
     - Если роутер находит подходящий маршрут, но метод маршрута не совпадает с методом запроса:
         - Если свойство [Router.MethodNotAllowedErrorHandler](/api/Sisk.Core.Routing.Router.MethodNotAllowedErrorHandler) настроено, вызывается действие, и его ответ пересылается HTTP‑клиенту.
-        - Если предыдущее свойство равно `null`, клиенту возвращается стандартный ответ 405 Method Not Allowed.
+        - Если предыдущее свойство равно null, клиенту возвращается стандартный ответ 405 Method Not Allowed.
     - Если запрос имеет метод `OPTIONS`:
         - Роутер возвращает клиенту ответ 200 Ok только если ни один маршрут не соответствует методу запроса (метод маршрута явно не указан как [RouteMethod.Options](/api/Sisk.Core.Routing.RouteMethod)).
     - Если свойство [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash) включено, найденный маршрут не является регулярным выражением, путь запроса не заканчивается символом `/`, а метод запроса — `GET`:
@@ -37,31 +37,31 @@ sourceHash: "c559ea98d9389b22"
     - Событие `OnContextBagCreated` вызывается для всех настроенных обработчиков HTTP‑сервера.
     - Все глобальные экземпляры [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler) с флагом `BeforeResponse` выполняются.
         - Если любой обработчик возвращает ненулевой ответ, он пересылается HTTP‑клиенту, и контекст закрывается.
-        - Если на этом этапе выбрасывается ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключено:
+        - Если на этом этапе возникает ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключён:
             - Если свойство [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) включено, оно вызывается, и полученный ответ возвращается клиенту.
-            - Если предыдущее свойство не определено, сервер получает пустой ответ и пересылает ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
+            - Если предыдущее свойство не определено, сервер получает пустой ответ и формирует ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
     - Все экземпляры [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), определённые в маршруте и с флагом `BeforeResponse`, выполняются.
         - Если любой обработчик возвращает ненулевой ответ, он пересылается HTTP‑клиенту, и контекст закрывается.
-        - Если на этом этапе выбрасывается ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключено:
+        - Если на этом этапе возникает ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключён:
             - Если свойство [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) включено, оно вызывается, и полученный ответ возвращается клиенту.
-            - Если предыдущее свойство не определено, сервер получает пустой ответ и пересылает ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
+            - Если предыдущее свойство не определено, сервер получает пустой ответ и формирует ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
     - Действие роутера вызывается и преобразуется в HTTP‑ответ.
-        - Если на этом этапе выбрасывается ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключено:
+        - Если на этом этапе возникает ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключён:
             - Если свойство [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) включено, оно вызывается, и полученный ответ возвращается клиенту.
-            - Если предыдущее свойство не определено, сервер получает пустой ответ и пересылает ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
+            - Если предыдущее свойство не определено, сервер получает пустой ответ и формирует ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
     - Все глобальные экземпляры [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler) с флагом `AfterResponse` выполняются.
         - Если любой обработчик возвращает ненулевой ответ, ответ обработчика заменяет предыдущий и немедленно пересылается HTTP‑клиенту.
-        - Если на этом этапе выбрасывается ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключено:
+        - Если на этом этапе возникает ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключён:
             - Если свойство [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) включено, оно вызывается, и полученный ответ возвращается клиенту.
-            - Если предыдущее свойство не определено, сервер получает пустой ответ и пересылает ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
+            - Если предыдущее свойство не определено, сервер получает пустой ответ и формирует ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
     - Все экземпляры [IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler), определённые в маршруте и с флагом `AfterResponse`, выполняются.
         - Если любой обработчик возвращает ненулевой ответ, ответ обработчика заменяет предыдущий и немедленно пересылается HTTP‑клиенту.
-        - Если на этом этапе выбрасывается ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключено:
+        - Если на этом этапе возникает ошибка и [HttpServerConfiguration.ThrowExceptions](/api/Sisk.Core.Http.HttpServerConfiguration.ThrowExceptions) отключён:
             - Если свойство [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) включено, оно вызывается, и полученный ответ возвращается клиенту.
-            - Если предыдущее свойство не определено, сервер получает пустой ответ и пересылает ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
-- **Processing the response:** когда ответ готов, сервер подготавливает его к отправке клиенту.
-    - Заголовки политики Cross-Origin Resource Sharing (CORS) задаются в ответе в соответствии с настройкой текущего [ListeningHost.CrossOriginResourceSharingPolicy](/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy).
-    - Код статуса и заголовки ответа отправляются клиенту.
+            - Если предыдущее свойство не определено, сервер получает пустой ответ и формирует ответ в зависимости от типа выброшенного исключения, обычно это 500 Internal Server Error.
+- **Обработка ответа:** когда ответ готов, сервер подготавливает его к отправке клиенту.
+    - Заголовки политики Cross-Origin Resource Sharing (CORS) добавляются в ответ в соответствии с настройкой текущего [ListeningHost.CrossOriginResourceSharingPolicy](/api/Sisk.Core.Http.ListeningHost.CrossOriginResourceSharingPolicy).
+    - Код состояния и заголовки ответа отправляются клиенту.
     - Содержимое ответа отправляется клиенту:
         - Если содержимое ответа является наследником [ByteArrayContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.bytearraycontent), байты ответа копируются напрямую в поток вывода ответа.
         - Если предыдущее условие не выполнено, ответ сериализуется в поток и копируется в поток вывода ответа.
@@ -69,6 +69,6 @@ sourceHash: "c559ea98d9389b22"
     - Если включено [HttpServerConfiguration.DisposeDisposableContextValues](/api/Sisk.Core.Http.HttpServerConfiguration.DisposeDisposableContextValues), все объекты, определённые в контексте запроса и наследующие [IDisposable](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable), отбрасываются.
     - Событие `OnHttpRequestClose` вызывается для всех настроенных обработчиков HTTP‑сервера.
     - Если на сервере было выброшено исключение, событие `OnException` вызывается для всех настроенных обработчиков HTTP‑сервера.
-    - Если маршрут разрешает логирование доступа и [HttpServerConfiguration.AccessLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream) не `null`, в вывод логов записывается строка.
-    - Если маршрут разрешает логирование ошибок, возникло исключение и [HttpServerConfiguration.ErrorsLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream) не `null`, в вывод журнала ошибок записывается строка.
+    - Если маршрут разрешает ведение журнала доступа и [HttpServerConfiguration.AccessLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.AccessLogsStream) не равен null, в вывод журнала записывается строка.
+    - Если маршрут разрешает ведение журнала ошибок, возникло исключение и [HttpServerConfiguration.ErrorsLogsStream](/api/Sisk.Core.Http.HttpServerConfiguration.ErrorsLogsStream) не равен null, в вывод журнала ошибок записывается строка.
     - Если сервер ожидает запрос через [HttpServer.WaitNext](/api/Sisk.Core.Http.HttpServer.WaitNext), мьютекс освобождается, и контекст становится доступным пользователю.

@@ -3,21 +3,28 @@ title: "Документация API"
 weight: 70
 aliases:
   - "/docs/ru/extensions/api-documentation.html"
-sourceHash: "9dbb314e52533b56"
+sourceHash: "f09258aaf2128e80"
 ---
 
 Расширение `Sisk.Documenting` позволяет автоматически генерировать документацию API для вашего приложения Sisk. Оно использует структуру вашего кода и атрибуты для создания полноценного сайта документации, поддерживая экспорт в формат Open API (Swagger).
 
 > [!WARNING]
-> Этот пакет находится в разработке и ещё не опубликован. Его поведение и API могут измениться в будущих обновлениях.
+> Этот пакет опубликован как предварительная версия (1.7.0-rc3). Его поведение и API могут измениться в будущих обновлениях.
 
-Поскольку пакет ещё недоступен в NuGet, вам необходимо включить исходный код напрямую в ваш проект или добавить его как зависимость проекта. Исходный код можно найти [здесь](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
+Установите пакет [Sisk.Documenting](https://www.nuget.org/packages/Sisk.Documenting/) из NuGet. Чтобы обслуживать документацию в виде HTML‑страницы, также установите [Sisk.Documenting.Html](https://www.nuget.org/packages/Sisk.Documenting.Html/):
 
-Чтобы использовать `Sisk.Documenting`, нужно зарегистрировать его в построителе приложения и пометить обработчики маршрутов атрибутами документации.
+```sh
+dotnet add package Sisk.Documenting --prerelease
+dotnet add package Sisk.Documenting.Html --prerelease
+```
+
+Исходный код доступен [здесь](https://github.com/sisk-http/core/tree/main/extensions/Sisk.Documenting).
+
+Чтобы использовать `Sisk.Documenting`, необходимо зарегистрировать его в построителе приложения и пометить обработчики маршрутов атрибутами документации.
 
 ### Регистрация генерации документации
 
-Используйте метод расширения `UseApiDocumentation` на вашем `HttpServerHostContextBuilder`, чтобы предоставить сгенерированную документацию API из того же роутера, который обслуживает приложение.
+Вызовите метод расширения `UseApiDocumentation` у вашего `HttpServerHostContextBuilder`, чтобы открыть сгенерированную документацию API из того же роутера, который обслуживает приложение.
 
 ```csharp
 using Sisk.Documenting;
@@ -36,13 +43,13 @@ host.UseApiDocumentation(
     exporter: new OpenApiExporter() { ServerUrls = ["http://localhost:5555/"] });
 ```
 
-- **context**: Определяет метаданные о вашем приложении, такие как имя, описание и версия.
+- **context**: определяет метаданные о вашем приложении, такие как имя, описание и версия.
 - **routerPath**: URL‑путь, по которому будет доступен пользовательский интерфейс документации (или JSON).
-- **exporter**: Настраивает способ экспорта документации. `OpenApiExporter` включает поддержку Open API (Swagger).
+- **exporter**: настраивает способ экспорта документации. `OpenApiExporter` включает поддержку Open API (Swagger).
 
 ### Документирование конечных точек
 
-Вы можете описывать свои конечные точки с помощью атрибутов `[ApiEndpoint]` и `[ApiQueryParameter]` на методах обработчиков маршрутов.
+Вы можете описывать свои конечные точки, используя атрибуты `[ApiEndpoint]` и `[ApiQueryParameter]` на методах‑обработчиках маршрутов.
 
 ### `ApiEndpoint`
 
@@ -62,82 +69,98 @@ public HttpResponse Index(HttpRequest request) { ... }
 public HttpResponse Index(HttpRequest request) { ... }
 ```
 
-- **name**: Имя параметра запроса.
-- **IsRequired**: Указывает, обязателен ли параметр.
-- **Description**: Человекочитаемое описание параметра.
-- **Type**: Ожидаемый тип данных (например, `"string"`, `"int"`).
+- **name**: имя параметра запроса.
+- **IsRequired**: указывает, обязателен ли параметр.
+- **Description**: человекочитаемое описание параметра.
+- **Type**: ожидаемый тип данных (например, `"string"`, `"int"`).
 
 ### `ApiEndpoint`
 
 Аннотирует конечную точку общей информацией.
 
-*   **Name** (string, required in constructor): Имя API‑конечной точки.
-*   **Description** (string): Краткое описание того, что делает конечная точка.
-*   **Group** (string): Позволяет группировать конечные точки (например, по контроллеру или модулю).
-*   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): Если `true`, пытается использовать сводку XML‑документации метода, если `Description` не задано.
+*   **Name** (string, обязателен в конструкторе): имя конечной точки API.
+*   **Description** (string): краткое описание того, что делает конечная точка.
+*   **Group** (string): позволяет группировать конечные точки (например, по контроллеру или модулю).
+*   **InheritDescriptionFromXmlDocumentation** (bool, по умолчанию: `true`): если `true`, пытается использовать сводку XML‑документации метода, если `Description` не задано.
 
 ### `ApiHeader`
 
 Документирует конкретный HTTP‑заголовок, который ожидает или использует конечная точка.
 
-*   **HeaderName** (string, required in constructor): Ключ заголовка (например, `"Authorization"`).
-*   **Description** (string): Описывает назначение заголовка.
-*   **IsRequired** (bool): Указывает, обязателен ли заголовок для запроса.
+*   **HeaderName** (string, обязателен в конструкторе): ключ заголовка (например, `"Authorization"`).
+*   **Description** (string): описание назначения заголовка.
+*   **IsRequired** (bool): указывает, обязателен ли заголовок для запроса.
 
 ### `ApiParameter`
 
 Определяет общий параметр для конечной точки, часто используемый для полей формы или параметров тела, не покрытых другими атрибутами.
 
-*   **Name** (string, required in constructor): Имя параметра.
-*   **TypeName** (string, required in constructor): Тип данных параметра (например, `"string"`, `"int"`).
-*   **Description** (string): Описание параметра.
-*   **IsRequired** (bool): Указывает, обязателен ли параметр.
+*   **Name** (string, обязателен в конструкторе): имя параметра.
+*   **TypeName** (string, обязателен в конструкторе): тип данных параметра (например, `"string"`, `"int"`).
+*   **Description** (string): описание параметра.
+*   **IsRequired** (bool): указывает, обязателен ли параметр.
+
+### `ApiParameterExample`
+
+Добавляет пример значения для документированного параметра в конкретной ситуации. Атрибут можно применять несколько раз к одному методу.
+
+*   **ParameterName** (string, обязателен в конструкторе): имя параметра, к которому относится пример.
+*   **Title** (string, обязателен в конструкторе): заголовок, идентифицирующий иллюстрируемую ситуацию.
+*   **Description** (string): когда или почему применяется пример.
+*   **Example** (string): значение примера.
+*   **ExampleLanguage** (string): язык, используемый для форматирования значения примера, если применимо.
+
+```csharp
+[ApiQueryParameter("status", Type = "string", Description = "Filters orders by status.")]
+[ApiParameterExample("status", "Pending orders", Example = "pending")]
+[ApiParameterExample("status", "Shipped orders", Example = "shipped", Description = "Orders that left the warehouse.")]
+```
 
 ### `ApiParametersFrom`
 
 Автоматически генерирует документацию параметров из свойств указанного класса или типа.
 
-*   **Type** (Type, required in constructor): Класс `Type`, свойства которого следует отразить.
+*   **Type** (Type, обязателен в конструкторе): тип класса, свойства которого следует отразить.
 
 ### `ApiPathParameter`
 
 Документирует переменную пути (например, в `/users/{id}`).
 
-*   **Name** (string, required in constructor): Имя параметра пути.
-*   **Description** (string): Описывает, что представляет собой параметр.
-*   **Type** (string): Ожидаемый тип данных.
+*   **Name** (string, обязателен в конструкторе): имя параметра пути.
+*   **Description** (string): описание того, что представляет параметр.
+*   **Type** (string): ожидаемый тип данных.
 
 ### `ApiQueryParameter`
 
 Документирует параметр строки запроса (например, `?page=1`).
 
-*   **Name** (string, required in constructor): Ключ параметра запроса.
-*   **Description** (string): Описание параметра.
-*   **Type** (string): Ожидаемый тип данных.
-*   **IsRequired** (bool): Указывает, должен ли параметр присутствовать.
+*   **Name** (string, обязателен в конструкторе): ключ параметра запроса.
+*   **Description** (string): описание параметра.
+*   **Type** (string): ожидаемый тип данных.
+*   **IsRequired** (bool): указывает, обязателен ли параметр в запросе.
 
 ### `ApiRequest`
 
 Описывает ожидаемое тело запроса.
 
-*   **Description** (string, required in constructor): Описание тела запроса.
-*   **Example** (string): Необработанная строка с примером тела запроса.
-*   **ExampleLanguage** (string): Язык примера (например, `"json"`, `"xml"`).
-*   **PayloadType** (Type): Если задан, пример и схема будут сгенерированы автоматически из этого типа, когда поддерживаемые обработчики контекста позволяют это.
+*   **Description** (string, обязателен в конструкторе): описание тела запроса.
+*   **Example** (string): необработанная строка с примером тела запроса.
+*   **ExampleLanguage** (string): язык примера (например, `"json"`, `"xml"`).
+*   **PayloadType** (Type): если задан, пример и схема будут сгенерированы автоматически из этого типа, когда соответствующие обработчики контекста поддерживают это.
 
 ### `ApiResponse`
 
-Описывает возможный ответ от конечной точки.
+Описывает возможный ответ конечной точки.
 
-*   **StatusCode** (HttpStatusCode, required in constructor): Возвращаемый HTTP‑статус (например, `HttpStatusCode.OK`).
-*   **Description** (string): Описание условия для этого ответа.
-*   **Example** (string): Необработанная строка с примером тела ответа.
-*   **ExampleLanguage** (string): Язык примера.
-*   **PayloadType** (Type): Если задан, пример и схема будут сгенерированы автоматически из этого типа, когда поддерживаемые обработчики контекста позволяют это.
+*   **StatusCode** (HttpStatusCode, обязателен в конструкторе): возвращаемый HTTP‑статус (например, `HttpStatusCode.OK`).
+*   **Description** (string): описание условия, при котором возвращается этот ответ.
+*   **Example** (string): необработанная строка с примером тела ответа.
+*   **ExampleLanguage** (string): язык примера.
+*   **PayloadType** (Type): если задан, пример и схема будут сгенерированы автоматически из этого типа, когда соответствующие обработчики контекста поддерживают это.
 
 ## Обработчики типов
 
-Обработчики типов отвечают за преобразование ваших .NET‑типов (классов, перечислений и т.д.) в примеры документации. Это особенно полезно для автоматической генерации примеров запросов и ответов на основе ваших моделей данных.
+Обработчики типов отвечают за преобразование ваших .NET‑типов (классов, перечислений и т.д.) в примеры для документации. Это особенно полезно для автоматической генерации примеров запросов и ответов на основе ваших моделей данных.
 
 Эти обработчики настраиваются в `ApiGenerationContext`.
 
@@ -155,7 +178,7 @@ var context = new ApiGenerationContext()
 
 ### JsonContentTypeHandler
 
-`JsonContentTypeHandler` — встроенный обработчик, который генерирует JSON‑примеры, примеры параметров и JSON‑схемы. Он реализует `IExampleBodyTypeHandler`, `IExampleParameterTypeHandler` и `IContentSchemaTypeHandler`.
+`JsonContentTypeHandler` — встроенный обработчик, генерирующий JSON‑примеры, примеры параметров и JSON‑схемы. Он реализует `IExampleBodyTypeHandler`, `IExampleParameterTypeHandler` и `IContentSchemaTypeHandler`.
 
 Его можно настроить с помощью конкретных `JsonSerializerOptions` или `IJsonTypeInfoResolver`, чтобы соответствовать логике сериализации вашего приложения.
 
@@ -173,7 +196,7 @@ context.ContentSchemaTypeHandler = jsonHandler;
 
 ### Пользовательские обработчики типов
 
-Вы можете реализовать собственные обработчики для поддержки других форматов (например, XML) или для настройки генерации примеров.
+Вы можете реализовать собственные обработчики для поддержки других форматов (например, XML) или для кастомизации генерации примеров.
 
 #### IExampleBodyTypeHandler
 
@@ -184,7 +207,7 @@ public class XmlExampleTypeHandler : IExampleBodyTypeHandler
 {
     public BodyExampleResult? GetBodyExampleForType(Type type)
     {
-        // Generate XML string for the type
+        // Генерировать XML‑строку для типа
         string xmlContent = MyXmlGenerator.Generate(type);
 
         return new BodyExampleResult(xmlContent, "xml");
@@ -225,7 +248,7 @@ public class CustomParameterHandler : IExampleParameterTypeHandler
 
 ### OpenApiExporter
 
-Экспортёр по умолчанию — `OpenApiExporter`, который генерирует JSON‑файл в соответствии со [Спецификацией OpenAPI 3.0.0](https://spec.openapis.org/oas/v3.0.0).
+Стандартный экспортер — `OpenApiExporter`, который генерирует JSON‑файл в соответствии со [спецификацией OpenAPI 3.0.0](https://spec.openapis.org/oas/v3.0.0).
 
 ```csharp
 new OpenApiExporter()
@@ -247,9 +270,20 @@ new OpenApiExporter()
 }
 ```
 
-### Создание собственного экспортёра
+### LlmsApiExporter
 
-Вы можете создать собственный экспортёр, реализовав интерфейс `IApiDocumentationExporter`. Это позволит выводить документацию в форматах, таких как Markdown, HTML, коллекция Postman или любой другой пользовательский формат.
+`LlmsApiExporter` генерирует простой текстовый документ в стиле [llms.txt](https://llmstxt.org/), предназначенный для чтения языковыми моделями. Вы можете задать `Hostname`, используемый в примерах, а также `HeaderText` и `FooterText`, которые будут записаны в начале и в конце документа:
+
+```csharp
+new LlmsApiExporter(
+    hostname: "https://api.example.com",
+    headerText: "Public API of the Example service.",
+    footerText: "Contact support@example.com for an API key.")
+```
+
+### Создание собственного экспортера
+
+Вы можете создать собственный экспортер, реализовав интерфейс `IApiDocumentationExporter`. Это позволит выводить документацию в форматах, таких как Markdown, HTML, коллекция Postman или любой другой пользовательский формат.
 
 Интерфейс требует реализации единственного метода: `ExportDocumentationContent`.
 
@@ -261,7 +295,7 @@ public class MyCustomExporter : IApiDocumentationExporter
 {
     public HttpContent ExportDocumentationContent(ApiDocumentation documentation)
     {
-        // 1. Process the documentation object
+        // 1. Обработать объект документации
         var sb = new StringBuilder();
         sb.AppendLine($"# {documentation.ApplicationName}");
 
@@ -271,7 +305,7 @@ public class MyCustomExporter : IApiDocumentationExporter
             sb.AppendLine(endpoint.Description);
         }
 
-        // 2. Return the content as an HttpContent
+        // 2. Вернуть содержимое как HttpContent
         return new StringContent(sb.ToString(), Encoding.UTF8, "text/markdown");
     }
 }
@@ -329,4 +363,4 @@ class MyController
 }
 ```
 
-В этом примере обращение к `/api/docs` будет отдавать сгенерированную документацию для API «My application», описывающую эндпоинт `GET /` и его параметр `name`.
+В этом примере обращение к `/api/docs` будет обслуживать сгенерированную документацию для API «My application», описывая конечную точку `GET /` и её параметр `name`.

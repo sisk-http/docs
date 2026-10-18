@@ -4,20 +4,18 @@ linkTitle: "Протокол контекста модели (MCP)"
 weight: 10
 aliases:
   - "/docs/ru/extensions/mcp.html"
-sourceHash: "2d6e0f56db05778d"
+sourceHash: "3717a557d9a4ea01"
 ---
 
-Можно создавать приложения, которые предоставляют контекст моделям‑агентам, используя большие языковые модели (LLM), с помощью пакета [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/):
+Можно создавать приложения, которые предоставляют контекст моделям‑агентам, использующим большие языковые модели (LLM), с помощью пакета [Sisk.ModelContextProtocol](https://www.nuget.org/packages/Sisk.ModelContextProtocol/) :
 
-```bash
-dotnet add package Sisk.ModelContextProtocol
-```
+    dotnet add package Sisk.ModelContextProtocol --prerelease
 
-Этот пакет предоставляет полезные классы и методы для построения MCP‑серверов, работающих по протоколу [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http). Текущая реализация поддерживает инструменты версии протокола `2025-06-18`.
+Этот пакет предоставляет полезные классы и методы для построения MCP‑серверов, работающих по протоколу [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), поддерживая одиночные запрос‑ответ сообщения. Начиная с версии 1.7.0‑rc1 он поддерживает безсостояние запросов версии протокола `2026-07-28` и сохраняет устаревший процесс инициализации для клиентов, использующих версии `2025-11-25`, `2025-06-18` и `2025-03-26`. Поддерживаются инструменты и навыки.
 
 > [!NOTE]
-> 
-> Прежде чем начать, обратите внимание, что этот пакет находится в разработке и может вести себя не в соответствии со спецификацией. Прочитайте [детали пакета](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol), чтобы узнать, что находится в разработке и что пока не работает.
+>
+> Прежде чем начать, обратите внимание, что этот пакет находится в разработке и может вести себя не в соответствии со спецификацией. Прочитайте [подробности пакета](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol), чтобы узнать, что уже реализовано, а что ещё не работает.
 
 ## Начало работы с MCP
 
@@ -96,7 +94,7 @@ static void Main(string[] args)
 }
 ```
 
-Точка входа должна принимать как `GET`, так и `POST` запросы, поэтому `MapAny` — самое простое сопоставление маршрута. `HandleMcpRequestAsync` возвращает [HttpResponse](/api/Sisk.Core.Http.HttpResponse), и ваш маршрут должен вернуть его. Если нужны несколько провайдеров в одном приложении, пропустите синглтон и вызывайте [McpProvider.HandleRequestAsync](/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync) напрямую из каждого маршрута:
+Точка доступа должна принимать как `GET`, так и `POST` запросы, поэтому `MapAny` — самое простое сопоставление маршрута. `HandleMcpRequestAsync` возвращает [HttpResponse](/api/Sisk.Core.Http.HttpResponse), и ваш маршрут должен вернуть его. Если нужны несколько провайдеров в одном приложении, пропустите синглтон и вызывайте [McpProvider.HandleRequestAsync](/api/Sisk.ModelContextProtocol.McpProvider.HandleRequestAsync) напрямую из каждого маршрута:
 
 ```csharp
 var mathProvider = new McpProvider("math-server", "Mathematics server", new Version(1, 0));
@@ -155,7 +153,7 @@ JsonSchema.CreateObjectSchema(
 
 ## Обработка вызовов функций
 
-Функция, определённая в параметре `executionHandler` класса [McpTool](/api/Sisk.ModelContextProtocol.McpTool), получает `JsonObject`, содержащий аргументы вызова, которые можно читать удобно:
+Функция, определённая в параметре `executionHandler` класса [McpTool](/api/Sisk.ModelContextProtocol.McpTool), предоставляет JsonObject, содержащий аргументы вызова, которые можно удобно читать:
 
 ```csharp
 mcp.Tools.Add(new McpTool(
@@ -177,19 +175,19 @@ mcp.Tools.Add(new McpTool(
         requiredProperties: ["action_name"]),
     executionHandler: async (McpToolContext context) =>
     {
-        // read action name. will throw if null or not a explicit string
+        // читаем имя действия. будет выброшено исключение, если значение null или не является строкой
         string actionName = context.Arguments["action_name"].GetString();
         
-        // action_data is defined as non-required, so it may be null here
+        // action_data объявлен как необязательный, поэтому здесь может быть null
         string? actionData = context.Arguments["action_data"].MaybeNull()?.GetString();
         
-        // Handle the browser action based on the actionName
+        // Обрабатываем действие браузера на основе actionName
         return await Task.FromResult(
             McpToolResult.CreateText($"Performed browser action: {actionName}"));
     }));
 ```
 
-Аргументы инструмента проверяются по схеме до выполнения вашего обработчика. Если проверка не проходит, провайдер возвращает ошибочный результат клиенту MCP и не вызывает обработчик инструмента.
+Аргументы инструмента проверяются по схеме до выполнения вашего обработчика. Если проверка не проходит, провайдер возвращает клиенту MCP ошибку и не вызывает обработчик инструмента.
 
 ## Результаты функций
 
@@ -199,7 +197,7 @@ mcp.Tools.Add(new McpTool(
 - [CreateImage(ReadOnlySpan<byte>, string)](/api/Sisk.ModelContextProtocol.McpToolResult.CreateImage): создаёт изображение‑ответ для клиента MCP.
 - [CreateText(string)](/api/Sisk.ModelContextProtocol.McpToolResult.CreateText): создаёт текстовый ответ (по умолчанию) для клиента MCP.
 
-Кроме того, можно объединять несколько разных содержимых в один JSON‑ответ инструмента:
+Кроме того, можно объединить несколько разных типов содержимого в один JSON‑ответ инструмента:
 
 ```csharp
 mcp.Tools.Add(new McpTool(
@@ -217,12 +215,33 @@ mcp.Tools.Add(new McpTool(
     }));
 ```
 
-Провайдер в текущей версии обрабатывает инициализацию, `tools/list`, `tools/call`, `ping` и `notifications/*`. Неподдерживаемые методы JSON‑RPC возвращают ошибочный ответ JSON‑RPC.
+В данный момент провайдер обрабатывает методы `server/discover`, устаревшие `initialize` и `ping`, `tools/list`, `tools/call`, `skills/list`, `skills/get`, `resources/list`, `resources/read` и уведомления. Неподдерживаемые методы JSON‑RPC возвращают ошибку JSON‑RPC.
 
-## Продолжающаяся работа
+## Публикация навыков
 
-Протокол контекста модели — это протокол коммуникации для моделей‑агентов и приложений, предоставляющих им контент. Это новый протокол, поэтому его спецификация часто обновляется: появляются устаревания, новые возможности и несовместимые изменения.
+MCP‑провайдер также может публиковать [Agent Skills](https://github.com/modelcontextprotocol/ext-skills) через расширение `io.modelcontextprotocol/skills`. Добавьте объекты [McpSkill](/api/Sisk.ModelContextProtocol.McpSkill) в [McpProvider.Skills](/api/Sisk.ModelContextProtocol.McpProvider.Skills) до того, как провайдер начнёт обрабатывать запросы:
 
-Важно понять, какие задачи решает [Model Context Protocol](https://modelcontextprotocol.io/docs/ru/getting-started/intro), прежде чем начинать создавать агентные приложения.
+```csharp
+mcp.Skills.Add(new McpSkill(
+    path: "acme/refunds",
+    frontmatter: new JsonObject
+    {
+        ["name"] = "refunds",
+        ["description"] = "Follow the refund workflow."
+    },
+    body: "# Refunds\nRead references/policy.md before using the refund tools.",
+    files: new Dictionary<string, byte[]>
+    {
+        ["references/policy.md"] = File.ReadAllBytes("skills/refunds/references/policy.md")
+    }));
+```
 
-Также ознакомьтесь со спецификацией пакета [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol), чтобы понять его прогресс, статус и возможности использования.
+`McpSkill` генерирует файл `SKILL.md` из frontmatter и тела Markdown. Последний сегмент `path` должен совпадать с полем `name` в frontmatter. Файлы навыка копируются при его создании и больше не читаются с диска провайдером. Клиенты получают список и читают навыки через `skills/list`, `skills/get` и `resources/read`, используя версию протокола `2026-07-28`. См. [подробности пакета](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol) для ограничений и правил валидации.
+
+## Дальнейшая работа
+
+Протокол контекста модели — это коммуникационный протокол для моделей‑агентов и приложений, предоставляющих им контент. Это новый протокол, поэтому его спецификация часто обновляется: появляются устаревания, новые возможности и несовместимые изменения.
+
+Важно понять, какие задачи решает [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro), прежде чем начинать создавать агентные приложения.
+
+Также ознакомьтесь со спецификацией пакета [Sisk.ModelContextProtocol](https://github.com/sisk-http/core/tree/main/extensions/Sisk.ModelContextProtocol), чтобы понять его текущее состояние, прогресс и возможности использования.

@@ -1,60 +1,63 @@
 ---
-title: "Autenticação Básica"
-linkTitle: "Autenticação básica"
-weight: 40
+title: "Autenticação Básica (descontinuada)"
+linkTitle: "Autenticação básica (descontinuada)"
+weight: 90
 aliases:
   - "/docs/pt-br/extensions/basic-auth.html"
-sourceHash: "6b7b2e80bf33148a"
+sourceHash: "141b16df6b0479e6"
 ---
 
-O pacote de Autenticação Básica adiciona um manipulador de solicitações capaz de lidar com o esquema de autenticação básica em seu aplicativo Sisk com muito pouca configuração e esforço.
-A autenticação HTTP básica é uma forma minimalista de autenticar solicitações por um ID de usuário e senha, onde a sessão é controlada exclusivamente pelo cliente e não há tokens de autenticação ou acesso.
+> [!CAUTION]
+> **Descontinuado, não use.** O pacote Sisk.BasicAuth não é mais mantido e está obsoleto no NuGet, sem pacote substituto. Seu `BasicAuthenticateRequestHandler` não decodifica as credenciais Base64 enviadas por clientes HTTP padrão, portanto as solicitações autenticadas são rejeitadas. Implemente a autenticação básica com seu próprio [request handler](/docs/fundamentals/request-handlers) que lê [HttpHeaderCollection.Authorization](/api/Sisk.Core.Entity.HttpHeaderCollection.Authorization) em vez disso. Esta página é mantida apenas como referência histórica.
+
+O pacote Basic Auth adiciona um request handler capaz de lidar com o esquema de autenticação básica em sua aplicação Sisk com muito pouca configuração e esforço.  
+A autenticação HTTP básica é uma forma mínima de entrada para autenticar solicitações por um ID de usuário e senha, onde a sessão é controlada exclusivamente pelo cliente e não há tokens de autenticação ou acesso.
 
 ![Autenticação Básica](/assets/img/basic-auth.svg)
 
-Leia mais sobre o esquema de autenticação básica na [especificação MDN](https://developer.mozilla.org/pt-BR/docs/pt-br/Web/HTTP/Authentication).
+Read more about the Basic authentication scheme in the [MDN specification](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Authentication).
 
-## Instalando
+## Instalação
 
 Para começar, instale o pacote Sisk.BasicAuth em seu projeto:
 
     > dotnet add package Sisk.BasicAuth
 
-Você pode ver mais maneiras de instalá-lo em seu projeto no [repositório Nuget](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0).
+Você pode ver mais formas de instalá-lo em seu projeto no [Nuget repository](https://www.nuget.org/packages/Sisk.BasicAuth/0.15.0).
 
 ## Criando seu manipulador de autenticação
 
 Você pode controlar o esquema de autenticação para um módulo inteiro ou para rotas individuais. Para isso, vamos primeiro escrever nosso primeiro manipulador de autenticação básica.
 
-No exemplo abaixo, uma conexão é feita com o banco de dados, verifica se o usuário existe e se a senha é válida, e após isso, armazena o usuário na bolsa de contexto.
+No exemplo abaixo, uma conexão é feita ao banco de dados, verifica‑se se o usuário existe e se a senha é válida e, depois disso, o usuário é armazenado no *context bag*.
 
 ```cs
 public class UserAuthHandler : BasicAuthenticateRequestHandler
 {
     public UserAuthHandler() : base()
     {
-        Realm = "Para entrar nesta página, por favor, informe suas credenciais.";
+        Realm = "To enter this page, please, inform your credentials.";
     }
 
     public override HttpResponse? OnValidating(BasicAuthenticationCredentials credentials, HttpContext context)
     {
         DbContext db = new DbContext();
 
-        // nesse caso, estamos usando o e-mail como o campo de ID do usuário, então vamos
-        // procurar por um usuário usando seu e-mail.
+        // neste caso, estamos usando o email como campo de ID do usuário, então
+        // vamos procurar um usuário usando seu email.
         User? user = db.Users.FirstOrDefault(u => u.Email == credentials.UserId);
         if (user == null)
         {
-            return base.CreateUnauthorizedResponse("Desculpe! Nenhum usuário foi encontrado por este e-mail.");
+            return base.CreateUnauthorizedResponse("Sorry! No user was found by this email.");
         }
 
-        // valida que a senha das credenciais é válida para este usuário.
+        // valida se a senha das credenciais é válida para este usuário.
         if (!user.ValidatePassword(credentials.Password))
         {
-            return base.CreateUnauthorizedResponse("Credenciais inválidas.");
+            return base.CreateUnauthorizedResponse("Invalid credentials.");
         }
 
-        // adiciona o usuário conectado ao contexto HTTP
+        // adiciona o usuário autenticado ao contexto http
         // e continua a execução
         context.Bag.Add("loggedUser", user);
         return null;
@@ -62,7 +65,7 @@ public class UserAuthHandler : BasicAuthenticateRequestHandler
 }
 ```
 
-Então, basta associar este manipulador de solicitação com nossa rota ou classe.
+Então, basta associar esse request handler à nossa rota ou classe.
 
 ```cs
 public class UsersController
@@ -72,7 +75,7 @@ public class UsersController
     public string Index(HttpRequest request)
     {
         User loggedUser = request.Bag.Get<User>();
-        return $"Olá, {loggedUser.Name}!";
+        return $"Hello, {loggedUser.Name}!";
     }
 }
 ```
@@ -84,7 +87,7 @@ public class UsersController : RouterModule
 {
     public ClientModule()
     {
-        // todas as rotas dentro desta classe serão manipuladas por
+        // todas as rotas dentro desta classe serão tratadas por
         // UserAuthHandler.
         base.HasRequestHandler(new UserAuthHandler());
     }
@@ -93,15 +96,15 @@ public class UsersController : RouterModule
     public string Index(HttpRequest request)
     {
         User loggedUser = request.Bag.Get<User>();
-        return $"Olá, {loggedUser.Name}!";
+        return $"Hello, {loggedUser.Name}!";
     }
 }
 ```
 
 ## Observações
 
-A responsabilidade principal da autenticação básica é realizada no lado do cliente. Armazenamento, controle de cache e criptografia são todos tratados localmente no cliente. O servidor apenas recebe as credenciais e valida se o acesso é permitido ou não.
+A responsabilidade principal da autenticação básica é executada no lado do cliente. Armazenamento, controle de cache e criptografia são todos tratados localmente no cliente. O servidor apenas recebe as credenciais e valida se o acesso é permitido ou não.
 
-Observe que este método não é um dos mais seguros, pois coloca uma grande responsabilidade no cliente, que pode ser difícil de rastrear e manter a segurança de suas credenciais. Além disso, é crucial que as senhas sejam transmitidas em um contexto de conexão segura (SSL), pois elas não têm criptografia inerente. Uma breve interceptação nos cabeçalhos de uma solicitação pode expor as credenciais de acesso do seu usuário.
+Observe que este método não é dos mais seguros porque coloca uma responsabilidade significativa no cliente, que pode ser difícil de rastrear e manter a segurança de suas credenciais. Além disso, é crucial que as senhas sejam transmitidas em um contexto de conexão segura (SSL), pois não possuem criptografia inerente. Uma breve interceptação nos cabeçalhos de uma requisição pode expor as credenciais de acesso do seu usuário.
 
-Opte por soluções de autenticação mais robustas para aplicativos em produção e evite usar muitos componentes prontos, pois eles podem não se adaptar às necessidades do seu projeto e acabar expô-lo a riscos de segurança.
+Opte por soluções de autenticação mais robustas para aplicações em produção e evite usar muitos componentes prontos, pois eles podem não se adaptar às necessidades do seu projeto e acabar expondo‑o a riscos de segurança.

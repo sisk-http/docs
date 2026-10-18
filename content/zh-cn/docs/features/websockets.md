@@ -1,21 +1,22 @@
 ---
 title: "Web 套接字"
-linkTitle: "Web套接字"
 weight: 30
 aliases:
   - "/docs/cn/features/websockets.html"
-sourceHash: "cef36acaab7b825b"
+sourceHash: "f2d84b7f4950e44a"
 ---
 
 Sisk 也支持 Web 套接字，例如接收和发送消息给客户端。
 
-此功能在大多数浏览器中运行良好，但在 Sisk 中仍属实验性。若您发现任何错误，请在 GitHub 上报告。
+此功能在大多数浏览器中运行良好，但在 Sisk 中仍属实验性。若发现任何错误，请在 GitHub 上报告。
 
 ## 接收消息
 
 WebSocket 消息按顺序接收，排队等待 `ReceiveMessageAsync` 处理。超时、操作被取消或客户端断开时，此方法不返回消息。
 
-一次只能进行一次读或写操作，因此在使用 `ReceiveMessageAsync` 等待消息时，无法向已连接的客户端写入数据。
+接收消息的最大大小为 [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength)，自 Sisk 1.7 起默认 100 MB。当客户端发送更大的消息时，连接会以 `MessageTooBig` 状态关闭，`ReceiveMessageAsync` 不返回消息。
+
+一次只能进行一次读写操作，因此在使用 `ReceiveMessageAsync` 等待消息时，无法向已连接的客户端写入数据。
 
 ```cs
 router.MapGet("/connect", async (HttpRequest req) =>
@@ -80,7 +81,7 @@ askAge:
 
 ## Ping 策略
 
-类似于 Server Side Events 中的 ping 策略，您也可以配置 ping 策略，以在连接空闲时保持 TCP 连接打开。
+类似于 Server Side Events 中的 ping 策略，你也可以配置 ping 策略，以在连接空闲时保持 TCP 连接打开。
 
 ```cs
 ws.PingPolicy.Start(
@@ -90,7 +91,7 @@ ws.PingPolicy.Start(
 
 ## 托管连接
 
-接受 WebSocket 时，您可以提供标识符。已标识的套接字会注册到 [HttpServer.WebSockets](/api/Sisk.Core.Http.HttpServer.WebSockets)，从而使服务器能够在接受它们的路由之外查找活动连接。
+接受 WebSocket 时，你可以提供一个标识符。带标识的套接字会注册到 [HttpServer.WebSockets](/api/Sisk.Core.Http.HttpServer.WebSockets)，从而使服务器能够在接受它们的路由之外查找活动连接。
 
 ```cs
 router.MapGet("/connect/<userId>", async (HttpRequest req) =>
@@ -113,7 +114,7 @@ router.MapGet("/connect/<userId>", async (HttpRequest req) =>
 });
 ```
 
-在应用程序的其他部分，可通过标识符或谓词查询该集合：
+在应用的其他部分，可以通过标识符或谓词查询该集合：
 
 ```cs
 HttpWebSocket? socket = server.WebSockets.GetByIdentifier("user:42");

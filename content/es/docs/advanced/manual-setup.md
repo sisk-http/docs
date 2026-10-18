@@ -4,12 +4,12 @@ linkTitle: "Configuración manual"
 weight: 10
 aliases:
   - "/docs/es/advanced/manual-setup.html"
-sourceHash: "5beab76d9614d79e"
+sourceHash: "da8290825816a1da"
 ---
 
-Utilice la configuración manual cuando necesite ensamblar los componentes del servidor usted mismo, como cuando un proceso debe exponer varios hosts, puertos, routers o una configuración de servidor personalizada. Para la mayoría de las aplicaciones, la API del constructor es más corta y debe ser preferida. La configuración manual es útil cuando desea control directo sobre los cuatro componentes principales: un `Router`, uno o más objetos `ListeningHost`, una `HttpServerConfiguration` y el `HttpServer` final.
+Utilice la configuración manual cuando necesite ensamblar los componentes del servidor usted mismo, por ejemplo cuando un proceso debe exponer varios hosts, puertos, routers o una configuración de servidor personalizada. Para la mayoría de las aplicaciones, la API del constructor es más corta y debe preferirse. La configuración manual es útil cuando desea un control directo sobre los cuatro componentes principales: un `Router`, uno o más objetos `ListeningHost`, una `HttpServerConfiguration` y el `HttpServer` final.
 
-Primero, necesitamos entender el concepto de solicitud/respuesta. Es bastante simple: por cada solicitud, debe haber una respuesta. Sisk sigue también este principio. Creemos un método que responda con un mensaje "Hello, World!" en HTML, especificando el código de estado y los encabezados.
+Primero, debemos entender el concepto de solicitud/respuesta. Es bastante simple: por cada solicitud debe haber una respuesta. Sisk también sigue este principio. Creemos un método que responda con un mensaje "Hello, World!" en HTML, especificando el código de estado y los encabezados.
 
 ```csharp
 // Program.cs
@@ -38,14 +38,14 @@ El siguiente paso es asociar este método con una ruta HTTP.
 
 ## Enrutadores
 
-Los enrutadores son abstracciones de rutas de solicitud y sirven como puente entre solicitudes y respuestas para el servicio. Los enrutadores gestionan rutas del servicio, funciones y errores.
+Los enrutadores son abstracciones de rutas de solicitud y sirven como puente entre las solicitudes y respuestas del servicio. Los enrutadores gestionan rutas del servicio, funciones y errores.
 
 Un enrutador puede tener varias rutas, y cada ruta puede realizar diferentes operaciones en esa ruta, como ejecutar una función, servir una página o proporcionar un recurso del servidor.
 
 Creemos nuestro primer enrutador y asociemos nuestro método `IndexPage` con la ruta de índice.
 
 ```csharp
-Router mainRouter = new Router;
+Router mainRouter = new Router();
 
 mainRouter.MapGet("/", IndexPage);
 ```
@@ -77,15 +77,15 @@ La configuración del servidor es responsable de la mayor parte del comportamien
 
 ```csharp
 HttpServerConfiguration config = new HttpServerConfiguration();
-config.ListeningHosts.Add(myHost); // Agregar nuestro ListeningHost a esta configuración del servidor
+config.ListeningHosts.Add(myHost); // Add our ListeningHost to this server configuration
 ```
 
 Opciones comunes de configuración del servidor:
 
-| Propiedad | Predeterminado | Usar cuando | Notas |
+| Propiedad | Predeterminado | Cuándo usar | Notas |
 | --- | --- | --- | --- |
-| [RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) | `RequestListenAction.Accept` | El servicio debe rechazar solicitudes no locales a menos que provengan de un proxy inverso confiable. | Establézcalo en `Drop` solo cuando la topología de despliegue sea clara. |
-| [IncludeRequestIdHeader](/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader) | `false` | Los clientes o proxies necesitan el ID de solicitud de Sisk en el encabezado de respuesta `X-Request-Id`. | Combínelo con registros que incluyan `HttpRequest.RequestId`. |
+| [RemoteRequestsAction](/api/Sisk.Core.Http.HttpServerConfiguration.RemoteRequestsAction) | `RequestListenAction.Accept` | El servicio debe rechazar solicitudes no locales a menos que provengan de un proxy inverso de confianza. | Establézcalo en `Drop` solo cuando la topología de despliegue sea clara. |
+| [IncludeRequestIdHeader](/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader) | `false` | Los clientes o proxies necesitan el id de solicitud de Sisk en el encabezado de respuesta `X-Request-Id`. | Combínelo con registros que incluyan `HttpRequest.RequestId`. |
 | [IdleConnectionTimeout](/api/Sisk.Core.Http.HttpServerConfiguration.IdleConnectionTimeout) | `120` seconds | Las conexiones keep-alive inactivas deben cerrarse tarde o temprano. | Esto lo aplica el motor HTTP. |
 | [NormalizeHeadersEncodings](/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings) | `false` | Recibe encabezados con una discordancia de codificación. | Esto tiene un costo de procesamiento; déjelo deshabilitado a menos que sea necesario. |
 | [SendSiskHeader](/api/Sisk.Core.Http.HttpServerConfiguration.SendSiskHeader) | `true` | Desea ocultar o exponer el encabezado `X-Powered-By` de Sisk. | Desactívelo para políticas de encabezados de producción más estrictas. |
@@ -95,15 +95,15 @@ Opciones comunes de configuración del servidor:
 | [ConvertIAsyncEnumerableIntoEnumerable](/api/Sisk.Core.Http.HttpServerConfiguration.ConvertIAsyncEnumerableIntoEnumerable) | `true` | Los manejadores de valores deben recibir enumerables asíncronos como valores enumerables bloqueantes. | Desactívelo cuando implemente su propio manejo de flujos asíncronos. |
 | [KeepAlive](/api/Sisk.Core.Http.HttpServerConfiguration.KeepAlive) | `true` | Las conexiones deben permanecer reutilizables después de las respuestas. | Desactívelo para clientes o intermediarios que no manejan bien las conexiones persistentes. |
 | [ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash) | `false` | Las rutas GET deben redirigir a una URL con barra diagonal final. | Se aplica solo a rutas que no son expresiones regulares. |
-| [MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) | `0` | Los cuerpos de solicitud necesitan un límite de tamaño. | `0` significa ilimitado hasta que se alcancen los límites del framework o de la memoria. |
+| [MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength) | `100 MB` | Los cuerpos de solicitud o mensajes WebSocket necesitan un límite de tamaño diferente. | El valor predeterminado era `0` (ilimitado) antes de Sisk 1.7. Establézcalo en `0` para eliminar el límite. |
 | [EnableAutomaticResponseCompression](/api/Sisk.Core.Http.HttpServerConfiguration.EnableAutomaticResponseCompression) | `false` | Las respuestas deben comprimirse automáticamente cuando el cliente lo soporta. | Las respuestas `CompressedContent` existentes no se comprimen de nuevo. |
 
-A continuación, podemos crear nuestro servidor HTTP:
+Ahora, podemos crear nuestro servidor HTTP:
 
 ```csharp
 HttpServer server = new HttpServer(config);
-server.Start();    // Inicia el servidor
-Console.ReadKey(); // Evita que la aplicación salga
+server.Start();    // Starts the server
+Console.ReadKey(); // Prevents the application from exiting
 ```
 
 Ahora podemos compilar nuestro ejecutable y ejecutar nuestro servidor HTTP con el comando:

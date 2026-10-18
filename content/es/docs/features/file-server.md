@@ -4,23 +4,23 @@ linkTitle: "Servidor de archivos"
 weight: 80
 aliases:
   - "/docs/es/features/file-server.html"
-sourceHash: "ecb5bc7dc9bb5964"
+sourceHash: "05b61cbe59a0e2a7"
 ---
 
-Sisk proporciona el espacio de nombres `Sisk.Http.FileSystem`, que contiene herramientas para servir archivos estáticos, listado de directorios y conversión de archivos. Esta característica le permite servir archivos desde un directorio local, con soporte para solicitudes de rango (transmisión de audio/video) y procesamiento personalizado de archivos.
+Sisk proporciona el espacio de nombres `Sisk.Http.FileSystem`, que contiene herramientas para servir archivos estáticos, listar directorios y convertir archivos. Esta característica le permite servir archivos desde un directorio local, con soporte para solicitudes de rango (transmisión de audio/video) y procesamiento de archivos personalizado.
 
 ## Servir archivos estáticos
 
-La forma más sencilla de servir archivos estáticos es [Router.MapFileSystem](/api/Sisk.Core.Routing.Router.MapFileSystem). Este método asigna un prefijo de URL a un directorio en el disco.
+La forma más sencilla de servir archivos estáticos es [Router.MapFileSystem](/api/Sisk.Core.Routing.Router.MapFileSystem). Este método asigna un prefijo de URL a un directorio en disco.
 
 ```cs
 using Sisk.Core.Http;
 using Sisk.Core.Http.FileSystem;
 
-// maps the root of the server to the current directory
+// asigna la raíz del servidor al directorio actual
 mainRouter.MapFileSystem("/", Directory.GetCurrentDirectory());
 
-// maps /assets to the "public/assets" folder
+// asigna /assets a la carpeta "public/assets"
 mainRouter.MapFileSystem(
     "/assets",
     Path.Combine(Directory.GetCurrentDirectory(), "public", "assets"));
@@ -28,7 +28,9 @@ mainRouter.MapFileSystem(
 
 Cuando una solicitud coincide con el prefijo de ruta, el `HttpFileServerHandler` buscará un archivo en el directorio especificado. Si lo encuentra, servirá el archivo; de lo contrario, devolverá una respuesta 404 (o 403 si se niega el acceso).
 
-`HttpFileServer.CreateServingRoute` sigue estando disponible cuando necesita crear un objeto `Route` explícitamente, pero `MapFileSystem` es la opción más directa para el código de la aplicación.
+`HttpFileServer.CreateServingRoute` sigue disponible cuando necesita crear un objeto `Route` explícitamente, pero `MapFileSystem` es la opción más directa para el código de la aplicación.
+
+Ambos métodos crean una [PrefixRoute](/api/Sisk.Core.Routing.PrefixRoute) (una ruta regex antes de Sisk 1.7), que es una [ruta dinámica](/docs/fundamentals/routing#matching-precedence). Las rutas estáticas siempre se prueban antes, por lo que un servidor de archivos asignado a `/` funciona como alternativa para las rutas que sus otras rutas no manejan. Las rutas del servidor de archivos no se ven afectadas por [HttpServerConfiguration.ForceTrailingSlash](/api/Sisk.Core.Http.HttpServerConfiguration.ForceTrailingSlash).
 
 ## HttpFileServerHandler
 
@@ -37,19 +39,19 @@ Para tener más control sobre cómo se sirven los archivos, puede instanciar y c
 ```cs
 var fileHandler = new HttpFileServerHandler("/var/www/html");
 
-// enable directory listing (disabled by default)
+// habilita el listado de directorios (deshabilitado por defecto)
 fileHandler.AllowDirectoryListing = true;
 
-// set a custom route prefix (this will be trimmed from the request path)
+// establece un prefijo de ruta personalizado (esto se recortará del camino de la solicitud)
 fileHandler.RoutePrefix = "/public";
 
-// register the handler under /public
+// registra el manejador bajo /public
 mainRouter.MapFileSystem("/public", fileHandler);
 ```
 
 ### Configuración
 
-| Property | Description |
+| Propiedad | Descripción |
 |---|---|
 | `RootDirectoryPath` | La ruta absoluta o relativa al directorio raíz desde el cual se sirven los archivos. |
 | `RoutePrefix` | El prefijo de ruta que se recortará del camino de la solicitud al resolver archivos. El valor predeterminado es `/`. |
@@ -58,7 +60,7 @@ mainRouter.MapFileSystem("/public", fileHandler);
 
 ## Listado de Directorios
 
-Cuando `AllowDirectoryListing` está habilitado y el usuario solicita una ruta de directorio, Sisk generará una página HTML que enumera el contenido de ese directorio.
+Cuando `AllowDirectoryListing` está habilitado y el usuario solicita una ruta de directorio, Sisk generará una página HTML que lista el contenido de ese directorio.
 
 El listado de directorios incluye:
 - Navegación al directorio padre (`..`).
@@ -67,9 +69,9 @@ El listado de directorios incluye:
 
 ## Convertidores de Archivos
 
-Los convertidores de archivos le permiten interceptar tipos de archivo específicos y manejarlos de manera diferente. Por ejemplo, podría querer transcodificar una imagen, comprimir un archivo al vuelo, o servir un archivo usando contenido parcial (solicitudes de rango).
+Los convertidores de archivos le permiten interceptar tipos de archivo específicos y manejarlos de forma diferente. Por ejemplo, podría querer transcodificar una imagen, comprimir un archivo al vuelo, o servir un archivo usando contenido parcial (solicitudes de rango).
 
-Sisk incluye dos convertidores incorporados para transmisión de medios:
+Sisk incluye dos convertidores integrados para transmisión de medios:
 - `HttpFileAudioConverter`: Maneja `.mp3`, `.ogg`, `.wav`, `.flac`, `.ogv`.
 - `HttpFileVideoConverter`: Maneja `.webm`, `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.wmv`, `.mov`, `.mp4`.
 
@@ -77,7 +79,7 @@ Estos convertidores habilitan el soporte para **solicitudes de rango HTTP**, per
 
 ### Crear un convertidor personalizado
 
-Para crear un convertidor de archivo personalizado, herede de `HttpFileServerFileConverter` e implemente `CanConvert` y `Convert`.
+Para crear un convertidor de archivos personalizado, herede de `HttpFileServerFileConverter` e implemente `CanConvert` y `Convert`.
 
 ```cs
 using Sisk.Core.Http;
@@ -87,7 +89,7 @@ public class MyTextConverter : HttpFileServerFileConverter
 {
     public override bool CanConvert(FileInfo file)
     {
-        // apply only to .txt files
+        // aplicar solo a archivos .txt
         return file.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -95,7 +97,7 @@ public class MyTextConverter : HttpFileServerFileConverter
     {
         string content = File.ReadAllText(file.FullName);
         
-        // uppercase all text content
+        // convertir todo el contenido de texto a mayúsculas
         return new HttpResponse(200)
         {
             Content = new StringContent(content.ToUpper())

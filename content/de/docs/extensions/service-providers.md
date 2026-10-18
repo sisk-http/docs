@@ -1,15 +1,14 @@
 ---
-title: "Diensteanbieter"
-linkTitle: "Dienstanbieter"
+title: "Dienstanbieter"
 weight: 50
 aliases:
   - "/docs/de/extensions/service-providers.html"
-sourceHash: "7e323650505ac40b"
+sourceHash: "2c018c3e9754b485"
 ---
 
-Diensteanbieter sind eine Möglichkeit, Ihre Sisk-Anwendung mit einer portablen Konfigurationsdatei auf verschiedene Umgebungen zu übertragen. Diese Funktion ermöglicht es Ihnen, den Serverport, Parameter und andere Optionen ohne Änderung des Anwendungscode für jede Umgebung zu ändern. Dieses Modul hängt von der Sisk-Konstruktionsyntax ab und kann über die Methode `UsePortableConfiguration` konfiguriert werden.
+Service Providers ist eine Möglichkeit, Ihre Sisk-Anwendung in verschiedene Umgebungen zu portieren, indem Sie eine portable Konfigurationsdatei verwenden. Diese Funktion ermöglicht es Ihnen, den Port des Servers, Parameter und andere Optionen zu ändern, ohne den Anwendungscode für jede Umgebung anpassen zu müssen. Dieses Modul hängt von der Sisk‑Bausyntax ab und kann über die UsePortableConfiguration‑Methode konfiguriert werden.
 
-Ein Konfigurationsanbieter wird mit `IConfigurationProvider` implementiert, der einen Konfigurationsleser bereitstellt und jede Implementierung erhalten kann. Standardmäßig bietet Sisk einen JSON-Konfigurationsleser an, es gibt jedoch auch ein Paket für INI-Dateien. Sie können auch Ihren eigenen Konfigurationsanbieter erstellen und ihn mit:
+Ein Konfigurationsanbieter wird mit `IConfigurationProvider` implementiert, das einen Konfigurationsleser bereitstellt und jede Implementierung erhalten kann. Standardmäßig liefert Sisk einen JSON‑Konfigurationsleser, es gibt jedoch auch ein Paket für INI‑Dateien. Sie können auch Ihren eigenen Konfigurationsanbieter erstellen und ihn registrieren mit:
 
 ```csharp
 using var app = HttpServer.CreateBuilder()
@@ -20,9 +19,9 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-Wie bereits erwähnt, ist der Standardanbieter eine JSON-Datei. Standardmäßig wird nach einer Datei mit dem Namen `service-config.json` gesucht, und diese wird im aktuellen Verzeichnis des laufenden Prozesses und nicht im Verzeichnis der ausführbaren Datei gesucht.
+Wie bereits erwähnt, ist der Standardanbieter eine JSON‑Datei. Standardmäßig wird nach der Datei `service-config.json` gesucht, und zwar im aktuellen Verzeichnis des laufenden Prozesses, nicht im Verzeichnis der ausführbaren Datei.
 
-Sie können den Dateinamen sowie das Verzeichnis, in dem Sisk nach der Konfigurationsdatei suchen soll, mit:
+Sie können den Dateinamen sowie den Ort, an dem Sisk nach der Konfigurationsdatei suchen soll, ändern mit:
 
 ```csharp
 using Sisk.Core.Http;
@@ -40,15 +39,15 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-Der obige Code sucht nach der Datei `config.toml` im aktuellen Verzeichnis des laufenden Prozesses. Wenn diese nicht gefunden wird, sucht er dann im Verzeichnis, in dem die ausführbare Datei liegt. Wenn die Datei nicht existiert, wird der Parameter `createIfDontExists` beachtet, der die Datei ohne Inhalt im letzten getesteten Pfad (basierend auf `lookupDirectories`) erstellt, und ein Fehler wird in der Konsole ausgegeben, was die Initialisierung der Anwendung verhindert.
+Der obige Code sucht die Datei `config.toml` im aktuellen Verzeichnis des laufenden Prozesses. Wird sie nicht gefunden, wird anschließend im Verzeichnis der ausführbaren Datei gesucht. Existiert die Datei nicht, wird der Parameter `createIfDontExists` berücksichtigt, die Datei (ohne Inhalt) im zuletzt getesteten Pfad (basierend auf `lookupDirectories`) erstellt, und es wird ein Fehler in der Konsole ausgegeben, der die Initialisierung der Anwendung verhindert.
 
 > [!TIP]
 > 
-> Sie können den Quellcode des INI-Konfigurationslesers und des JSON-Konfigurationslesers betrachten, um zu verstehen, wie ein `IConfigurationProvider` implementiert wird.
+> Sie können sich den Quellcode des INI‑Konfigurationslesers und des JSON‑Konfigurationslesers ansehen, um zu verstehen, wie ein `IConfigurationProvider` implementiert ist.
 
-## Lesen von Konfigurationen aus einer JSON-Datei
+## Lesen von Konfigurationen aus einer JSON‑Datei
 
-Standardmäßig bietet Sisk einen Konfigurationsanbieter, der Konfigurationen aus einer JSON-Datei liest. Diese Datei folgt einer festen Struktur und besteht aus den folgenden Parametern:
+Standardmäßig stellt Sisk einen Konfigurationsanbieter bereit, der Konfigurationen aus einer JSON‑Datei liest. Diese Datei folgt einer festen Struktur und besteht aus den folgenden Parametern:
 
 ```json
 {
@@ -58,14 +57,14 @@ Standardmäßig bietet Sisk einen Konfigurationsanbieter, der Konfigurationen au
         "IncludeRequestIdHeader": true
     },
     "ListeningHost": {
-        "Label": "Meine Sisk-Anwendung",
+        "Label": "My sisk application",
         "Ports": [
             "http://localhost:80/",
-            "https://localhost:443/",  // Konfigurationsdateien unterstützen auch Kommentare
+            "https://localhost:443/",  // Konfigurationsdateien unterstützen ebenfalls Kommentare
         ],
         "CrossOriginResourceSharingPolicy": {
             "AllowOrigin": "*",
-            "AllowOrigins": [ "*" ],   // neu in 0.14
+            "AllowOrigins": [ "*" ],   // new on 0.14
             "AllowMethods": [ "*" ],
             "AllowHeaders": [ "*" ],
             "MaxAge": 3600
@@ -77,7 +76,7 @@ Standardmäßig bietet Sisk einen Konfigurationsanbieter, der Konfigurationen au
 }
 ```
 
-Die aus einer Konfigurationsdatei erstellten Parameter können im Serverkonstruktor abgerufen werden:
+Die aus einer Konfigurationsdatei erzeugten Parameter können im Server‑Konstruktor abgerufen werden:
 
 ```csharp
 using var app = HttpServer.CreateBuilder()
@@ -91,35 +90,35 @@ using var app = HttpServer.CreateBuilder()
     .Build();
 ```
 
-Jeder Konfigurationsleser bietet eine Möglichkeit, die Serverinitialisierungsparameter zu lesen. Einige Eigenschaften sind so konzipiert, dass sie in der Prozessumgebung anstelle der Konfigurationsdatei definiert werden, wie z. B. sensible API-Daten, API-Schlüssel usw.
+Jeder Konfigurationsleser bietet eine Möglichkeit, die Server‑Initialisierungsparameter zu lesen. Einige Eigenschaften sollen in der Prozessumgebung angegeben werden, anstatt in der Konfigurationsdatei definiert zu sein, z. B. sensible API‑Daten, API‑Schlüssel usw.
 
-## Konfigurationsdateistruktur
+## Struktur der Konfigurationsdatei
 
-Die JSON-Konfigurationsdatei besteht aus den folgenden Eigenschaften:
+Die JSON‑Konfigurationsdatei besteht aus den folgenden Eigenschaften:
 
 <table>
     <thead>
         <tr>
             <th>Eigenschaft</th>
-            <th>Pflichtfeld</th>
+            <th>Erforderlich</th>
             <th>Beschreibung</th>
         </tr>
     </thead>
     <tbody>
         <tr>
             <td>Server</td>
-            <td>Erforderlich</td>
+            <td>Required</td>
             <td>Stellt den Server selbst mit seinen Einstellungen dar.</td>
         </tr>
         <tr>
             <td>Server.AccessLogsStream</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>console</code>. Gibt den Ausgabestream für die Zugriffsprotokolle an. Kann ein Dateiname, <code>null</code> oder <code>console</code> sein.</td>
+            <td>Standardmäßig <code>console</code>. Gibt den Ausgabestream für das Zugriffsprotokoll an. Kann ein Dateiname, <code>null</code> oder <code>console</code> sein.</td>
         </tr>
         <tr>
             <td>Server.ErrorsLogsStream</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Gibt den Ausgabestream für die Fehlerprotokolle an. Kann ein Dateiname, <code>null</code> oder <code>console</code> sein.</td>
+            <td>Standardmäßig <code>null</code>. Gibt den Ausgabestream für das Fehlerprotokoll an. Kann ein Dateiname, <code>null</code> oder <code>console</code> sein.</td>
         </tr>
         <tr>
             <td>Server.MaximumContentLength</td>
@@ -127,77 +126,77 @@ Die JSON-Konfigurationsdatei besteht aus den folgenden Eigenschaften:
             <tr>
             <td>Server.MaximumContentLength</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>0</code>. Gibt die maximale Inhaltslänge in Bytes an. Null bedeutet unendlich.</td>
+            <td>Gibt die maximale Inhaltslänge in Bytes an. Null bedeutet unbegrenzt. Wenn das <code>Server</code>-Objekt vorhanden ist und diese Eigenschaft weggelassen wird, ist der Wert <code>0</code> (unbegrenzt), was den Standardwert von 100 MB von <a href="/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength">HttpServerConfiguration.MaximumContentLength</a> überschreibt.</td>
         </tr>
         <tr>
             <td>Server.IncludeRequestIdHeader</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>false</code>. Gibt an, ob der HTTP-Server den <code>X-Request-Id</code>-Header senden soll.</td>
+            <td>Standardmäßig <code>false</code>. Gibt an, ob der HTTP‑Server den Header <code>X-Request-Id</code> senden soll.</td>
         </tr>
         <tr>
             <td>Server.ThrowExceptions</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>true</code>. Gibt an, ob unbehandelte Ausnahmen ausgelöst werden sollen. Auf <code>false</code> setzen, wenn in der Produktion, und auf <code>true</code>, wenn beim Debuggen.</td>
+            <td>Standardmäßig <code>true</code>. Gibt an, ob nicht behandelte Ausnahmen geworfen werden sollen. In der Produktion auf <code>false</code> setzen und beim Debuggen auf <code>true</code>.</td>
         </tr>
         <tr>
             <td>ListeningHost</td>
-            <td>Erforderlich</td>
-            <td>Stellt den Server-Host dar, der zugehört.</td>
+            <td>Required</td>
+            <td>Stellt den Host dar, an dem der Server lauscht.</td>
         </tr>
         <tr>
             <td>ListeningHost.Label</td>
             <td>Optional</td>
-            <td>Stellt das Anwendungslabel dar.</td>
+            <td>Stellt die Anwendungsbezeichnung dar.</td>
         </tr>
         <tr>
             <td>ListeningHost.Ports</td>
-            <td>Erforderlich</td>
-            <td>Stellt ein Array von Zeichenfolgen dar, die der Syntax von <a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> entsprechen.</td>
+            <td>Required</td>
+            <td>Stellt ein Array von Zeichenketten dar, das der Syntax von <a href="/api/Sisk.Core.Http.ListeningPort">ListeningPort</a> entspricht.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy</td>
             <td>Optional</td>
-            <td>Konfiguriert die CORS-Header für die Anwendung.</td>
+            <td>Richtet die CORS‑Header für die Anwendung ein.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowCredentials</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>false</code>. Gibt den <code>Allow-Credentials</code>-Header an.</td>
+            <td>Standardmäßig <code>false</code>. Gibt den Header <code>Allow-Credentials</code> an.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.ExposeHeaders</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet ein Array von Zeichenfolgen. Gibt den <code>Expose-Headers</code>-Header an.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet ein Array von Zeichenketten. Gibt den Header <code>Expose-Headers</code> an.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigin</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet eine Zeichenfolge. Gibt den <code>Allow-Origin</code>-Header an.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet eine Zeichenkette. Gibt den Header <code>Allow-Origin</code> an.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowOrigins</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet ein Array von Zeichenfolgen. Gibt mehrere <code>Allow-Origin</code>-Header an. Siehe <a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a> für weitere Informationen.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet ein Array von Zeichenketten. Gibt mehrere <code>Allow-Origin</code>-Header an. Siehe <a href="/api/Sisk.Core.Entity.CrossOriginResourceSharingHeaders.AllowOrigins">AllowOrigins</a> für weitere Informationen.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowMethods</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet ein Array von Zeichenfolgen. Gibt den <code>Allow-Methods</code>-Header an.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet ein Array von Zeichenketten. Gibt den Header <code>Allow-Methods</code> an.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.AllowHeaders</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet ein Array von Zeichenfolgen. Gibt den <code>Allow-Headers</code>-Header an.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet ein Array von Zeichenketten. Gibt den Header <code>Allow-Headers</code> an.</td>
         </tr>
         <tr>
             <td>ListeningHost.CrossOriginResourceSharingPolicy.MaxAge</td>
             <td>Optional</td>
-            <td>Standardmäßig <code>null</code>. Erwartet eine Ganzzahl. Gibt den <code>Max-Age</code>-Header in Sekunden an.</td>
+            <td>Standardmäßig <code>null</code>. Diese Eigenschaft erwartet einen Integer. Gibt den Header <code>Max-Age</code> in Sekunden an.</td>
         </tr>
         <tr>
             <td>ListeningHost.Parameters</td>
             <td>Optional</td>
-            <td>Gibt die Eigenschaften an, die der Anwendungskonfigurationsmethode bereitgestellt werden.</td>
+            <td>Gibt die Eigenschaften an, die der Setup‑Methode der Anwendung übergeben werden.</td>
         </tr>
     </tbody>
 </table>

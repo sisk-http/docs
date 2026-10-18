@@ -3,18 +3,18 @@ title: "Запросы"
 weight: 30
 aliases:
   - "/docs/ru/fundamentals/requests.html"
-sourceHash: "420b8cb28dc547bf"
+sourceHash: "a422079dc6ec40ef"
 ---
 
-Запросы — это структуры, представляющие сообщение HTTP‑запроса. Объект [HttpRequest](/api/Sisk.Core.Http.HttpRequest) содержит полезные функции для обработки HTTP‑сообщений в вашем приложении.
+Запросы — это структуры, представляющие HTTP‑сообщение запроса. Объект [HttpRequest](/api/Sisk.Core.Http.HttpRequest) содержит полезные функции для обработки HTTP‑сообщений во всём вашем приложении.
 
 HTTP‑запрос состоит из метода, пути, версии, заголовков и тела.
 
-В этом документе мы расскажем, как получить каждый из этих элементов.
+В этом документе мы покажем, как получить каждый из этих элементов.
 
 ## Получение метода запроса
 
-Чтобы получить метод полученного запроса, используйте свойство `Method`:
+Чтобы получить метод полученного запроса, можно использовать свойство Method:
 
 ```cs
 static HttpResponse Index(HttpRequest request)
@@ -31,7 +31,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## Получение компонентов URL запроса
 
-Вы можете получить различные компоненты URL через определённые свойства запроса. Для примера возьмём URL:
+Вы можете получить различные компоненты URL через определённые свойства запроса. Для примера рассмотрим URL:
 
 ```
 http://localhost:5000/user/login?email=foo@bar.com
@@ -39,29 +39,29 @@ http://localhost:5000/user/login?email=foo@bar.com
 
 | Имя компонента | Описание | Значение компонента |
 | --- | --- | --- |
-| [Path](/api/Sisk.Core.Http.HttpRequest.Path) | Возвращает путь запроса. | `/user/login` |
-| [FullPath](/api/Sisk.Core.Http.HttpRequest.FullPath) | Возвращает путь запроса и строку запроса. | `/user/login?email=foo@bar.com` |
-| [FullUrl](/api/Sisk.Core.Http.HttpRequest.FullUrl) | Возвращает полную строку URL запроса. | `http://localhost:5000/user/login?email=foo@bar.com` |
-| [Host](/api/Sisk.Core.Http.HttpRequest.Host) | Возвращает хост запроса. | `localhost` |
-| [Authority](/api/Sisk.Core.Http.HttpRequest.Authority) | Возвращает хост и порт запроса. | `localhost:5000` |
-| [QueryString](/api/Sisk.Core.Http.HttpRequest.QueryString) | Возвращает строку запроса. | `?email=foo@bar.com` |
-| [Query](/api/Sisk.Core.Http.HttpRequest.Query) | Возвращает запрос в виде именованной коллекции значений. | `{StringValueCollection object}` |
+| [Path](/api/Sisk.Core.Http.HttpRequest.Path) | Получает путь запроса. | `/user/login` |
+| [FullPath](/api/Sisk.Core.Http.HttpRequest.FullPath) | Получает путь запроса и строку запроса. | `/user/login?email=foo@bar.com` |
+| [FullUrl](/api/Sisk.Core.Http.HttpRequest.FullUrl) | Получает полную строку URL запроса. | `http://localhost:5000/user/login?email=foo@bar.com` |
+| [Host](/api/Sisk.Core.Http.HttpRequest.Host) | Получает хост запроса. | `localhost` |
+| [Authority](/api/Sisk.Core.Http.HttpRequest.Authority) | Получает хост и порт запроса. | `localhost:5000` |
+| [QueryString](/api/Sisk.Core.Http.HttpRequest.QueryString) | Получает строку запроса. | `?email=foo@bar.com` |
+| [Query](/api/Sisk.Core.Http.HttpRequest.Query) | Получает запрос в виде коллекции именованных значений. | `{StringValueCollection object}` |
 | [IsSecure](/api/Sisk.Core.Http.HttpRequest.IsSecure) | Определяет, использует ли запрос SSL (true) или нет (false). | `false` |
 
 Вы также можете воспользоваться свойством [HttpRequest.Uri](/api/Sisk.Core.Http.HttpRequest.Uri), которое включает всё перечисленное в одном объекте.
 
 ## Метаданные запроса и отмена
 
-Sisk также прикрепляет к каждому запросу оперативные метаданные. Эти свойства полезны для журналов, трассировки, локализации, диагностики и длительных операций:
+Sisk также добавляет к каждому запросу оперативные метаданные. Эти свойства полезны для журналов, трассировки, локализации, диагностики и длительных операций:
 
 | Свойство или метод | Назначение |
 | --- | --- |
-| [RequestId](/api/Sisk.Core.Http.HttpRequest.RequestId) | Уникальный идентификатор запроса. Включите [IncludeRequestIdHeader](/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader), чтобы возвращать его в заголовке `X-Request-Id`. |
-| [RequestedAt](/api/Sisk.Core.Http.HttpRequest.RequestedAt) | Момент создания объекта запроса Sisk. |
-| [RemoteAddress](/api/Sisk.Core.Http.HttpRequest.RemoteAddress) | Адрес клиента, полученный из соединения, либо из вашего [ForwardingResolver](/docs/advanced/forwarding-resolvers). |
-| [Culture](/api/Sisk.Core.Http.HttpRequest.Culture) | Наиболее подходящая культура, определённая из `Accept-Language`, с fallback к текущей культуре. |
-| [DisconnectToken](/api/Sisk.Core.Http.HttpRequest.DisconnectToken) | Токен отмены, сигнализирующий о разрыве соединения клиентом, если поддерживается используемым HTTP‑движком. |
-| [Bag](/api/Sisk.Core.Http.HttpRequest.Bag) | Типизированное хранилище ключ/значение, доступное между обработчиками запросов и действием маршрута. |
+| [RequestId](/api/Sisk.Core.Http.HttpRequest.RequestId) | Уникальный идентификатор запроса. Включите [IncludeRequestIdHeader](/api/Sisk.Core.Http.HttpServerConfiguration.IncludeRequestIdHeader), чтобы возвращать его как `X-Request-Id`. |
+| [RequestedAt](/api/Sisk.Core.Http.HttpRequest.RequestedAt) | Момент, когда Sisk создал объект запроса. |
+| [RemoteAddress](/api/Sisk.Core.Http.HttpRequest.RemoteAddress) | Адрес клиента, полученный из соединения, или из вашего [ForwardingResolver](/docs/advanced/forwarding-resolvers). |
+| [Culture](/api/Sisk.Core.Http.HttpRequest.Culture) | Наиболее подходящая культура, определённая из `Accept-Language`, с откатом к текущей культуре. |
+| [DisconnectToken](/api/Sisk.Core.Http.HttpRequest.DisconnectToken) | Токен отмены, который сигнализируется при отключении клиента, если поддерживается настроенным HTTP‑движком. |
+| [Bag](/api/Sisk.Core.Http.HttpRequest.Bag) | Типизированное хранилище ключ/значение, совместно используемое обработчиками запросов и действием маршрута. |
 | [GetRawHttpRequest](/api/Sisk.Core.Http.HttpRequest.GetRawHttpRequest) | Текстовое представление запроса для диагностики. |
 
 ## Получение тела запроса
@@ -69,33 +69,47 @@ Sisk также прикрепляет к каждому запросу опер
 Некоторые запросы содержат тело, например формы, файлы или API‑транзакции. Тело запроса можно получить через свойство:
 
 ```cs
-// получает тело запроса как строку, используя кодировку запроса
+// получает тело запроса как строку, используя кодировку запроса в качестве кодировщика
 string body = request.Body;
 
-// или получает его в виде массива байт
+// или получает его в виде массива байтов
 byte[] bodyBytes = request.RawBody;
 
-// либо поток
+// либо можно получить поток.
 Stream requestStream = request.GetRequestStream();
 
-// или асинхронно читает тело
+// или прочитать тело асинхронно
 Memory<byte> bodyMemory = await request.GetBodyContentsAsync();
 ```
 
-Также можно определить, есть ли тело у запроса и загружено ли оно, с помощью свойств [HasContents](/api/Sisk.Core.Http.HttpRequest.HasContents) (определяет наличие содержимого) и [IsContentAvailable](/api/Sisk.Core.Http.HttpRequest.IsContentAvailable) (указывает, что сервер полностью получил содержимое от удалённого узла).
+Также можно определить, есть ли тело в запросе и загружено ли оно, с помощью свойств [HasContents](/api/Sisk.Core.Http.HttpRequest.HasContents), которое определяет наличие содержимого, и [IsContentAvailable](/api/Sisk.Core.Http.HttpRequest.IsContentAvailable), которое указывает, что HTTP‑сервер полностью получил содержимое от удалённого источника.
 
-Повторно читать содержимое запроса через `GetRequestStream` нельзя. Если вы читаете его этим методом, значения в `RawBody` и `Body` также станут недоступными. Не требуется явно освобождать поток запроса в контексте запроса — он освобождается в конце HTTP‑сессии, в которой был создан. Кроме того, вы можете использовать свойство [HttpRequest.RequestEncoding](/api/Sisk.Core.Http.HttpRequest.RequestEncoding) для получения оптимальной кодировки при ручном декодировании запроса.
+Невозможно прочитать содержимое запроса через `GetRequestStream` более одного раза. Если вы читаете с помощью этого метода, значения в `RawBody` и `Body` также будут недоступны. Не требуется освобождать поток запроса в контексте запроса, так как он освобождается в конце HTTP‑сессии, в которой был создан. Кроме того, вы можете использовать свойство [HttpRequest.RequestEncoding](/api/Sisk.Core.Http.HttpRequest.RequestEncoding), чтобы получить оптимальную кодировку для ручного декодирования запроса.
 
 Сервер накладывает ограничения на чтение содержимого запроса, которые применяются как к [HttpRequest.Body](/api/Sisk.Core.Http.HttpRequest.Body), так и к [HttpRequest.RawBody](/api/Sisk.Core.Http.HttpRequest.Body). Эти свойства копируют весь входной поток в локальный буфер размером, равным [HttpRequest.ContentLength](/api/Sisk.Core.Http.HttpRequest.ContentLength).
 
-Если отправленное содержимое превышает значение [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength), клиент получает ответ с кодом 413 Content Too Large. Кроме того, если ограничение не задано или слишком велико, сервер бросит [OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception?view=net-8.0), когда размер содержимого, отправленного клиентом, превысит [Int32.MaxValue](https://learn.microsoft.com/en-us/dotnet/api/system.int32.maxvalue) (2 ГБ) и будет попытка доступа к нему через одно из упомянутых выше свойств. Содержимое всё равно можно обрабатывать потоково.
+Содержимое запроса ограничивается параметром [HttpServerConfiguration.MaximumContentLength](/api/Sisk.Core.Http.HttpServerConfiguration.MaximumContentLength), который по умолчанию составляет 100 МБ начиная с Sisk 1.7 (в более ранних версиях было `0`, без ограничений). Ограничение применяется следующим образом:
+
+- Запрос, указывающий `Content-Length`, превышающий лимит, получает ответ `413 Content Too Large` до вызова маршрута.
+- Тело, передаваемое кусками или в виде потока без объявленной длины, проверяется во время чтения. Чтение за пределы лимита через [RawBody](/api/Sisk.Core.Http.HttpRequest.RawBody), [Body](/api/Sisk.Core.Http.HttpRequest.Body) или поток, возвращаемый [GetRequestStream](/api/Sisk.Core.Http.HttpRequest.GetRequestStream), вызывает [InsufficientMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.insufficientmemoryexception), что приводит к ошибке `500 Internal Server Error`, если ваш код или [Router.CallbackErrorHandler](/api/Sisk.Core.Routing.Router.CallbackErrorHandler) не обработают её.
+- То же ограничение является максимальным размером получаемого сообщения [WebSocket](/docs/features/websockets).
+
+Установите значение свойства в `0`, чтобы снять ограничение:
+
+```cs
+using var app = HttpServer.CreateBuilder()
+    .UseConfiguration(config => config.MaximumContentLength = 0)
+    .Build();
+```
+
+Даже без установленного ограничения `Body` и `RawBody` не могут буферизовать содержимое, превышающее [Array.MaxLength](https://learn.microsoft.com/en-us/dotnet/api/system.array.maxlength) (около 2 ГБ), и бросают исключение при попытке доступа к ним. По‑прежнему можно работать с большим содержимым через потоковую передачу.
 
 > [!NOTE]
-> Хотя Sisk позволяет это, всегда рекомендуется следовать HTTP‑семантике при построении приложения и не получать или обслуживать содержимое в методах, где это не предусмотрено. Подробнее см. [RFC 9110 "HTTP Semantics"](https://httpwg.org/spec/rfc9110.html).
+> Хотя Sisk позволяет это, всегда рекомендуется следовать семантике HTTP при создании приложения и не получать или обслуживать содержимое в методах, которые этого не допускают. Подробнее см. [RFC 9110 "HTTP Semantics"](https://httpwg.org/spec/rfc9110.html).
 
 ## Чтение JSON‑запросов
 
-Для JSON‑API предпочтительно использовать встроенные помощники JSON вместо ручного чтения `Body` и десериализации. Они используют [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) и по умолчанию применяют [HttpRequest.DefaultJsonSerializerOptions](/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions).
+Для JSON‑API предпочтительно использовать встроенные помощники JSON вместо чтения `Body` и ручной десериализации. Они используют [System.Text.Json](https://learn.microsoft.com/en-us/dotnet/api/system.text.json) и по умолчанию применяют [HttpRequest.DefaultJsonSerializerOptions](/api/Sisk.Core.Http.HttpRequest.DefaultJsonSerializerOptions).
 
 ```cs
 public record CreateUserRequest(string Name, string Email);
@@ -110,7 +124,7 @@ router.MapPost("/users", (HttpRequest request) =>
 });
 ```
 
-Используйте асинхронную перегрузку, когда вы уже в асинхронном маршруте или хотите, чтобы отмена запроса прерывала десериализацию:
+Используйте асинхронную перегрузку, когда вы уже находитесь в асинхронном маршруте или хотите, чтобы отмена запроса прерывала десериализацию:
 
 ```cs
 router.MapPost("/users", async (HttpRequest request) =>
@@ -125,7 +139,7 @@ router.MapPost("/users", async (HttpRequest request) =>
 });
 ```
 
-Для конкретного эндпоинта можно передать собственные [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions):
+Для конкретной конечной точки можно передать пользовательские [JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializeroptions):
 
 ```cs
 var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -136,7 +150,7 @@ var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 UserDto? user = request.GetJsonContent<UserDto>(options);
 ```
 
-Для приложений с Native AOT или чувствительных к обрезке используйте перегрузку `JsonTypeInfo<T>`, генерируемую `JsonSerializerContext`:
+Для приложений Native AOT или чувствительных к обрезке используйте перегрузку `JsonTypeInfo<T>`, генерируемую `JsonSerializerContext`:
 
 ```cs
 [JsonSerializable(typeof(CreateUserRequest))]
@@ -150,13 +164,13 @@ CreateUserRequest? body =
         request.DisconnectToken);
 ```
 
-То же правило «прочитать один раз» применяется к JSON‑помощникам: после того как Sisk прочитает поток запроса через `GetJsonContent`, `GetJsonContentAsync`, `Body` или `RawBody`, вы не сможете позже использовать тот же поток через `GetRequestStream()`.
+То же правило «прочитать один раз» применяется к JSON‑помощникам: после того как Sisk прочитает поток запроса через `GetJsonContent`, `GetJsonContentAsync`, `Body` или `RawBody`, вы не сможете позже использовать тот же тело через `GetRequestStream()`.
 
 ## Получение контекста запроса
 
-HTTP‑Context — это эксклюзивный объект Sisk, хранящий информацию о HTTP‑сервере, маршруте, роутере и обработчике запросов. Он упрощает навигацию в среде, где такие объекты трудно упорядочить.
+HTTP‑Context — это эксклюзивный объект Sisk, который хранит информацию о HTTP‑сервере, маршруте, роутере и обработчике запросов. Вы можете использовать его, чтобы упорядочить работу в среде, где эти объекты сложно организовать.
 
-Текущий [HttpContext](/api/Sisk.Core.Http.HttpContext) можно получить статическим методом `HttpContext.GetCurrentContext()`. Этот метод возвращает контекст запроса, обрабатываемого в текущем потоке.
+Текущий исполняемый [HttpContext](/api/Sisk.Core.Http.HttpContext) можно получить с помощью статического метода `HttpContext.GetCurrentContext()`. Этот метод возвращает контекст запроса, который в данный момент обрабатывается в текущем потоке.
 
 ```cs
 HttpContext context = HttpContext.GetCurrentContext();
@@ -171,9 +185,9 @@ HttpContext context = HttpContext.GetCurrentContext();
 context.LogMode = LogOutputMode.None;
 ```
 
-### Request Bag
+### Корзина запросов
 
-Объект [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) хранит информацию, передаваемую от одного обработчика запроса к другому, и может быть использован в конечной точке. Этот объект также доступен обработчикам запросов, которые выполняются после обратного вызова маршрута.
+Объект [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) содержит сохранённую информацию, передаваемую от одного обработчика запроса к другому, и может быть использована в конечной точке. Этот объект также может использоваться обработчиками запросов, которые выполняются после обратного вызова маршрута.
 
 > [!TIP]
 > Это свойство также доступно через свойство [HttpRequest.Bag](/api/Sisk.Core.Http.HttpRequest.Bag).
@@ -199,7 +213,7 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-Вышеприведённый обработчик запроса добавит `AuthenticatedUser` в RequestBag, откуда его можно будет получить позже в финальном обратном вызове:
+Приведённый выше обработчик запроса добавит `AuthenticatedUser` в корзину запросов, и его можно будет использовать позже в финальном обратном вызове:
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -217,9 +231,9 @@ public class MyController
 }
 ```
 
-Также можно использовать вспомогательные методы `Bag.Set()` и `Bag.Get()` для получения или установки объектов по их типу‑синглтону.
+Вы также можете использовать вспомогательные методы `Bag.Set()` и `Bag.Get()` для получения или установки объектов по их типу‑синглтону.
 
-Класс `TypedValueDictionary` предоставляет методы `GetValue` и `SetValue` для более тонкого управления.
+Класс `TypedValueDictionary` также предоставляет методы `GetValue` и `SetValue` для более гибкого управления.
 
 ```cs {title="Middleware/Authenticate.cs"}
 public class Authenticate : RequestHandler
@@ -241,9 +255,41 @@ public static HttpResponse GetUser(HttpRequest request)
 }
 ```
 
+### Атомарные значения контекста
+
+Корзина запросов не синхронизирована. Когда числовые значения в корзине могут изменяться конкурентным кодом в рамках одного запроса, например параллельными задачами, запущенными маршрутом, используйте [HttpContext.Interlocked](/api/Sisk.Core.Http.HttpContext.Interlocked). Он возвращает объект [HttpContextInterlocked](/api/Sisk.Core.Http.HttpContext.HttpContextInterlocked) с атомарными операциями над именованными значениями корзины запросов:
+
+| Метод | Описание |
+| --- | --- |
+| `Add(name, value)` | Добавляет `value` к сохранённому значению, или сохраняет `value`, если `name` не установлено. |
+| `Exchange(name, value)` | Заменяет сохранённое значение и возвращает предыдущее, или `value`, если `name` не было установлено. |
+| `CompareExchange(name, value, comparand, notFound = -1)` | Заменяет сохранённое значение на `value` только если оно равно `comparand`, и возвращает оригинальное значение, или `notFound`, если `name` не установлено. |
+| `Inspect(name)` | Возвращает сохранённое значение, или `null`, если `name` не установлено. |
+
+Значения в корзине запросов хранятся как `double`. Перегрузки, принимающие `int` или `long`, преобразуют их в `double`.
+
+```cs
+router.MapPost("/import", async (HttpRequest request) =>
+{
+    string[] lines = request.Body.Split('\n');
+
+    await Parallel.ForEachAsync(lines, async (line, cancellation) =>
+    {
+        if (await TryImportAsync(line, cancellation))
+            request.Context.Interlocked.Add("imported", 1);
+    });
+
+    double imported = request.Context.Interlocked.Inspect("imported") ?? 0;
+    return new HttpResponse($"{imported} line(s) imported");
+});
+```
+
+> [!NOTE]
+> Операции атомарны только относительно других вызовов `Interlocked`. Чтение или запись того же ключа напрямую через `RequestBag` не синхронизированы с ними.
+
 ## Получение данных формы
 
-Данные формы можно получить в виде [StringKeyStoreCollection](/api/Sisk.Core.Entity.StringKeyStoreCollection) следующим образом:
+Вы можете получить значения данных формы в объекте [StringKeyStoreCollection](/api/Sisk.Core.Entity.StringKeyStoreCollection) с помощью примера ниже:
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/auth")]
@@ -261,7 +307,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-Асинхронная версия полезна, когда тело запроса может быть большим или требуется поддержка отмены:
+Асинхронная версия полезна, когда тело запроса может быть большим или когда требуется поддержка отмены:
 
 ```cs
 var form = await request.GetFormContentAsync(request.DisconnectToken);
@@ -269,53 +315,53 @@ var form = await request.GetFormContentAsync(request.DisconnectToken);
 
 ## Получение multipart‑данных формы
 
-HTTP‑запрос Sisk позволяет получать загруженные multipart‑содержимое, такое как файлы, поля формы или любой бинарный контент.
+HTTP‑запрос Sisk позволяет получать загруженные multipart‑содержимое, такое как файлы, поля формы или любой двоичный контент.
 
 ```cs {title="Controller/Auth.cs"}
 [RoutePost("/upload-contents")]
 public HttpResponse Index(HttpRequest request)
 {
-    // следующий метод читает весь входной поток запроса
-    // в массив MultipartObjects
+    // следующий метод читает весь ввод запроса в
+    // массив объектов MultipartObject
     var multipartFormDataObjects = request.GetMultipartFormContent();
     
     foreach (MultipartObject uploadedObject in multipartFormDataObjects)
     {
-        // Имя файла, предоставленное multipart‑формой.
-        // Возвращает null, если объект не является файлом.
+        // Имя файла, предоставленное multipart‑данными формы.
+        // Возвращается null, если объект не является файлом.
         Console.WriteLine("File name       : " + uploadedObject.Filename);
 
-        // Имя поля multipart‑формы.
+        // Имя поля объекта multipart‑данных формы.
         Console.WriteLine("Field name      : " + uploadedObject.Name);
 
-        // Длина содержимого multipart‑формы.
+        // Длина содержимого multipart‑данных формы.
         Console.WriteLine("Content length  : " + uploadedObject.ContentLength);
 
-        // Определение формата изображения по заголовку файла для каждого
-        // известного типа контента. Если контент не является распознанным
-        // общим форматом файла, метод ниже вернёт MultipartObjectCommonFormat.Unknown
+        // Определяет формат изображения по заголовку файла для каждого
+        // известного типа содержимого. Если содержимое не является распознанным общим файлом
+        // форматом, этот метод ниже вернёт MultipartObjectCommonFormat.Unknown
         Console.WriteLine("Common format   : " + uploadedObject.GetCommonFileFormat());
     }
 }
 ```
 
-Для асинхронных маршрутов используйте [GetMultipartFormContentAsync](/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync):
+Используйте [GetMultipartFormContentAsync](/api/Sisk.Core.Http.HttpRequest.GetMultipartFormContentAsync), когда маршрут асинхронный:
 
 ```cs
 var multipartFormDataObjects =
     await request.GetMultipartFormContentAsync(request.DisconnectToken);
 ```
 
-Подробнее о [Multipart form objects](/api/Sisk.Core.Entity.MultipartObject) Sisk, их методах, свойствах и возможностях.
+Подробнее о [Multipart‑объектах формы](/api/Sisk.Core.Entity.MultipartObject) Sisk, их методах, свойствах и возможностях, можно узнать в документации.
 
-## Обнаружение разрыва соединения клиентом
+## Обнаружение отключения клиента
 
-Начиная с версии v1.15 Sisk предоставляет токен отмены через [HttpRequest.DisconnectToken](/api/Sisk.Core.Http.HttpRequest.DisconnectToken). Когда используемый HTTP‑движок поддерживает обнаружение разрыва, этот токен отменяется при закрытии клиентом соединения до завершения ответа. Это удобно для остановки длительных операций, когда клиент больше не ждёт результата.
+Начиная с версии v1.15 Sisk, фреймворк предоставляет токен отмены через [HttpRequest.DisconnectToken](/api/Sisk.Core.Http.HttpRequest.DisconnectToken). Когда настроенный HTTP‑движок поддерживает обнаружение отключения, этот токен отменяется, если соединение клиента закрывается до завершения ответа. Это полезно для остановки длительных операций, когда клиент больше не ждёт результата.
 
 ```csharp
 router.MapGet("/connect", async (HttpRequest req) =>
 {
-    // получаем токен разрыва соединения из запроса
+    // gets the disconnection token from the request
     var dc = req.DisconnectToken;
 
     await LongOperationAsync(dc);
@@ -324,27 +370,27 @@ router.MapGet("/connect", async (HttpRequest req) =>
 });
 ```
 
-Токен не совместим со всеми HTTP‑движками; каждый требует собственной реализации.
+Этот токен не совместим со всеми HTTP‑движками, и каждый требует собственной реализации.
 
-Движок Sisk по умолчанию, основанный на `System.Net.HttpListener`, не поддерживает обнаружение разрыва клиентом. При использовании движка по умолчанию `DisconnectToken` равен `CancellationToken.None`; фактически это токен без возможности отмены и считается недоступным.
+Движок Sisk по умолчанию, основанный на `System.Net.HttpListener`, не поддерживает обнаружение отключения клиента. Когда приложение использует движок по умолчанию, `DisconnectToken` имеет значение `CancellationToken.None`; фактически это токен без возможности отмены и его следует считать недоступным.
 
-Движок [Cadente](/docs/cadente) поддерживает `DisconnectToken`. Если ваш маршрут зависит от отмены при разрыве, используйте Cadente или другой движок, явно реализующий это поведение. Даже при поддерживаемом движке отмена является кооперативной: передавайте токен в асинхронные API и проверяйте его в собственных длительных задачах.
+[Движок Cadente](/docs/cadente) поддерживает `DisconnectToken`. Если ваш маршрут зависит от отмены с учётом отключения, используйте Cadente или другой движок, который явно реализует это поведение. Даже при поддерживаемом движке отмена является кооперативной: передавайте токен в асинхронные API и проверяйте его в своей длительной работе.
 
 ## Поддержка Server‑sent events
 
-Sisk поддерживает [Server‑sent events](https://developer.mozilla.org/en-US/docs/ru/Web/API/Server-sent_events), позволяя отправлять фрагменты как поток и поддерживать соединение между сервером и клиентом живым.
+Sisk поддерживает [Server‑sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events), что позволяет отправлять фрагменты как поток и поддерживать соединение между сервером и клиентом живым.
 
-Вызов метода [HttpRequest.GetEventSource](/api/Sisk.Core.Http.HttpRequest.GetEventSource) переводит HttpRequest в состояние слушателя. В этом случае контекст HTTP‑запроса не будет ожидать HttpResponse, так как он будет «перекрывать» пакеты, отправляемые серверными событиями.
+Вызов метода [HttpRequest.GetEventSource](/api/Sisk.Core.Http.HttpRequest.GetEventSource) переводит HttpRequest в состояние слушателя. В этом случае контекст HTTP‑запроса не будет ожидать HttpResponse, так как он будет перекрывать пакеты, отправляемые серверными событиями.
 
-После отправки всех пакетов обратный вызов должен вернуть метод [Close](/api/Sisk.Core.Http.HttpRequestEventSource.Close), который отправит финальный ответ серверу и укажет, что поток завершён.
+После отправки всех пакетов обратный вызов должен вернуть метод [Close](/api/Sisk.Core.Http.HttpRequestEventSource.Close), который отправит окончательный ответ серверу и укажет, что поток завершён.
 
-Невозможно предсказать общую длину всех пакетов, поэтому определить конец соединения с помощью заголовка `Content-Length` нельзя.
+Невозможно предсказать общую длину всех отправляемых пакетов, поэтому определить конец соединения с помощью заголовка `Content-Length` невозможно.
 
-По умолчанию большинство браузеров не поддерживают отправку HTTP‑заголовков или методов, отличных от GET, в серверных событиях. Поэтому будьте осторожны, используя обработчики запросов с event‑source, требующие специфических заголовков — скорее всего они не будут присутствовать.
+По умолчанию большинство браузеров не поддерживают отправку HTTP‑заголовков или методов, отличных от GET, в серверных событиях. Поэтому будьте осторожны, используя обработчики запросов с event‑source, которые требуют специфических заголовков, так как, скорее всего, они не будут присутствовать.
 
-Кроме того, большинство браузеров перезапускают поток, если метод [EventSource.close](https://developer.mozilla.org/en-US/docs/ru/Web/API/EventSource/close) не был вызван на клиенте после получения всех пакетов, что приводит к бесконечной дополнительной обработке на сервере. Чтобы избежать такой проблемы, обычно отправляют финальный пакет, указывающий, что источник событий завершил передачу.
+Кроме того, большинство браузеров перезапускают потоки, если метод [EventSource.close](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/close) не вызывается на клиенте после получения всех пакетов, что приводит к бесконечной дополнительной обработке на стороне сервера. Чтобы избежать такой проблемы, обычно отправляют финальный пакет, указывающий, что источник событий завершил отправку всех пакетов.
 
-Ниже пример того, как браузер может взаимодействовать с сервером, поддерживающим Server‑side events.
+Пример ниже показывает, как браузер может взаимодействовать с сервером, поддерживающим серверные события.
 
 ```html {title="sse-example.html"}
 <html>
@@ -393,18 +439,18 @@ public class MyController
 }
 ```
 
-При запуске этого кода ожидаемый результат выглядит примерно так:
+При запуске этого кода ожидается результат, похожий на следующий:
 
 <img src="/assets/img/server side events demo.gif" />
 
 ## Разрешение проксированных IP и хостов
 
-Sisk может работать через прокси, поэтому IP‑адреса могут быть заменены конечной точкой прокси в транзакции от клиента к прокси.
+Sisk может использоваться с прокси, поэтому IP‑адреса могут заменяться конечной точкой прокси в транзакции от клиента к прокси.
 
 Вы можете определить собственные резолверы в Sisk с помощью [forwarding resolvers](/docs/advanced/forwarding-resolvers).
 
 ## Кодировка заголовков
 
-Кодировка заголовков может стать проблемой для некоторых реализаций. В Windows заголовки UTF‑8 не поддерживаются, поэтому используется ASCII. Sisk имеет встроенный конвертер кодировок, который может помочь декодировать неправильно закодированные заголовки.
+Кодировка заголовков может быть проблемой для некоторых реализаций. В Windows заголовки UTF‑8 не поддерживаются, поэтому используется ASCII. Sisk имеет встроенный конвертер кодировок, который может быть полезен для декодирования неправильно закодированных заголовков.
 
-Эта операция ресурсоёмка и по умолчанию отключена, но её можно включить через [HttpServerConfiguration.NormalizeHeadersEncodings](/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings).
+Эта операция ресурсоёмка и отключена по умолчанию, но её можно включить с помощью [HttpServerConfiguration.NormalizeHeadersEncodings](/api/Sisk.Core.Http.HttpServerConfiguration.NormalizeHeadersEncodings).

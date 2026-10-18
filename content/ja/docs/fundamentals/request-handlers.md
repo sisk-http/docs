@@ -4,29 +4,29 @@ linkTitle: "リクエストハンドラ"
 weight: 20
 aliases:
   - "/docs/jp/fundamentals/request-handlers.html"
-sourceHash: "77d35afbd210c7a6"
+sourceHash: "d6735192a15c21d2"
 ---
 
-リクエストハンドラは、"ミドルウェア" とも呼ばれ、ルーターでリクエストが実行される前後に実行される関数です。ルート単位またはルーター単位で定義できます。
+リクエストハンドラ（ミドルウェアとも呼ばれます）は、ルーター上でリクエストが実行される前後に実行される関数です。ルート単位またはルーター単位で定義できます。
 
-リクエストハンドラには2種類あります：
+リクエストハンドラには 2 種類あります。
 
 - **BeforeResponse**: ルーターアクションを呼び出す前にリクエストハンドラが実行されることを示します。
 - **AfterResponse**: ルーターアクションを呼び出した後にリクエストハンドラが実行されることを示します。このコンテキストで HTTP レスポンスを送信すると、ルーターのアクションレスポンスが上書きされます。
 
-両方のリクエストハンドラは、実際のルーターコールバック関数のレスポンスを上書きできます。なお、リクエストハンドラは、認証やコンテンツなどのリクエストの検証、情報の保存、ログ記録、またはレスポンスの前後に実行できるその他の処理に役立ちます。
+両方のリクエストハンドラは、実際のルーターコールバック関数のレスポンスを上書きできます。なお、リクエストハンドラは認証やコンテンツの検証、情報の保存、ログ記録、レスポンス前後に実行できるその他の処理など、リクエストの検証に便利です。
 
 ![](/assets/img/requesthandlers1.png)
 
-このように、リクエストハンドラは実行のすべてを中断し、サイクルが完了する前にレスポンスを返すことで、途中の処理をすべて破棄できます。
+このように、リクエストハンドラは実行を途中で中断し、サイクルが完了する前にレスポンスを返すことで、以降の処理をすべて破棄できます。
 
-例: ユーザー認証リクエストハンドラが認証に失敗したとします。この場合、リクエストのライフサイクルは継続できず、処理が停止します。もしこのハンドラが2番目の位置にある場合、3番目以降は評価されません。
+例: ユーザー認証リクエストハンドラが認証に失敗したとします。この場合、リクエストライフサイクルは継続できず、処理が停止します。もしこのハンドラが 2 番目の位置にある場合、3 番目以降は評価されません。
 
 ![](/assets/img/requesthandlers2.png)
 
 ## リクエストハンドラの作成
 
-リクエストハンドラを作成するには、[IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler) インターフェイスを継承したクラスを以下の形式で作成します：
+リクエストハンドラを作成するには、[IRequestHandler](/api/Sisk.Core.Routing.IRequestHandler) インターフェイスを継承したクラスを次のように作ります。
 
 ```cs {title="Middleware/AuthenticateUserRequestHandler.cs"}
 public class AuthenticateUserRequestHandler : IRequestHandler
@@ -49,11 +49,23 @@ public class AuthenticateUserRequestHandler : IRequestHandler
 }
 ```
 
-上記の例では、リクエストに `Authorization` ヘッダーが存在する場合は処理を継続し、次のリクエストハンドラまたはルーターコールバックが呼び出されることを示しています。プロパティ [ExecutionMode](/api/Sisk.Core.Routing.IRequestHandler.ExecutionMode) によりレスポンス後に実行されるリクエストハンドラが非 null の値を返すと、ルーターのレスポンスを上書きします。
+上の例では、リクエストに `Authorization` ヘッダーが存在すれば処理を続行し、次のリクエストハンドラまたはルーターコールバックが呼び出されます。`ExecutionMode` プロパティで **AfterResponse** として実行され、かつ非 null の値を返す場合は、ルーターのレスポンスが上書きされます。
 
-リクエストハンドラが `null` を返す場合、リクエストは継続され、次のオブジェクトが呼び出されるか、ルーターのレスポンスでサイクルが終了することを示します。
+リクエストハンドラが `null` を返すと、リクエストは継続され、次のオブジェクトが呼び出されるか、ルーターのレスポンスでサイクルが終了します。
 
-組み込みの [RequestHandler](/api/Sisk.Core.Routing.RequestHandler) クラスを継承すると、`Next()` を返すことで意図を明示できます:
+> [!WARNING]
+> リクエストハンドラのインスタンスは一度作成され、処理するすべてのリクエスト（同時実行リクエストを含む）で共有されます。**リクエストハンドラのクラス自体に個別のリクエスト状態（現在のユーザー、解析済みトークン、タイマーなど）をフィールドやプロパティとして保持しないでください**。その値は他のリクエストに漏れます。代わりに `HttpContext` の [RequestBag](/api/Sisk.Core.Http.HttpContext.RequestBag) にリクエスト単位の値を格納してください。
+>
+> ```cs
+> public HttpResponse? Execute(HttpRequest request, HttpContext context)
+> {
+>     // 誤り: this.currentUser = FindUser(request);
+>     context.RequestBag.Set(FindUser(request));
+>     return null;
+> }
+> ```
+
+組み込みの [RequestHandler](/api/Sisk.Core.Routing.RequestHandler) クラスを継承する場合は、`Next()` を返すことで意図を明示できます。
 
 ```cs
 public class AuthenticateUserRequestHandler : RequestHandler
@@ -68,7 +80,7 @@ public class AuthenticateUserRequestHandler : RequestHandler
 }
 ```
 
-I/O が必要なハンドラは、[AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler) を継承します:
+I/O が必要なハンドラは、[AsyncRequestHandler](/api/Sisk.Core.Routing.AsyncRequestHandler) を継承します。
 
 ```cs
 public class LoadUserRequestHandler : AsyncRequestHandler
@@ -85,7 +97,7 @@ public class LoadUserRequestHandler : AsyncRequestHandler
 }
 ```
 
-小規模なインラインハンドラは `RequestHandler.Create` または `AsyncRequestHandler.Create` でも作成できます:
+小規模なインラインハンドラは `RequestHandler.Create` または `AsyncRequestHandler.Create` でも作成できます。
 
 ```cs
 var requireJson = RequestHandler.Create((request, context) =>
@@ -111,7 +123,7 @@ mainRouter.Map(RouteMethod.Get, "/", IndexPage, new IRequestHandler[]
 });
 ```
 
-または [Route](/api/Sisk.Core.Routing.Route) オブジェクトを作成する場合：
+または [Route](/api/Sisk.Core.Routing.Route) オブジェクトを作成して設定します。
 
 ```cs {title="Router.cs"}
 Route indexRoute = Route.Get("/", IndexPage);
@@ -124,7 +136,7 @@ mainRouter.Map(indexRoute);
 
 ## ルーターにリクエストハンドラを関連付ける
 
-ルーター上のすべてのルートで実行されるグローバルリクエストハンドラを定義できます。
+すべてのルートで実行されるグローバルリクエストハンドラを定義できます。
 
 ```cs {title="Router.cs"}
 mainRouter.GlobalRequestHandlers = new IRequestHandler[]
@@ -135,7 +147,7 @@ mainRouter.GlobalRequestHandlers = new IRequestHandler[]
 
 ## 属性にリクエストハンドラを関連付ける
 
-メソッド属性とルート属性と一緒に、リクエストハンドラを属性として定義できます。
+メソッド属性とルート属性に併せて、リクエストハンドラを属性として定義できます。
 
 ```cs {title="Controller/MyController.cs"}
 public class MyController
@@ -151,9 +163,9 @@ public class MyController
 }
 ```
 
-注意点として、オブジェクトインスタンスではなく、目的のリクエストハンドラ型を渡す必要があります。これにより、ルーターパースャーがリクエストハンドラをインスタンス化します。クラスコンストラクタの引数は [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments) プロパティで渡すことができます。
+ここではインスタンスではなくハンドラの型を指定する必要があります。これにより、ルーターのパーサーがハンドラをインスタンス化します。コンストラクタ引数は [ConstructorArguments](/api/Sisk.Core.Routing.RequestHandlerAttribute.ConstructorArguments) プロパティで渡せます。
 
-例：
+例:
 
 ```cs {title="Controller/MyController.cs"}
 [RequestHandler<AuthenticateUserRequestHandler>("arg1", 123, ...)]
@@ -165,7 +177,7 @@ public HttpResponse Index(HttpRequest request)
 }
 ```
 
-RequestHandler を実装した独自の属性も作成できます：
+独自の属性を作成して RequestHandler を実装することも可能です。
 
 ```cs {title="Middleware/Attributes/AuthenticateAttribute.cs"}
 public class AuthenticateAttribute : RequestHandlerAttribute
@@ -177,7 +189,7 @@ public class AuthenticateAttribute : RequestHandlerAttribute
 }
 ```
 
-そして次のように使用します：
+使用例:
 
 ```cs {title="Controller/MyController.cs"}
 [Authenticate]
@@ -191,7 +203,7 @@ static HttpResponse Index(HttpRequest request)
 
 ## グローバルリクエストハンドラをバイパスする
 
-ルートにグローバルリクエストハンドラを定義した後、特定のルートでそのハンドラを無視できます。
+ルートにグローバルリクエストハンドラを設定した後、特定のルートでそのハンドラを無視できます。
 
 ```cs {title="Router.cs"}
 var myRequestHandler = new AuthenticateUserRequestHandler();
@@ -212,4 +224,4 @@ mainRouter.Map(publicRoute);
 ```
 
 > [!NOTE]
-> リクエストハンドラをバイパスする場合、以前にインスタンス化したものと同じ参照を使用しなければなりません。別のリクエストハンドラインスタンスを作成しても、参照が変わるためグローバルリクエストハンドラはバイパスされません。GlobalRequestHandlers と BypassGlobalRequestHandlers の両方で同じリクエストハンドラ参照を使用することを忘れないでください。
+> リクエストハンドラをバイパスする場合、スキップしたいハンドラの **同じインスタンス** を使用しなければなりません。別のインスタンスを作成すると参照が変わり、グローバルリクエストハンドラはスキップされません。`GlobalRequestHandlers` と `BypassGlobalRequestHandlers` の両方で同一のハンドラ参照を使用することを忘れないでください。

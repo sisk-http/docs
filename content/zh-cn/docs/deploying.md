@@ -1,37 +1,36 @@
 ---
-title: "部署 Sisk 应用程序"
+title: "部署您的 Sisk 应用程序"
 linkTitle: "部署"
 weight: 40
 aliases:
   - "/docs/cn/deploying.html"
-sourceHash: "c6243f95f12b11d8"
+sourceHash: "d9e611fe4c953577"
 ---
 
-部署 Sisk 应用程序的过程包括将项目发布到生产环境中。虽然这个过程相对简单，但有一些细节需要注意，以避免对部署的基础设施造成安全和稳定性的损害。
+部署 Sisk 应用程序的过程包括将项目发布到生产环境。虽然该过程相对简单，但值得注意的细节可能对部署基础设施的安全性和稳定性产生致命影响。
 
-理想情况下，在进行了所有可能的测试后，您应该准备好将应用程序部署到云端。
+理想情况下，在完成所有可能的测试并使应用程序准备就绪后，您应该准备好将其部署到云端。
 
-## 发布应用程序
+## 发布您的应用
 
-发布 Sisk 应用程序或服务是生成生产就绪和优化的二进制文件。在这个例子中，我们将编译二进制文件以在安装了 .NET Runtime 的机器上运行。
+发布 Sisk 应用程序或服务即生成适用于生产环境的二进制文件并进行优化。在本示例中，我们将编译用于生产的二进制文件，以在已安装 .NET Runtime 的机器上运行。
 
-您需要在机器上安装 .NET SDK 来构建应用程序，并在目标服务器上安装 .NET Runtime 来运行应用程序。您可以在 [这里](https://learn.microsoft.com/en-us/dotnet/core/install/linux) 学习如何在 Linux 服务器上安装 .NET Runtime，[Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70) 和 [Mac OS](https://learn.microsoft.com/en-us/dotnet/core/install/macos)。
+您需要在机器上安装 .NET SDK 以构建应用程序，并在目标服务器上安装 .NET Runtime 以运行应用程序。您可以了解如何在 Linux 服务器上安装 .NET Runtime [此处](https://learn.microsoft.com/en-us/dotnet/core/install/linux), [Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows?tabs=net70) 和 [Mac OS](https://learn.microsoft.com/en-us/dotnet/core/install/macos)。
 
-在项目所在的文件夹中，打开终端并使用 .NET 发布命令：
+在项目所在的文件夹中，打开终端并使用 .NET publish 命令：
 
 ```shell
 $ dotnet publish -r linux-x64 -c Release
 ```
 
-这将在 `bin/Release/publish/linux-x64` 中生成二进制文件。
+这将在 `bin/Release/publish/linux-x64` 中生成您的二进制文件。
 
 > [!NOTE]
-> 如果您的应用程序使用 Sisk.ServiceProvider 包，您应该将 `service-config.json` 文件复制到主机服务器上，连同 `dotnet publish` 生成的所有二进制文件。
-> 您可以预先配置文件，包括环境变量、监听端口和主机，以及其他服务器配置。
+> 如果您的应用程序使用[可移植配置文件](/docs/extensions/service-providers)，应将 `service-config.json` 与 `dotnet publish` 生成的所有二进制文件一起复制到宿主服务器。您可以保留该文件的预配置内容，包括环境变量、监听端口和主机以及其他服务器配置。
 
-下一步是将这些文件传输到将要托管应用程序的服务器。
+下一步是将这些文件传输到将要托管应用程序的服务器上。
 
-之后，给二进制文件授予执行权限。假设我们的项目名称为 "my-app"：
+之后，为二进制文件授予执行权限。在本例中，假设我们的项目名称为 “my-app”：
 
 ```shell
 $ cd /home/htdocs
@@ -39,13 +38,13 @@ $ chmod +x my-app
 $ ./my-app
 ```
 
-运行应用程序后，检查是否有任何错误消息。如果没有产生错误消息，则表示应用程序正在运行。
+运行应用程序后，检查是否有错误信息产生。如果没有产生错误，则说明您的应用程序正在运行。
 
-此时，应用程序可能无法从外部网络访问，因为尚未配置访问规则，例如防火墙。我们将在下一步中考虑这一点。
+此时，由于防火墙等访问规则尚未配置，可能无法从服务器外部的外部网络访问您的应用程序。我们将在后续步骤中处理此问题。
 
-您应该拥有应用程序监听的虚拟主机地址。这是手动在应用程序中设置的，并取决于您如何实例化 Sisk 服务。
+您应该知道应用程序监听的虚拟主机地址。该地址在应用程序中手动设置，取决于您如何实例化 Sisk 服务。
 
-如果您 **不** 使用 Sisk.ServiceProvider 包，您应该在定义 HttpServer 实例的地方找到它：
+如果您**未**使用可移植配置文件，则应在定义 HttpServer 实例的地方找到它：
 
 ```cs
 HttpServer server = HttpServer.Emit(5000, out HttpServerConfiguration config, out var host, out var router);
@@ -58,7 +57,7 @@ HttpServer server = HttpServer.Emit(5000, out HttpServerConfiguration config, ou
 config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 ```
 
-或者，如果您使用 Sisk.ServiceProvider 包，在您的 `service-config.json` 中：
+或者如果您使用可移植配置文件，则在 `service-config.json` 中：
 
 ```json
 {
@@ -71,32 +70,32 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
 }
 ```
 
-从这里，我们可以创建一个反向代理来监听您的服务并使流量在开放网络上可用。
+基于此，我们可以创建反向代理来监听您的服务，并使流量在开放网络上可用。
 
-## 代理应用程序
+## 为您的应用程序设置代理
 
-代理服务意味着不直接将 Sisk 服务暴露在外部网络中。这是一种常见的服务器部署做法，因为：
+为服务设置代理意味着不直接将 Sisk 服务暴露给外部网络。这种做法在服务器部署中非常常见，因为：
 
-- 允许您在应用程序中关联 SSL 证书；
-- 创建访问规则以避免过载；
+- 允许在您的应用程序中关联 SSL 证书；
+- 在访问服务之前创建访问规则，避免过载；
 - 控制带宽和请求限制；
-- 为应用程序分离负载均衡器；
-- 防止安全损害基础设施。
+- 为您的应用程序提供独立的负载均衡；
+- 防止对故障基础设施造成安全损害。
 
-您可以通过反向代理如 [Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) 或 [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) 来提供应用程序，或者使用 HTTP-over-DNS 隧道，如 [Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/)。
+您可以通过反向代理如 [Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-7.0&tabs=linux-ubuntu#install-nginx) 或 [Apache](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-apache?view=aspnetcore-7.0) 来提供应用程序，或者使用 http-over-dns 隧道如 [Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-and-setup/tunnel-guide/)。
 
-另外，请记得正确解析代理的转发头，以通过 [转发解析器](/docs/advanced/forwarding-resolvers) 获取客户端信息，例如 IP 地址和主机。
+此外，请记得正确解析代理的转发头，以通过 [转发解析器](/docs/advanced/forwarding-resolvers) 获取客户端信息，如 IP 地址和主机。
 
-创建隧道、防火墙配置并运行应用程序后，下一步是创建应用程序服务。
+在创建隧道、防火墙配置并使应用程序运行后，下一步是为您的应用程序创建一个服务。
 
 > [!NOTE]
-> 在非 Windows 系统上，直接在 Sisk 服务中使用 SSL 证书是不可能的。这是 HttpListener 的实现细节，HttpListener 是 Sisk 中 HTTP 队列管理的核心模块，其实现因操作系统而异。您可以在 [将证书关联到 IIS 的虚拟主机](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis) 中使用 SSL 证书。对于其他系统，强烈推荐使用反向代理。
+> 在非 Windows 系统上，无法在 Sisk 服务中直接使用 SSL 证书。这是 HttpListener 实现的限制，HttpListener 是 Sisk 中处理 HTTP 队列管理的核心模块，而该实现因操作系统而异。如果您在 IIS 上[将证书关联到虚拟主机](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis)，则可以在 Sisk 服务中使用 SSL。对于其他系统，强烈建议使用反向代理。
 
 ## 创建服务
 
-创建服务将使您的应用程序始终可用，即使在重启服务器实例或发生不可恢复的崩溃后。
+创建服务将使您的应用程序始终可用，即使在服务器实例重启或不可恢复的崩溃后也是如此。
 
-在这个简单的教程中，我们将使用前一个教程的内容作为示例，以保持服务始终活跃。
+在本简易教程中，我们将使用前面教程的内容作为示例，以保持服务始终处于活动状态。
 
 1. 访问服务配置文件所在的文件夹：
 
@@ -104,22 +103,22 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
     cd /etc/systemd/system
     ```
 
-2. 创建 `my-app.service` 文件并包含以下内容：
-    
+2. 创建 `my-app.service` 文件并写入以下内容：
+
     ```ini {title="my-app.service"}
     [Unit]
-    Description=<关于您的应用程序的描述>
+    Description=<description about your app>
 
     [Service]
     # 设置将启动服务的用户
-    User=<将启动服务的用户>
+    User=<user which will launch the service>
 
-    # ExecStart 路径不是相对于 WorkingDirectory 的。
+    # ExecStart 路径相对于 WorkingDirectory 并非相对路径。
     # 将其设置为可执行文件的完整路径
     WorkingDirectory=/home/htdocs
     ExecStart=/home/htdocs/my-app
 
-    # 设置服务在崩溃后始终重启
+    # 设置服务在崩溃时始终重启
     Restart=always
     RestartSec=3
 
@@ -127,23 +126,23 @@ config.ListeningHosts.Add(new ListeningHost("https://localhost:5000/", router));
     WantedBy=multi-user.target
     ```
 
-3. 重启服务管理器模块：
+3. 重新加载服务管理器模块：
 
     ```sh
     $ sudo systemctl daemon-reload
     ```
 
-4. 从文件名启动新创建的服务并检查是否正在运行：
+4. 使用您设置的文件名启动新创建的服务，并检查其是否正在运行：
 
     ```sh
     $ sudo systemctl start my-app
     $ sudo systemctl status my-app
     ```
 
-5. 现在，如果您的应用程序正在运行 ("Active: active")，请启用服务以在系统重启后继续运行：
-    
+5. 现在如果您的应用正在运行（“Active: active”），请启用服务以在系统重启后保持运行：
+
     ```sh
     $ sudo systemctl enable my-app
     ```
 
-现在您已经准备好向所有人展示您的 Sisk 应用程序。
+现在您已准备就绪，可以向所有人展示您的 Sisk 应用程序。
