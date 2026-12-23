@@ -80,7 +80,36 @@ Annotates an endpoint with general information.
 *   **Name** (string, required in constructor): The name of the API endpoint.
 *   **Description** (string): A brief description of what the endpoint does.
 *   **Group** (string): Allows grouping endpoints (e.g., by controller or module).
+*   **Flags** (`ApiEndpointFlags`, default: `None`): Classifies the endpoint by stability or availability. See [Endpoint flags](#endpoint-flags).
 *   **InheritDescriptionFromXmlDocumentation** (bool, default: `true`): If `true`, attempts to use the method's XML documentation summary if `Description` is not set.
+
+### Endpoint flags
+
+The `ApiEndpointFlags` enumerator classifies an endpoint without changing its runtime behavior. It is a bit field, so flags can be combined.
+
+```csharp
+[Flags]
+public enum ApiEndpointFlags {
+    None = 0,
+    Beta = 1 << 0,
+    Experimental = 1 << 1,
+    Preview = 1 << 2,
+    Deprecated = 1 << 3,
+    Internal = 1 << 4
+}
+```
+
+```csharp
+[RouteGet("/orders/export")]
+[ApiEndpoint("Export orders", Flags = ApiEndpointFlags.Beta | ApiEndpointFlags.Internal)]
+public HttpResponse ExportOrders(HttpRequest request) { ... }
+```
+
+The flags are carried into the `ApiEndpoint.Flags` property of the generated documentation, and each exporter decides how to represent them:
+
+*   **`OpenApiExporter`**: emits `deprecated: true` for `Deprecated`, and an `x-beta`, `x-experimental`, `x-preview` or `x-internal` boolean extension for the remaining flags.
+*   **`HtmlDocumentationExporter`**: renders a badge in the endpoint summary, in its content header, and uses the flags as the navigation item tooltip.
+*   **`LlmsApiExporter`**: appends the flags to the endpoint listing and to the endpoint detail entries.
 
 ### `ApiHeader`
 
